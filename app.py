@@ -26,7 +26,28 @@ st.markdown("""
   .block-container {
     padding-top: 1.2rem !important;
     padding-bottom: 3rem !important;
-    max-width: 1380px;
+    max-width: 1460px;
+  }
+  .inline-verify-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(90deg, #0F2942 0%, #1D4E7A 100%);
+    color: #FFFFFF;
+    padding: 12px 18px;
+    border-radius: 10px;
+    margin: 14px 0 12px 0;
+  }
+  .inline-verify-banner .iv-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+  .inline-verify-banner .iv-sub {
+    font-size: 0.86rem;
+    color: #CBD5E1;
   }
 
   /* 상단 메인 배너 */
@@ -3035,7 +3056,7 @@ if st.sidebar.button("🔄 최신 시세 새로고침", width="stretch"):
 st.markdown(
     """
     <div class="hero-banner">
-      <h1>📈 추세추종 실전 매매 시스템 Pro (v8 · 실시간·기업실적분석·KRX)</h1>
+      <h1>📈 추세추종 실전 매매 시스템 Pro (v9 · 원클릭 검증·실시간·기업실적분석)</h1>
       <p>시장 환경 진단 → 날짜별 강세 업종 → 자동 후보 추천 → 종목 검증 · 보고서 → 보유 종목 매도 점검</p>
     </div>
     """,
@@ -3275,6 +3296,283 @@ def run_parallel_scan(stock_items: list, base_mkt_df: pd.DataFrame, currency_str
     return results
 
 
+def _supports_pixel_col_width() -> bool:
+    """Streamlit 1.46+ 에서 column_config 픽셀 단위 width 지원 여부 확인"""
+    try:
+        parts = [int(p) for p in str(st.__version__).split(".")[:2]]
+        return (parts[0], parts[1]) >= (1, 46)
+    except Exception:
+        return False
+
+
+def _w(px: int, fallback: str = "small"):
+    return px if _supports_pixel_col_width() else fallback
+
+
+def _short_signal_label(sig: str) -> str:
+    if sig.startswith("1."):
+        return "1. 🔥돌파"
+    if sig.startswith("2."):
+        return "2. 👀임박"
+    if sig.startswith("3."):
+        return "3. 📈강세"
+    return "4. ⏸️미달"
+
+
+def _short_market_label(mkt: str) -> str:
+    m = str(mkt).upper()
+    if m == "KOSPI":
+        return "코스피"
+    if m == "KOSDAQ":
+        return "코스닥"
+    return m
+
+
+def _short_pattern_hint(hint: str) -> str:
+    h = str(hint)
+    if "HTF" in h:
+        return "HTF 후보"
+    if "VCP" in h:
+        return "VCP 타이트"
+    if "CWH" in h:
+        return "CWH/DB"
+    if "50일" in h:
+        return "50일 반등"
+    return "형성중"
+
+
+def build_compact_scan_display(view_df: pd.DataFrame, is_kr: bool) -> tuple:
+    """
+    좌우 스크롤 없이 한 화면에 모든 핵심 지표가 들어오도록
+    압축 라벨·비율 최적화된 표시용 DataFrame과 column_config 생성.
+    """
+    disp = pd.DataFrame(index=view_df.index)
+    disp["판정"] = view_df["판정"].map(_short_signal_label)
+    disp["종목명"] = view_df["종목명"]
+    disp["시장"] = view_df["시장"].map(_short_market_label)
+    disp["종가"] = view_df["당일종가"]
+    disp["등락%"] = view_df["등락률(%)"]
+
+    if is_kr and "시가총액(억)" in view_df.columns:
+        disp["시총(억)"] = view_df["시가총액(억)"]
+        disp["대금(억)"] = view_df["거래대금(억)"]
+
+    disp["거래%"] = view_df["거래량비율(%)"]
+    disp["RS"] = view_df["상대강도RS(%p)"]
+    disp["고점比"] = view_df["고점대비(%)"]
+    disp["베이스"] = view_df["베이스깊이(%)"]
+    disp["마름"] = view_df["거래량마름"]
+    disp["패턴"] = view_df["패턴 힌트"].map(_short_pattern_hint)
+
+    price_fmt = "localized" if (is_kr and _supports_pixel_col_width()) else ("%.0f" if is_kr else "%.2f")
+    int_fmt = "localized" if _supports_pixel_col_width() else "%.0f"
+
+    col_cfg = {
+        "판정": st.column_config.TextColumn("판정", width=_w(74, "small")),
+        "종목명": st.column_config.TextColumn("종목명", width=_w(118, "medium")),
+        "시장": st.column_config.TextColumn("시장", width=_w(52, "small")),
+        "종가": st.column_config.NumberColumn("종가", format=price_fmt, width=_w(76, "small")),
+        "등락%": st.column_config.NumberColumn("등락%", format="%.2f%%", width=_w(62, "small")),
+        "거래%": st.column_config.NumberColumn("거래%", format="%.0f%%", width=_w(56, "small")),
+        "RS": st.column_config.NumberColumn("RS(%p)", format="%.1f", width=_w(64, "small")),
+        "고점比": st.column_config.NumberColumn("고점比", format="%.1f%%", width=_w(58, "small")),
+        "베이스": st.column_config.NumberColumn("베이스", format="%.1f%%", width=_w(58, "small")),
+        "마름": st.column_config.TextColumn("마름", width=_w(42, "small")),
+        "패턴": st.column_config.TextColumn("패턴", width=_w(84, "small")),
+    }
+    if is_kr and "시총(억)" in disp.columns:
+        col_cfg["시총(억)"] = st.column_config.NumberColumn("시총(억)", format=int_fmt, width=_w(74, "small"))
+        col_cfg["대금(억)"] = st.column_config.NumberColumn("대금(억)", format=int_fmt, width=_w(66, "small"))
+
+    return disp, col_cfg
+
+
+def render_stock_verification_workspace(
+    target_code: str,
+    stock_name: str,
+    stock_mkt: str,
+    base_mkt: dict,
+    currency: str,
+    total_capital: float,
+    risk_pct: float,
+    stop_loss_pct: float,
+    dist_window: int,
+    pivot_price: float = 0.0,
+    peg_val: float = 0.0,
+    key_prefix: str = "sec4",
+):
+    """
+    [섹션 3 추천종목 클릭 즉시 검증] 및 [섹션 4 개별 종목 검증] 공용 정밀 검증 · 보고서 생성 워크스페이스.
+    실시간 시세·PER·시가배당률 · 일봉 차트 · 구 네이버 기업실적분석 · 13개 체크리스트 · 포지션 사이징 · PDF/HTML 보고서 출력.
+    """
+    res = evaluate_stock(target_code, base_mkt["df"], market=stock_mkt)
+    if res is None:
+        st.error(f"{stock_name} ({target_code})의 일봉 데이터를 불러오지 못했습니다.")
+        return
+
+    buy_price = pivot_price if pivot_price > 0 else res["close"]
+    stop_price = buy_price * (1 - stop_loss_pct / 100)
+    target1_price = buy_price * 1.20
+
+    max_risk_amt = total_capital * (risk_pct / 100)
+    loss_per_share = buy_price - stop_price
+    base_shares = int(max_risk_amt // loss_per_share) if loss_per_share > 0 else 0
+    peg_mult, peg_desc = get_peg_allocation(peg_val)
+    final_shares = int(base_shares * peg_mult)
+    final_invest = final_shares * buy_price
+
+    # 1) 실시간 시세 · PER · 시가배당률 · 핵심 투자지표 별도 패널
+    rt_info, val_info = render_realtime_valuation_panel(
+        target_code, stock_name, currency, res["close"], res["pct_change"], panel_key=key_prefix
+    )
+
+    # 2) 추세추종 핵심 기술적 지표 4단 KPI
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("일봉 기준 종가", f"{fmt_price(res['close'], currency)} {currency}", f"{res['pct_change']:+.2f}% ({res['date']})")
+    k2.metric("상대강도 RS (60일)", f"{res['rs_diff']:+.1f}%p", "강세 주도주 ✅" if res["rs_diff"] > 0 else "시장 대비 약세 ❌")
+    k3.metric(
+        "거래량 비율 (50일 평균比)",
+        f"{res['vol_ratio']*100:.0f}%",
+        "돌파 거래량 150%↑ 🔥" if res["breakout_vol"] else ("거래량 마름 💧" if res["vol_dry_up"] else "보통")
+    )
+    k4.metric("12주 고점 대비", f"-{res['drawdown']:.1f}%", f"최대 베이스 깊이 {res['max_base_depth']:.1f}%")
+
+    ch_top1, ch_top2, ch_top3 = st.columns([2.2, 1.5, 1.1])
+    with ch_top1:
+        st.markdown(f"#### 📊 {stock_name} ({target_code}) 일봉 차트")
+    with ch_top2:
+        s_period_label = st.radio(
+            "기간", ["3개월", "6개월", "1년"], index=1, horizontal=True,
+            key=f"{key_prefix}_stk_period_{target_code}", label_visibility="collapsed"
+        )
+        s_days = 60 if s_period_label == "3개월" else (120 if s_period_label == "6개월" else 240)
+    with ch_top3:
+        if re.match(r"^\d{6}$", target_code):
+            st.link_button(
+                "🔗 네이버 증권 비교",
+                f"https://finance.naver.com/item/main.naver?code={target_code}",
+                width="stretch",
+            )
+
+    render_naver_chart_summary_bar(res["df"], currency=currency, is_kr_index=False)
+    st.caption(f"🔎 **자동 패턴 보조 힌트:** {res['pattern_hint']} &nbsp;|&nbsp; **데이터 출처:** {res['source']} ({res['date']})")
+
+    stock_fig = draw_stock_chart(
+        res["df"], currency=currency, days=s_days,
+        buy_price=buy_price, stop_price=stop_price, target1_price=target1_price
+    )
+    st.plotly_chart(stock_fig, width="stretch")
+
+    with st.expander("✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일 원본 수치 보기)", expanded=False):
+        st.dataframe(build_recent_verify_table(res["df"], currency=currency, is_kr_index=False), width="stretch", hide_index=True)
+
+    # 3) 예전 네이버금융 버전 기업실적분석 표 (연간 4개 + 분기 6개 · 16개 주요재무정보)
+    with st.spinner("기업실적분석(연간·분기 주요재무정보)을 불러오는 중..."):
+        if re.match(r"^\d{6}$", target_code):
+            fin_data = fetch_kr_classic_financials(target_code)
+        else:
+            fin_data = fetch_us_classic_financials(target_code)
+
+    if fin_data:
+        st.markdown(build_classic_naver_financials_html(fin_data, target_code=target_code, show_header=True), unsafe_allow_html=True)
+    else:
+        st.info("ℹ️ 이 종목의 기업실적분석(재무제표) 데이터를 불러오지 못했습니다. (ETF·신규상장·일시적 통신 지연일 수 있습니다.)")
+
+    left_col, right_col = st.columns([1.25, 1])
+    with left_col:
+        st.subheader("✅ 매수 전 13개 필수 체크리스트")
+        m_sector = st.checkbox("4. [수동] 현재 돈이 몰리는 강세 업종(2번 목차 확인)에 속하는가?", value=True, key=f"{key_prefix}_m_sec_{target_code}")
+        m_watch = st.checkbox("6. [수동] 관심 종목 리스트에 미리 등록했고 등록 이유가 유효한가?", value=True, key=f"{key_prefix}_m_wat_{target_code}")
+        m_pattern = st.checkbox("9. [수동] 위 실제 차트에서 매수 패턴(CWH·VCP·DB·HTF·50일선 반등)이 완성됐는가?", value=False, key=f"{key_prefix}_m_pat_{target_code}")
+        m_reserve = st.checkbox("13. [수동] 증권 앱에 손절 예약 주문을 설정했는가(또는 설정할 예정인가)?", value=False, key=f"{key_prefix}_m_res_{target_code}")
+
+        peg_ok = (peg_val == 0.0) or (peg_val < 2.0)
+        checklist_rows = [
+            {"no": 1, "구분": "시장 환경", "항목": "지수가 50일선 위에 있는가?", "통과": base_mkt["above_ma50"], "근거": f"지수 {base_mkt['close']:,.1f} vs 50일선 {base_mkt['ma50']:,.1f}"},
+            {"no": 2, "구분": "시장 환경", "항목": "지수 50·200일선 기울기가 상향인가?", "통과": base_mkt["slope_ma50"] and base_mkt["slope_ma200"], "근거": f"50일({'↗' if base_mkt['slope_ma50'] else '↘'}) / 200일({'↗' if base_mkt['slope_ma200'] else '↘'})"},
+            {"no": 3, "구분": "시장 환경", "항목": f"최근 {dist_window}거래일 대량매도일 2회 이하인가?", "통과": base_mkt["dist_days"] <= 2, "근거": f"누적 {base_mkt['dist_days']}회"},
+            {"no": 4, "구분": "종목 선택", "항목": "돈이 몰리는 강세 업종에 속하는가?", "통과": m_sector, "근거": "사용자 확인"},
+            {"no": 5, "구분": "종목 선택", "항목": "지수 대비 상대강도(RS)가 강한가?", "통과": res["rs_diff"] > 0, "근거": f"60일 초과수익 {res['rs_diff']:+.1f}%p"},
+            {"no": 6, "구분": "종목 선택", "항목": "관심 종목 리스트 등록 및 이유 유효한가?", "통과": m_watch, "근거": "사용자 확인"},
+            {"no": 7, "구분": "종목 선택", "항목": "PEG 확인 및 적정 비중을 결정했는가?", "통과": peg_ok, "근거": f"PEG {peg_val:.2f} ({peg_desc})"},
+            {"no": 8, "구분": "패턴·타이밍", "항목": "좋은 베이스(깊이 8–40%, 50·200일선 위)인가?", "통과": res["above_50"] and res["above_200"] and res["good_base_depth"], "근거": f"깊이 {res['max_base_depth']:.1f}% / 50일선 {'위' if res['above_50'] else '아래'}"},
+            {"no": 9, "구분": "패턴·타이밍", "항목": "매수 패턴(CWH·VCP·DB·HTF)이 완성됐는가?", "통과": m_pattern, "근거": res["pattern_hint"]},
+            {"no": 10, "구분": "패턴·타이밍", "항목": "돌파 시 거래량 평소 150% 이상 동반됐는가?", "통과": res["breakout_vol"], "근거": f"50일 평균 대비 {res['vol_ratio']*100:.0f}%"},
+            {"no": 11, "구분": "리스크 관리", "항목": "손절가(-7–10% 이내)를 미리 정했는가?", "통과": 5.0 <= stop_loss_pct <= 10.0, "근거": f"-{stop_loss_pct}% ({fmt_price(stop_price, currency)} {currency})"},
+            {"no": 12, "구분": "리스크 관리", "항목": "최대 손실액이 총자금의 2% 이내인가?", "통과": risk_pct <= 2.0, "근거": f"{risk_pct}% ({max_risk_amt:,.0f} {currency})"},
+            {"no": 13, "구분": "리스크 관리", "항목": "손절 예약 주문을 설정했는가?", "통과": m_reserve, "근거": "사용자 확인"},
+        ]
+
+        chk_df = pd.DataFrame([
+            {"No": r["no"], "구분": r["구분"], "확인 항목": r["항목"], "판정": "✅" if r["통과"] else "❌", "근거": r["근거"]}
+            for r in checklist_rows
+        ])
+        st.dataframe(chk_df, width="stretch", hide_index=True, height=495)
+
+    with right_col:
+        st.subheader("🛡️ 포지션 사이징 & 분할 매도")
+        st.info(f"""
+        * **기준 매수가:** {fmt_price(buy_price, currency)} {currency}
+        * **기계적 손절가 (-{stop_loss_pct}%):** **{fmt_price(stop_price, currency)} {currency}**
+        * **허용 손실액 ({risk_pct}%):** {max_risk_amt:,.0f} {currency}
+        * **PEG 비중 ({peg_val:.2f}):** {peg_desc}
+        * **최종 매수 수량:** **{final_shares:,}주** (투자금 {final_invest:,.0f} {currency})
+        ---
+        * **1차 매도 (+20–25%, 1/2):** **{fmt_price(buy_price*1.20, currency)} – {fmt_price(buy_price*1.25, currency)} {currency}** *(손절선 본전 상향)*
+        * **2차 매도 (1/4):** 추세 약화 신호 2–3개 출현 시
+        * **3차 매도 (잔여 전부):** 종가 **50일선({fmt_price(res['ma50'], currency)})** 이탈 시
+        """)
+
+        user_memo = st.text_area(
+            "📝 분석 보고서에 넣을 메모 (선택)",
+            placeholder="예: 업종 1등주, 50일선 지지 후 VCP 타이트 구간 형성 중",
+            height=85,
+            key=f"{key_prefix}_memo_{target_code}",
+        )
+
+        sizing_dict = {
+            "total_capital": total_capital,
+            "risk_pct": risk_pct,
+            "max_risk_amt": max_risk_amt,
+            "buy_price": buy_price,
+            "stop_loss_pct": stop_loss_pct,
+            "stop_price": stop_price,
+            "peg": peg_val,
+            "peg_desc": peg_desc,
+            "final_shares": final_shares,
+            "final_invest": final_invest,
+        }
+
+        html_rep, md_rep = build_reports(
+            target_code, stock_name, currency, base_mkt, res,
+            checklist_rows, sizing_dict, stock_fig, user_memo,
+            val_info=val_info, fin_data=fin_data
+        )
+
+        st.subheader("📄 종목 분석 보고서 출력")
+        st.caption("HTML 보고서를 내려받아 브라우저에서 연 뒤 우측 상단 'PDF로 인쇄/저장'을 누르면 실제 차트+기업실적 포함 PDF가 저장됩니다.")
+        b1, b2 = st.columns(2)
+        with b1:
+            st.download_button(
+                label="📥 차트 포함 보고서 (.html / PDF)",
+                data=html_rep.encode("utf-8"),
+                file_name=f"report_{stock_name}_{res['date']}.html",
+                mime="text/html",
+                type="primary",
+                width="stretch",
+                key=f"{key_prefix}_dl_html_{target_code}",
+            )
+        with b2:
+            st.download_button(
+                label="📝 텍스트 보고서 (.md)",
+                data=md_rep.encode("utf-8"),
+                file_name=f"report_{stock_name}_{res['date']}.md",
+                mime="text/markdown",
+                width="stretch",
+                key=f"{key_prefix}_dl_md_{target_code}",
+            )
+
+
 # =========================================================
 # [섹션 2] 날짜별 · 기간별 강세 업종 분석 (신규)
 # =========================================================
@@ -3484,6 +3782,9 @@ elif st.session_state["active_section"] == 3:
                     ).reset_index(drop=True)
                     st.session_state[f"scan_results_{mkt_key}"] = res_df
                     st.session_state[f"scan_meta_{mkt_key}"] = meta_info
+                    st.session_state[f"scan_run_id_{mkt_key}"] = st.session_state.get(f"scan_run_id_{mkt_key}", 0) + 1
+                    st.session_state[f"scan_active_stock_{mkt_key}"] = None
+                    st.session_state[f"scan_tbl_prev_{mkt_key}"] = []
                 else:
                     st.error("종목 시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
@@ -3515,13 +3816,135 @@ elif st.session_state["active_section"] == 3:
             s3.metric("📈 강세 추세 유지", f"{c_strong}개", "50일선 위 · RS 플러스")
             s4.metric("정밀 스캔 완료", f"{len(scan_df)}개", f"전체 모집단 {meta_info.get('total_universe', len(scan_df)):,}개")
 
-            only_top = st.checkbox("추천 후보(🔥 돌파 · 👀 돌파 임박 · 📈 강세)만 추려서 보기", value=True)
+            flt_c1, flt_c2 = st.columns([1.8, 2.6])
+            with flt_c1:
+                only_top = st.checkbox("추천 후보(🔥 돌파 · 👀 돌파 임박 · 📈 강세)만 추려서 보기", value=True, key=f"only_top_{mkt_key}")
+            with flt_c2:
+                st.caption("👆 표에서 종목 **왼쪽 체크박스**를 누르거나 위 핵심 후보 버튼을 클릭하면 **아래에 정밀 검증 · 보고서가 바로 열립니다**.")
+
             view_df = scan_df[scan_df["판정"] != "4. ⏸️ 조건 미달"] if only_top else scan_df
             if view_df.empty:
                 st.info("현재 선택한 필터에 해당하는 후보가 없어 전체 결과를 표시합니다.")
                 view_df = scan_df
+            view_df = view_df.reset_index(drop=True)
 
-            st.dataframe(view_df, width="stretch", hide_index=True, height=440)
+            # 핵심 우선 후보(🔥 돌파 · 👀 임박) 원클릭 바로가기 버튼 바 (최대 10개)
+            priority_df = view_df[view_df["판정"].str.startswith(("1.", "2."))].head(10)
+            active_stock = st.session_state.get(f"scan_active_stock_{mkt_key}")
+            if not priority_df.empty:
+                st.caption("⚡ **핵심 우선 후보 원클릭 바로 검증** (🔥 돌파 · 👀 임박)")
+                p_cols = st.columns(min(len(priority_df), 5))
+                for idx_p, (_, prow) in enumerate(priority_df.iterrows()):
+                    icon_p = "🔥" if str(prow["판정"]).startswith("1.") else "👀"
+                    is_cur_p = bool(active_stock and active_stock.get("code") == prow["코드"])
+                    with p_cols[idx_p % 5]:
+                        if st.button(
+                            f"{icon_p} {prow['종목명']}",
+                            key=f"qpick_{mkt_key}_{prow['코드']}",
+                            type="primary" if is_cur_p else "secondary",
+                            width="stretch",
+                        ):
+                            st.session_state[f"scan_active_stock_{mkt_key}"] = {
+                                "code": prow["코드"],
+                                "name": prow["종목명"],
+                                "market": prow["시장"],
+                            }
+                            st.rerun()
+
+            # 좌우 스크롤 없는 비율 최적화 추천 후보 테이블 + 행 클릭 즉시 검증
+            disp_df, col_cfg = build_compact_scan_display(view_df, is_kr=is_korean_market)
+            scan_run_id = st.session_state.get(f"scan_run_id_{mkt_key}", 0)
+            tbl_reset_id = st.session_state.get(f"scan_tbl_reset_{mkt_key}", 0)
+            tbl_key = f"scan_tbl_{mkt_key}_{scan_run_id}_{tbl_reset_id}_{int(only_top)}"
+
+            try:
+                tbl_event = st.dataframe(
+                    disp_df,
+                    width="stretch",
+                    hide_index=True,
+                    height=430,
+                    on_select="rerun",
+                    selection_mode="single-row",
+                    column_config=col_cfg,
+                    key=tbl_key,
+                )
+                sel_rows = list(tbl_event.selection.rows) if (tbl_event and hasattr(tbl_event, "selection")) else []
+            except TypeError:
+                # 구버전 Streamlit 폴백
+                st.dataframe(disp_df, width="stretch", hide_index=True, height=430, column_config=col_cfg)
+                sel_rows = []
+
+            prev_rows = st.session_state.get(f"scan_tbl_prev_{mkt_key}", [])
+            if sel_rows != prev_rows:
+                st.session_state[f"scan_tbl_prev_{mkt_key}"] = list(sel_rows)
+                if sel_rows and sel_rows[0] < len(view_df):
+                    chosen = view_df.iloc[sel_rows[0]]
+                    st.session_state[f"scan_active_stock_{mkt_key}"] = {
+                        "code": chosen["코드"],
+                        "name": chosen["종목명"],
+                        "market": chosen["시장"],
+                    }
+                elif not sel_rows:
+                    st.session_state[f"scan_active_stock_{mkt_key}"] = None
+
+            # 선택한 추천 종목이 있으면 표 바로 아래에 정밀 검증 · 기업실적 · 보고서 생성 즉시 표시!
+            active_stock = st.session_state.get(f"scan_active_stock_{mkt_key}")
+            if active_stock:
+                st.markdown(
+                    f"""
+                    <div class="inline-verify-banner">
+                      <div>
+                        <div class="iv-title">🔍 선택 종목 즉시 정밀 검증 · 보고서 생성 — {active_stock['name']} ({active_stock['code']} · {active_stock['market']})</div>
+                        <div class="iv-sub">위 목록에서 다른 종목을 클릭하면 이 화면이 즉시 전환됩니다.</div>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                ctrl1, ctrl2, ctrl3, ctrl4 = st.columns([1.3, 1.3, 1.1, 0.9])
+                with ctrl1:
+                    inline_pivot = st.number_input(
+                        f"돌파 매수 기준가 (0=종가, {currency})",
+                        min_value=0.0, value=0.0,
+                        key=f"inl_pivot_{mkt_key}_{active_stock['code']}",
+                    )
+                with ctrl2:
+                    inline_peg = st.number_input(
+                        "PEG 수치 (0=미입력)",
+                        min_value=0.0, max_value=10.0, value=0.0, step=0.1,
+                        key=f"inl_peg_{mkt_key}_{active_stock['code']}",
+                    )
+                with ctrl3:
+                    st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+                    if st.button("🔎 4번 화면으로 크게 보기", key=f"open_sec4_{mkt_key}_{active_stock['code']}", width="stretch"):
+                        st.session_state[f"selected_stock_{mkt_key}"] = active_stock["name"]
+                        st.session_state[f"tab1_{mkt_key}_query"] = active_stock["name"]
+                        st.session_state["active_section"] = 4
+                        st.rerun()
+                with ctrl4:
+                    st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+                    if st.button("✖️ 닫기", key=f"close_inl_{mkt_key}_{active_stock['code']}", width="stretch"):
+                        st.session_state[f"scan_active_stock_{mkt_key}"] = None
+                        st.session_state[f"scan_tbl_prev_{mkt_key}"] = []
+                        st.session_state[f"scan_tbl_reset_{mkt_key}"] = tbl_reset_id + 1
+                        st.rerun()
+
+                render_stock_verification_workspace(
+                    target_code=active_stock["code"],
+                    stock_name=active_stock["name"],
+                    stock_mkt=active_stock["market"],
+                    base_mkt=base_mkt,
+                    currency=currency,
+                    total_capital=total_capital,
+                    risk_pct=risk_pct,
+                    stop_loss_pct=stop_loss_pct,
+                    dist_window=dist_window,
+                    pivot_price=inline_pivot,
+                    peg_val=inline_peg,
+                    key_prefix=f"inl_{mkt_key}",
+                )
+            else:
+                st.info("👆 위 추천 후보 표에서 종목의 **왼쪽 체크박스**를 클릭하면, 하단 검색 없이 이 자리에 **실시간 시세 · PER · 시가배당률 · 차트 · 기업실적분석 · 13개 체크리스트 · PDF 보고서**가 바로 열립니다.")
 
             preview_df = meta_info.get("preview_df", pd.DataFrame())
             if isinstance(preview_df, pd.DataFrame) and not preview_df.empty:
@@ -3534,22 +3957,6 @@ elif st.session_state["active_section"] == 3:
                         }
                     )
                     st.dataframe(disp_prev, width="stretch", hide_index=True)
-
-            st.markdown("#### 🔍 추천 종목 바로 정밀 검증 · 보고서 생성하기")
-            go_c1, go_c2 = st.columns([2.5, 1.5])
-            with go_c1:
-                pick_name = st.selectbox(
-                    "아래 목록에서 종목을 고르면 [4️⃣ 종목 검증 · 보고서] 화면으로 즉시 이동합니다",
-                    view_df["종목명"].tolist(),
-                    key=f"pick_{mkt_key}",
-                )
-            with go_c2:
-                st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-                if st.button("➡️ 선택한 종목 상세 차트 · 보고서 보기", type="primary", width="stretch"):
-                    st.session_state[f"selected_stock_{mkt_key}"] = pick_name
-                    st.session_state[f"tab1_{mkt_key}_query"] = pick_name
-                    st.session_state["active_section"] = 4
-                    st.rerun()
         else:
             st.info("👆 위 **[🚀 KRX 시총·거래대금 상위 스캔 실행]** 버튼을 누르시면 코스피·코스닥 전종목에서 시가총액·거래대금 상위 종목을 먼저 선별한 뒤 추세추종 후보를 자동으로 추천해 드립니다.")
 
@@ -3573,165 +3980,20 @@ elif st.session_state["active_section"] == 4:
             peg_val = st.number_input("PEG 수치 (Npay 증권 확인, 0=미입력)", min_value=0.0, max_value=10.0, value=0.0, step=0.1)
 
         if picked_stock:
-            target_code = picked_stock["code"]
-            stock_name = picked_stock["name"]
-            stock_mkt = picked_stock["market"]
-            res = evaluate_stock(target_code, base_mkt["df"], market=stock_mkt)
-
-            if res is None:
-                st.error(f"{stock_name} ({target_code})의 일봉 데이터를 불러오지 못했습니다.")
-            else:
-                buy_price = pivot_price if pivot_price > 0 else res["close"]
-                stop_price = buy_price * (1 - stop_loss_pct / 100)
-                target1_price = buy_price * 1.20
-
-                max_risk_amt = total_capital * (risk_pct / 100)
-                loss_per_share = buy_price - stop_price
-                base_shares = int(max_risk_amt // loss_per_share) if loss_per_share > 0 else 0
-                peg_mult, peg_desc = get_peg_allocation(peg_val)
-                final_shares = int(base_shares * peg_mult)
-                final_invest = final_shares * buy_price
-
-                # 1) 실시간 시세 · PER · 시가배당률 · 핵심 투자지표 별도 패널
-                rt_info, val_info = render_realtime_valuation_panel(
-                    target_code, stock_name, currency, res["close"], res["pct_change"], panel_key="sec4"
-                )
-
-                # 2) 추세추종 핵심 기술적 지표 4단 KPI
-                k1, k2, k3, k4 = st.columns(4)
-                k1.metric("일봉 기준 종가", f"{fmt_price(res['close'], currency)} {currency}", f"{res['pct_change']:+.2f}% ({res['date']})")
-                k2.metric("상대강도 RS (60일)", f"{res['rs_diff']:+.1f}%p", "강세 주도주 ✅" if res["rs_diff"] > 0 else "시장 대비 약세 ❌")
-                k3.metric(
-                    "거래량 비율 (50일 평균比)",
-                    f"{res['vol_ratio']*100:.0f}%",
-                    "돌파 거래량 150%↑ 🔥" if res["breakout_vol"] else ("거래량 마름 💧" if res["vol_dry_up"] else "보통")
-                )
-                k4.metric("12주 고점 대비", f"-{res['drawdown']:.1f}%", f"최대 베이스 깊이 {res['max_base_depth']:.1f}%")
-
-                ch_top1, ch_top2, ch_top3 = st.columns([2.2, 1.5, 1.1])
-                with ch_top1:
-                    st.markdown(f"#### 📊 {stock_name} ({target_code}) 일봉 차트")
-                with ch_top2:
-                    s_period_label = st.radio("기간", ["3개월", "6개월", "1년"], index=1, horizontal=True, key="stk_period", label_visibility="collapsed")
-                    s_days = 60 if s_period_label == "3개월" else (120 if s_period_label == "6개월" else 240)
-                with ch_top3:
-                    if re.match(r"^\d{6}$", target_code):
-                        st.link_button(
-                            "🔗 네이버 증권 비교",
-                            f"https://finance.naver.com/item/main.naver?code={target_code}",
-                            width="stretch",
-                        )
-
-                render_naver_chart_summary_bar(res["df"], currency=currency, is_kr_index=False)
-                st.caption(f"🔎 **자동 패턴 보조 힌트:** {res['pattern_hint']} &nbsp;|&nbsp; **데이터 출처:** {res['source']} ({res['date']})")
-
-                stock_fig = draw_stock_chart(
-                    res["df"], currency=currency, days=s_days,
-                    buy_price=buy_price, stop_price=stop_price, target1_price=target1_price
-                )
-                st.plotly_chart(stock_fig, width="stretch")
-
-                with st.expander("✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일 원본 수치 보기)", expanded=False):
-                    st.dataframe(build_recent_verify_table(res["df"], currency=currency, is_kr_index=False), width="stretch", hide_index=True)
-
-                # 3) 예전 네이버금융 버전 기업실적분석 표 (연간 4개 + 분기 6개 · 16개 주요재무정보)
-                with st.spinner("기업실적분석(연간·분기 주요재무정보)을 불러오는 중..."):
-                    if re.match(r"^\d{6}$", target_code):
-                        fin_data = fetch_kr_classic_financials(target_code)
-                    else:
-                        fin_data = fetch_us_classic_financials(target_code)
-
-                if fin_data:
-                    st.markdown(build_classic_naver_financials_html(fin_data, target_code=target_code, show_header=True), unsafe_allow_html=True)
-                else:
-                    st.info("ℹ️ 이 종목의 기업실적분석(재무제표) 데이터를 불러오지 못했습니다. (ETF·신규상장·일시적 통신 지연일 수 있습니다.)")
-
-                left_col, right_col = st.columns([1.25, 1])
-                with left_col:
-                    st.subheader("✅ 매수 전 13개 필수 체크리스트")
-                    m_sector = st.checkbox("4. [수동] 현재 돈이 몰리는 강세 업종(2번 목차 확인)에 속하는가?", value=True)
-                    m_watch = st.checkbox("6. [수동] 관심 종목 리스트에 미리 등록했고 등록 이유가 유효한가?", value=True)
-                    m_pattern = st.checkbox("9. [수동] 위 실제 차트에서 매수 패턴(CWH·VCP·DB·HTF·50일선 반등)이 완성됐는가?", value=False)
-                    m_reserve = st.checkbox("13. [수동] 증권 앱에 손절 예약 주문을 설정했는가(또는 설정할 예정인가)?", value=False)
-
-                    peg_ok = (peg_val == 0.0) or (peg_val < 2.0)
-                    checklist_rows = [
-                        {"no": 1, "구분": "시장 환경", "항목": "지수가 50일선 위에 있는가?", "통과": base_mkt["above_ma50"], "근거": f"지수 {base_mkt['close']:,.1f} vs 50일선 {base_mkt['ma50']:,.1f}"},
-                        {"no": 2, "구분": "시장 환경", "항목": "지수 50·200일선 기울기가 상향인가?", "통과": base_mkt["slope_ma50"] and base_mkt["slope_ma200"], "근거": f"50일({'↗' if base_mkt['slope_ma50'] else '↘'}) / 200일({'↗' if base_mkt['slope_ma200'] else '↘'})"},
-                        {"no": 3, "구분": "시장 환경", "항목": f"최근 {dist_window}거래일 대량매도일 2회 이하인가?", "통과": base_mkt["dist_days"] <= 2, "근거": f"누적 {base_mkt['dist_days']}회"},
-                        {"no": 4, "구분": "종목 선택", "항목": "돈이 몰리는 강세 업종에 속하는가?", "통과": m_sector, "근거": "사용자 확인"},
-                        {"no": 5, "구분": "종목 선택", "항목": "지수 대비 상대강도(RS)가 강한가?", "통과": res["rs_diff"] > 0, "근거": f"60일 초과수익 {res['rs_diff']:+.1f}%p"},
-                        {"no": 6, "구분": "종목 선택", "항목": "관심 종목 리스트 등록 및 이유 유효한가?", "통과": m_watch, "근거": "사용자 확인"},
-                        {"no": 7, "구분": "종목 선택", "항목": "PEG 확인 및 적정 비중을 결정했는가?", "통과": peg_ok, "근거": f"PEG {peg_val:.2f} ({peg_desc})"},
-                        {"no": 8, "구분": "패턴·타이밍", "항목": "좋은 베이스(깊이 8–40%, 50·200일선 위)인가?", "통과": res["above_50"] and res["above_200"] and res["good_base_depth"], "근거": f"깊이 {res['max_base_depth']:.1f}% / 50일선 {'위' if res['above_50'] else '아래'}"},
-                        {"no": 9, "구분": "패턴·타이밍", "항목": "매수 패턴(CWH·VCP·DB·HTF)이 완성됐는가?", "통과": m_pattern, "근거": res["pattern_hint"]},
-                        {"no": 10, "구분": "패턴·타이밍", "항목": "돌파 시 거래량 평소 150% 이상 동반됐는가?", "통과": res["breakout_vol"], "근거": f"50일 평균 대비 {res['vol_ratio']*100:.0f}%"},
-                        {"no": 11, "구분": "리스크 관리", "항목": "손절가(-7–10% 이내)를 미리 정했는가?", "통과": 5.0 <= stop_loss_pct <= 10.0, "근거": f"-{stop_loss_pct}% ({fmt_price(stop_price, currency)} {currency})"},
-                        {"no": 12, "구분": "리스크 관리", "항목": "최대 손실액이 총자금의 2% 이내인가?", "통과": risk_pct <= 2.0, "근거": f"{risk_pct}% ({max_risk_amt:,.0f} {currency})"},
-                        {"no": 13, "구분": "리스크 관리", "항목": "손절 예약 주문을 설정했는가?", "통과": m_reserve, "근거": "사용자 확인"},
-                    ]
-
-                    chk_df = pd.DataFrame([
-                        {"No": r["no"], "구분": r["구분"], "확인 항목": r["항목"], "판정": "✅" if r["통과"] else "❌", "근거": r["근거"]}
-                        for r in checklist_rows
-                    ])
-                    st.dataframe(chk_df, width="stretch", hide_index=True, height=495)
-
-                with right_col:
-                    st.subheader("🛡️ 포지션 사이징 & 분할 매도")
-                    st.info(f"""
-                    * **기준 매수가:** {fmt_price(buy_price, currency)} {currency}
-                    * **기계적 손절가 (-{stop_loss_pct}%):** **{fmt_price(stop_price, currency)} {currency}**
-                    * **허용 손실액 ({risk_pct}%):** {max_risk_amt:,.0f} {currency}
-                    * **PEG 비중 ({peg_val:.2f}):** {peg_desc}
-                    * **최종 매수 수량:** **{final_shares:,}주** (투자금 {final_invest:,.0f} {currency})
-                    ---
-                    * **1차 매도 (+20–25%, 1/2):** **{fmt_price(buy_price*1.20, currency)} – {fmt_price(buy_price*1.25, currency)} {currency}** *(손절선 본전 상향)*
-                    * **2차 매도 (1/4):** 추세 약화 신호 2–3개 출현 시
-                    * **3차 매도 (잔여 전부):** 종가 **50일선({fmt_price(res['ma50'], currency)})** 이탈 시
-                    """)
-
-                    user_memo = st.text_area("📝 분석 보고서에 넣을 메모 (선택)", placeholder="예: 업종 1등주, 50일선 지지 후 VCP 타이트 구간 형성 중", height=85)
-
-                    sizing_dict = {
-                        "total_capital": total_capital,
-                        "risk_pct": risk_pct,
-                        "max_risk_amt": max_risk_amt,
-                        "buy_price": buy_price,
-                        "stop_loss_pct": stop_loss_pct,
-                        "stop_price": stop_price,
-                        "peg": peg_val,
-                        "peg_desc": peg_desc,
-                        "final_shares": final_shares,
-                        "final_invest": final_invest,
-                    }
-
-                    html_rep, md_rep = build_reports(
-                        target_code, stock_name, currency, base_mkt, res,
-                        checklist_rows, sizing_dict, stock_fig, user_memo,
-                        val_info=val_info, fin_data=fin_data
-                    )
-
-                    st.subheader("📄 종목 분석 보고서 출력")
-                    st.caption("HTML 보고서를 내려받아 브라우저에서 연 뒤 우측 상단 'PDF로 인쇄/저장'을 누르면 실제 차트 포함 PDF가 저장됩니다.")
-                    b1, b2 = st.columns(2)
-                    with b1:
-                        st.download_button(
-                            label="📥 차트 포함 보고서 (.html / PDF)",
-                            data=html_rep.encode("utf-8"),
-                            file_name=f"report_{stock_name}_{res['date']}.html",
-                            mime="text/html",
-                            type="primary",
-                            width="stretch",
-                        )
-                    with b2:
-                        st.download_button(
-                            label="📝 텍스트 보고서 (.md)",
-                            data=md_rep.encode("utf-8"),
-                            file_name=f"report_{stock_name}_{res['date']}.md",
-                            mime="text/markdown",
-                            width="stretch",
-                        )
+            render_stock_verification_workspace(
+                target_code=picked_stock["code"],
+                stock_name=picked_stock["name"],
+                stock_mkt=picked_stock["market"],
+                base_mkt=base_mkt,
+                currency=currency,
+                total_capital=total_capital,
+                risk_pct=risk_pct,
+                stop_loss_pct=stop_loss_pct,
+                dist_window=dist_window,
+                pivot_price=pivot_price,
+                peg_val=peg_val,
+                key_prefix=f"sec4_{mkt_key}",
+            )
 
 
 # =========================================================
