@@ -15,76 +15,76 @@ st.set_page_config(
     page_title="추세추종 실전 매매 시스템 Pro",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
 
 # =========================================================
-# 0. 고가시성 커스텀 CSS (큰 목차 · 선명한 카드 · 겹침 없는 여백)
+# 0. 네이버 증권 스타일 + 모바일/좁은 화면 반응형 CSS
 # =========================================================
 st.markdown("""
 <style>
   .block-container {
-    padding-top: 1.4rem !important;
+    padding-top: 1.2rem !important;
     padding-bottom: 3rem !important;
     max-width: 1380px;
   }
 
   /* 상단 메인 배너 */
   .hero-banner {
-    background: linear-gradient(135deg, #0F2942 0%, #1E4068 100%);
+    background: linear-gradient(135deg, #0F2942 0%, #1B3B5F 100%);
     color: #FFFFFF;
-    padding: 20px 26px;
+    padding: 18px 24px;
     border-radius: 14px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     box-shadow: 0 4px 14px rgba(15, 41, 66, 0.14);
   }
   .hero-banner h1 {
     margin: 0 0 6px 0;
-    font-size: 1.75rem !important;
+    font-size: 1.65rem !important;
     font-weight: 800 !important;
     color: #FFFFFF !important;
     letter-spacing: -0.4px;
   }
   .hero-banner p {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 0.94rem;
     color: #CBD5E1;
   }
 
-  /* 통일된 번호 목차 헤더 (1 ~ 4) */
+  /* 통일된 번호 목차 헤더 (1 ~ 5) */
   .section-bar {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
     background: #F1F5F9;
     border-left: 6px solid #0F2942;
-    padding: 12px 18px;
+    padding: 11px 16px;
     border-radius: 0 10px 10px 0;
-    margin: 18px 0 14px 0;
+    margin: 16px 0 12px 0;
   }
   .section-num {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     border-radius: 9px;
     background: #0F2942;
     color: #FFFFFF;
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 800;
     flex-shrink: 0;
   }
   .section-title {
-    font-size: 1.32rem;
+    font-size: 1.26rem;
     font-weight: 800;
     color: #0F2942;
     margin: 0;
     line-height: 1.3;
   }
   .section-sub {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: #475569;
     margin-left: auto;
   }
@@ -94,7 +94,7 @@ st.markdown("""
     background: #FFFFFF;
     border: 1.5px solid #CBD5E1;
     border-radius: 12px;
-    padding: 16px 20px;
+    padding: 15px 18px;
     margin-bottom: 10px;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   }
@@ -107,14 +107,14 @@ st.markdown("""
     margin-bottom: 8px;
   }
   .mkt-name {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: #0F2942;
   }
   .mkt-badge {
-    padding: 5px 12px;
+    padding: 5px 11px;
     border-radius: 999px;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
   }
   .badge-green  { background: #DCFCE7; color: #166534; }
@@ -123,38 +123,38 @@ st.markdown("""
   .badge-red    { background: #FEE2E2; color: #991B1B; }
 
   .mkt-meta {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: #475569;
-    margin-bottom: 12px;
+    margin-bottom: 11px;
   }
   .mkt-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 9px;
+    margin-bottom: 11px;
   }
   .mkt-stat {
     background: #F8FAFC;
     border: 1px solid #E2E8F0;
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 9px 11px;
   }
   .mkt-stat-lbl {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #64748B;
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .mkt-stat-val {
-    font-size: 1.26rem;
+    font-size: 1.2rem;
     font-weight: 800;
     color: #0F172A;
     line-height: 1.25;
   }
   .mkt-stat-sub {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #334155;
-    margin-top: 4px;
+    margin-top: 3px;
     font-weight: 600;
   }
   .mkt-ftd {
@@ -163,57 +163,120 @@ st.markdown("""
     color: #1E3A8A;
     padding: 9px 12px;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .mkt-ftd-warn {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
     font-weight: 600;
   }
 
-  /* 메인 메뉴 네비게이션 버튼 가시성 강화 */
+  /* 네이버 증권 스타일 차트 상단 요약 바 */
+  .naver-chart-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1px solid #DCE3EC;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 6px 0 10px 0;
+    font-size: 0.9rem;
+    color: #1E293B;
+  }
+  .naver-price-big {
+    font-size: 1.22rem;
+    font-weight: 800;
+    color: #0F172A;
+  }
+  .naver-up { color: #E12343; font-weight: 700; }
+  .naver-dn { color: #1763B6; font-weight: 700; }
+  .ma-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 메인 메뉴 네비게이션 버튼 */
   div[data-testid="stHorizontalBlock"] button[kind="primary"] {
     background-color: #0F2942 !important;
     border: 2px solid #0F2942 !important;
     color: #FFFFFF !important;
-    font-size: 1.05rem !important;
+    font-size: 0.98rem !important;
     font-weight: 800 !important;
-    min-height: 56px !important;
+    min-height: 52px !important;
     border-radius: 10px !important;
   }
   div[data-testid="stHorizontalBlock"] button[kind="secondary"] {
     background-color: #FFFFFF !important;
     border: 2px solid #CBD5E1 !important;
     color: #1E293B !important;
-    font-size: 1.02rem !important;
+    font-size: 0.96rem !important;
     font-weight: 700 !important;
-    min-height: 56px !important;
+    min-height: 52px !important;
     border-radius: 10px !important;
   }
   div[data-testid="stHorizontalBlock"] button[kind="secondary"]:hover {
-    border-color: #0D9488 !important;
-    color: #0D9488 !important;
-    background-color: #F0FDFA !important;
+    border-color: #03C75A !important;
+    color: #039B46 !important;
+    background-color: #F0FDF4 !important;
   }
 
-  /* Streamlit 탭 글자 확대 */
   button[data-baseweb="tab"] p {
-    font-size: 1.05rem !important;
+    font-size: 1.02rem !important;
     font-weight: 700 !important;
   }
 
-  /* KPI 카드 가독성 강화 */
   div[data-testid="stMetric"] {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    border: 1px solid #DCE3EC;
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 11px 13px;
   }
   div[data-testid="stMetricLabel"] p {
-    font-size: 0.9rem !important;
+    font-size: 0.86rem !important;
     font-weight: 700 !important;
     color: #475569 !important;
   }
   div[data-testid="stMetricValue"] {
-    font-size: 1.48rem !important;
+    font-size: 1.38rem !important;
     font-weight: 800 !important;
     color: #0F2942 !important;
+  }
+
+  /* 좁은 화면(태블릿·모바일) 반응형 레이아웃 보정 */
+  @media (max-width: 768px) {
+    .mkt-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .section-sub {
+      margin-left: 0 !important;
+      width: 100%;
+    }
+    .hero-banner h1 {
+      font-size: 1.32rem !important;
+    }
+    .section-title {
+      font-size: 1.1rem !important;
+    }
   }
 </style>
 """, unsafe_allow_html=True)
@@ -222,8 +285,47 @@ HTTP_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
-    )
+    ),
+    "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
 }
+
+# =========================================================
+# 업종 대표 ETF 목록 (날짜별 강세 업종 분석용 — 네이버 fchart / yfinance)
+# =========================================================
+KR_SECTOR_ETFS = [
+    ("반도체", "091160", "KODEX 반도체"),
+    ("조선", "466920", "SOL 조선TOP3플러스"),
+    ("방산", "449450", "PLUS K방산"),
+    ("중공업", "139230", "TIGER 200 중공업"),
+    ("기계장비", "102960", "KODEX 기계장비"),
+    ("2차전지", "305720", "KODEX 2차전지산업"),
+    ("바이오", "244580", "KODEX 바이오"),
+    ("자동차", "091180", "KODEX 자동차"),
+    ("은행", "091170", "KODEX 은행"),
+    ("증권", "102970", "KODEX 증권"),
+    ("소프트웨어/IT", "157490", "TIGER 소프트웨어"),
+    ("화장품", "228790", "TIGER 화장품"),
+    ("철강", "117680", "KODEX 철강"),
+    ("에너지화학", "117460", "KODEX 에너지화학"),
+    ("건설", "117700", "KODEX 건설"),
+    ("운송", "140710", "KODEX 운송"),
+    ("미디어/엔터", "228810", "TIGER 미디어컨텐츠"),
+]
+
+US_SECTOR_ETFS = [
+    ("반도체", "SOXX", "iShares Semiconductor"),
+    ("기술(IT)", "XLK", "Technology Select"),
+    ("커뮤니케이션", "XLC", "Communication Services"),
+    ("금융", "XLF", "Financial Select"),
+    ("산업재", "XLI", "Industrial Select"),
+    ("헬스케어", "XLV", "Health Care Select"),
+    ("임의소비재", "XLY", "Consumer Discretionary"),
+    ("필수소비재", "XLP", "Consumer Staples"),
+    ("에너지", "XLE", "Energy Select"),
+    ("유틸리티", "XLU", "Utilities Select"),
+    ("소재", "XLB", "Materials Select"),
+    ("부동산", "XLRE", "Real Estate Select"),
+]
 
 BUILTIN_ALIASES = {
     "네이버": ("035420", "NAVER", "KOSPI"),
@@ -282,6 +384,7 @@ BUILTIN_ALIASES = {
     "암": ("ARM", "Arm Holdings", "USA"),
 }
 
+# 해외 클라우드 IP 제한 시에도 최대 80개까지 스캔 가능한 국내 대표 주도주 확장 풀
 KR_FALLBACK_POOL = [
     ("005930", "삼성전자", "KOSPI"), ("000660", "SK하이닉스", "KOSPI"),
     ("035420", "NAVER", "KOSPI"), ("035720", "카카오", "KOSPI"),
@@ -296,11 +399,33 @@ KR_FALLBACK_POOL = [
     ("005490", "POSCO홀딩스", "KOSPI"), ("373220", "LG에너지솔루션", "KOSPI"),
     ("105560", "KB금융", "KOSPI"), ("055550", "신한지주", "KOSPI"),
     ("086790", "하나금융지주", "KOSPI"), ("010140", "삼성중공업", "KOSPI"),
+    ("012330", "현대모비스", "KOSPI"), ("006400", "삼성SDI", "KOSPI"),
+    ("051910", "LG화학", "KOSPI"), ("066570", "LG전자", "KOSPI"),
+    ("009150", "삼성전기", "KOSPI"), ("028260", "삼성물산", "KOSPI"),
+    ("032830", "삼성생명", "KOSPI"), ("000810", "삼성화재", "KOSPI"),
+    ("138040", "메리츠금융지주", "KOSPI"), ("316140", "우리금융지주", "KOSPI"),
+    ("003550", "LG", "KOSPI"), ("034730", "SK", "KOSPI"),
+    ("096770", "SK이노베이션", "KOSPI"), ("017670", "SK텔레콤", "KOSPI"),
+    ("030200", "KT", "KOSPI"), ("015760", "한국전력", "KOSPI"),
+    ("003490", "대한항공", "KOSPI"), ("011200", "HMM", "KOSPI"),
+    ("000720", "현대건설", "KOSPI"), ("047810", "한국항공우주", "KOSPI"),
+    ("272210", "한화시스템", "KOSPI"), ("009830", "한화솔루션", "KOSPI"),
+    ("000100", "유한양행", "KOSPI"), ("128940", "한미약품", "KOSPI"),
+    ("326030", "SK바이오팜", "KOSPI"), ("090430", "아모레퍼시픽", "KOSPI"),
+    ("278470", "에이피알", "KOSPI"), ("003230", "삼양식품", "KOSPI"),
+    ("352820", "하이브", "KOSPI"), ("036570", "엔씨소프트", "KOSPI"),
+    ("006800", "미래에셋증권", "KOSPI"), ("071050", "한국금융지주", "KOSPI"),
+    ("005940", "NH투자증권", "KOSPI"), ("039490", "키움증권", "KOSPI"),
     ("196170", "알테오젠", "KOSDAQ"), ("247540", "에코프로비엠", "KOSDAQ"),
     ("086520", "에코프로", "KOSDAQ"), ("277810", "레인보우로보틱스", "KOSDAQ"),
     ("141080", "리가켐바이오", "KOSDAQ"), ("000250", "삼천당제약", "KOSDAQ"),
     ("058470", "리노공업", "KOSDAQ"), ("214150", "클래시스", "KOSDAQ"),
     ("214450", "파마리서치", "KOSDAQ"), ("028300", "HLB", "KOSDAQ"),
+    ("403870", "HPSP", "KOSDAQ"), ("039030", "이오테크닉스", "KOSDAQ"),
+    ("087010", "펩트론", "KOSDAQ"), ("298380", "에이비엘바이오", "KOSDAQ"),
+    ("035900", "JYP Ent.", "KOSDAQ"), ("041510", "에스엠", "KOSDAQ"),
+    ("263750", "펄어비스", "KOSDAQ"), ("067310", "하나마이크론", "KOSDAQ"),
+    ("095340", "ISC", "KOSDAQ"), ("005290", "동진쎄미켐", "KOSDAQ"),
 ]
 
 US_AUTO_POOL = [
@@ -316,7 +441,8 @@ US_AUTO_POOL = [
     ("AXON", "Axon Enterprise", "USA"), ("SPOT", "Spotify", "USA"), ("UBER", "Uber", "USA"),
     ("MELI", "MercadoLibre", "USA"), ("ISRG", "Intuitive Surgical", "USA"),
     ("GS", "Goldman Sachs", "USA"), ("CAT", "Caterpillar", "USA"), ("ETN", "Eaton", "USA"),
-    ("HWM", "Howmet Aerospace", "USA"),
+    ("HWM", "Howmet Aerospace", "USA"), ("ORCL", "Oracle", "USA"), ("IBM", "IBM", "USA"),
+    ("QCOM", "Qualcomm", "USA"), ("MU", "Micron", "USA"),
 ]
 
 ETF_ETN_KEYWORDS = (
@@ -328,8 +454,54 @@ ETF_ETN_KEYWORDS = (
 )
 
 
+# =========================================================
+# 한국식 숫자 포맷 (2.9M / 500k 영문 표기 완전 제거)
+# =========================================================
+def fmt_price(val: float, currency: str) -> str:
+    if pd.isna(val):
+        return "-"
+    return f"{val:,.0f}" if currency == "원" else f"{val:,.2f}"
+
+
+def fmt_kr_vol(val: float, is_kr_index: bool = False) -> str:
+    if pd.isna(val) or val <= 0:
+        return "0"
+    v = float(val)
+    if is_kr_index:
+        v = v * 1000.0
+    if v >= 1e8:
+        return f"{v / 1e8:.2f}억"
+    if v >= 1e4:
+        man = v / 1e4
+        return f"{man:,.0f}만" if man >= 100 else f"{man:,.1f}만"
+    return f"{v:,.0f}"
+
+
+def make_kr_vol_ticks(max_val: float, is_kr_index: bool = False):
+    if pd.isna(max_val) or max_val <= 0:
+        return [0], ["0"]
+    raw_step = max_val / 4.0
+    mag = 10 ** np.floor(np.log10(raw_step))
+    norm = raw_step / mag
+    if norm <= 1.5:
+        step = 1.0 * mag
+    elif norm <= 3.0:
+        step = 2.0 * mag
+    elif norm <= 7.0:
+        step = 5.0 * mag
+    else:
+        step = 10.0 * mag
+
+    tickvals = []
+    cur = 0.0
+    while cur <= max_val * 1.12 and len(tickvals) < 6:
+        tickvals.append(cur)
+        cur += step
+    ticktext = [fmt_kr_vol(v, is_kr_index=is_kr_index) for v in tickvals]
+    return tickvals, ticktext
+
+
 def is_clean_kr_stock(code: str, name: str) -> bool:
-    """ETF·ETN·스팩·리츠·우선주 제외하고 일반 개별 종목만 통과"""
     if not re.match(r"^\d{6}$", code):
         return False
     upper_name = name.upper()
@@ -341,8 +513,30 @@ def is_clean_kr_stock(code: str, name: str) -> bool:
     return True
 
 
+# =========================================================
+# 1. 다중 경로 국내 종목 자동 수집 (네이버 모바일 JSON -> PC HTML -> 80종목 백업)
+# =========================================================
+def _fetch_naver_mobile_ranking(endpoint: str, market_code: str, page_size: int = 50) -> list:
+    """네이버 모바일 주식 JSON API (해외 클라우드 서버 호환성 우수)"""
+    url = f"https://m.stock.naver.com/api/stocks/{endpoint}/{market_code}"
+    headers = dict(HTTP_HEADERS)
+    headers["Referer"] = "https://m.stock.naver.com/"
+    resp = requests.get(url, params={"page": 1, "pageSize": page_size}, headers=headers, timeout=6)
+    resp.raise_for_status()
+    data = resp.json()
+    stocks = data.get("stocks", []) if isinstance(data, dict) else []
+    items = []
+    seen = set()
+    for s in stocks:
+        code = str(s.get("itemCode", "")).strip()
+        name = str(s.get("stockName", "")).strip()
+        if code and name and code not in seen and is_clean_kr_stock(code, name):
+            seen.add(code)
+            items.append((code, name, market_code))
+    return items
+
+
 def _parse_naver_sise_html(html_text: str, market_label: str) -> list:
-    """네이버 증권 시세 랭킹 페이지 HTML에서 (code, name, market) 목록 추출"""
     items = []
     seen = set()
     pattern = r'href=["\']/item/main\.(?:naver|nhn)\?code=(\d{6})["\'][^>]*>([^<]+)</a>'
@@ -358,49 +552,102 @@ def _parse_naver_sise_html(html_text: str, market_label: str) -> list:
 
 @st.cache_data(ttl=1800)
 def fetch_kr_auto_universe(mode: str, max_count: int = 40) -> tuple:
-    """네이버 증권 랭킹 페이지에서 당일 스캔 대상 종목을 자동 수집"""
+    """
+    Returns: (items, source_label, is_fallback, warn_reason)
+    """
+    collected = []
+    seen_codes = set()
+    errors = []
+
+    def add_batch(batch: list, cap: int):
+        added = 0
+        for item in batch:
+            if item[0] not in seen_codes:
+                seen_codes.add(item[0])
+                collected.append(item)
+                added += 1
+                if added >= cap:
+                    break
+
+    # 1순위: 네이버 모바일 JSON API
     if mode == "신고가+거래상위":
-        urls = [
+        mobile_jobs = [
+            ("up", "KOSPI"), ("up", "KOSDAQ"),
+            ("quantTop", "KOSPI"), ("quantTop", "KOSDAQ"),
+            ("marketValue", "KOSPI"), ("marketValue", "KOSDAQ"),
+        ]
+        pc_urls = [
             ("https://finance.naver.com/sise/sise_new_high.naver?sosok=0", "KOSPI"),
             ("https://finance.naver.com/sise/sise_new_high.naver?sosok=1", "KOSDAQ"),
             ("https://finance.naver.com/sise/sise_quant.naver?sosok=0", "KOSPI"),
             ("https://finance.naver.com/sise/sise_quant.naver?sosok=1", "KOSDAQ"),
         ]
-        src_label = "네이버 증권 52주 신고가 + 거래 상위 자동 수집"
+        src_label = "네이버 증권 강세·신고가·거래 상위 실시간 자동 수집"
     elif mode == "시가총액상위":
-        urls = [
+        mobile_jobs = [("marketValue", "KOSPI"), ("marketValue", "KOSDAQ")]
+        pc_urls = [
             ("https://finance.naver.com/sise/sise_market_sum.naver?sosok=0&page=1", "KOSPI"),
             ("https://finance.naver.com/sise/sise_market_sum.naver?sosok=1&page=1", "KOSDAQ"),
         ]
-        src_label = "네이버 증권 코스피·코스닥 시가총액 상위 자동 수집"
+        src_label = "네이버 증권 코스피·코스닥 시가총액 상위 실시간 자동 수집"
     else:
-        urls = [
+        mobile_jobs = [("up", "KOSPI"), ("up", "KOSDAQ")]
+        pc_urls = [
             ("https://finance.naver.com/sise/sise_rise.naver?sosok=0", "KOSPI"),
             ("https://finance.naver.com/sise/sise_rise.naver?sosok=1", "KOSDAQ"),
         ]
-        src_label = "네이버 증권 코스피·코스닥 당일 강세(상승률 상위) 자동 수집"
+        src_label = "네이버 증권 코스피·코스닥 상승률 상위 실시간 자동 수집"
 
-    collected = []
-    seen_codes = set()
-    per_source_cap = max(12, max_count // len(urls) + 6)
+    # 신고가+거래상위 모드에서는 PC 신고가 페이지 먼저 시도(신고가 종목 우선 확보)
+    if mode == "신고가+거래상위":
+        pc_headers = dict(HTTP_HEADERS)
+        pc_headers["Referer"] = "https://finance.naver.com/sise/"
+        for url, mkt_lbl in pc_urls[:2]:
+            try:
+                resp = requests.get(url, headers=pc_headers, timeout=6)
+                resp.raise_for_status()
+                html_text = resp.content.decode("cp949", errors="ignore")
+                add_batch(_parse_naver_sise_html(html_text, mkt_lbl), max(10, max_count // 3))
+            except Exception as e:
+                errors.append(f"PC신고가({mkt_lbl}): {type(e).__name__}")
 
-    for url, mkt_lbl in urls:
+    # 모바일 JSON API 수집 (안정적)
+    per_cap = max(12, max_count // max(1, len(mobile_jobs)) + 8)
+    for ep, mkt_lbl in mobile_jobs:
+        if len(collected) >= max_count:
+            break
         try:
-            resp = requests.get(url, headers=HTTP_HEADERS, timeout=7)
-            resp.raise_for_status()
-            html_text = resp.content.decode("cp949", errors="ignore")
-            parsed = _parse_naver_sise_html(html_text, mkt_lbl)[:per_source_cap]
-            for item in parsed:
-                if item[0] not in seen_codes:
-                    seen_codes.add(item[0])
-                    collected.append(item)
-        except Exception:
-            continue
+            batch = _fetch_naver_mobile_ranking(ep, mkt_lbl, page_size=60)
+            add_batch(batch, per_cap)
+        except Exception as e:
+            errors.append(f"모바일API({ep}/{mkt_lbl}): {type(e).__name__}")
 
-    if len(collected) < 8:
-        return KR_FALLBACK_POOL[:max_count], "내장 국내 대표 주도주 풀 (자동 백업)"
+    # 부족하면 PC HTML 2차 시도
+    if len(collected) < min(max_count, 20):
+        pc_headers = dict(HTTP_HEADERS)
+        pc_headers["Referer"] = "https://finance.naver.com/sise/"
+        for url, mkt_lbl in pc_urls:
+            if len(collected) >= max_count:
+                break
+            try:
+                resp = requests.get(url, headers=pc_headers, timeout=6)
+                resp.raise_for_status()
+                html_text = resp.content.decode("cp949", errors="ignore")
+                add_batch(_parse_naver_sise_html(html_text, mkt_lbl), max(15, max_count // 2))
+            except Exception as e:
+                errors.append(f"PC랭킹({mkt_lbl}): {type(e).__name__}")
 
-    return collected[:max_count], src_label
+    if len(collected) >= 10:
+        return collected[:max_count], src_label, False, ""
+
+    # 3순위: 내장 80개 대표 주도주 풀로 투명하게 전환
+    reason = ", ".join(errors[:3]) if errors else "실시간 랭킹 응답 부족"
+    return (
+        KR_FALLBACK_POOL[:max_count],
+        f"내장 국내 대표 주도주 풀 (자동 백업 · 요청 {max_count}개 중 {min(max_count, len(KR_FALLBACK_POOL))}개)",
+        True,
+        reason,
+    )
 
 
 def render_section_header(num: int, title: str, subtitle: str = ""):
@@ -417,8 +664,36 @@ def render_section_header(num: int, title: str, subtitle: str = ""):
     )
 
 
+def render_naver_chart_summary_bar(df: pd.DataFrame, currency: str, is_kr_index: bool = False):
+    latest = df.iloc[-1]
+    pct = float(latest["PctChange"] * 100) if pd.notna(latest["PctChange"]) else 0.0
+    cls_ud = "naver-up" if pct >= 0 else "naver-dn"
+    sign_tri = "▲" if pct > 0 else ("▼" if pct < 0 else "-")
+
+    p_close = f"{latest['Close']:,.2f}" if is_kr_index else f"{fmt_price(latest['Close'], currency)} {currency}"
+    p_ma20 = f"{latest['MA20']:,.2f}" if is_kr_index else fmt_price(latest["MA20"], currency)
+    p_ma50 = f"{latest['MA50']:,.2f}" if is_kr_index else fmt_price(latest["MA50"], currency)
+    p_ma200 = f"{latest['MA200']:,.2f}" if is_kr_index else fmt_price(latest["MA200"], currency)
+    vol_txt = fmt_kr_vol(latest["Volume"], is_kr_index=is_kr_index)
+    vol_ratio_pct = float(latest["VolRatio"] * 100) if pd.notna(latest["VolRatio"]) else 0.0
+
+    st.markdown(
+        f"""
+        <div class="naver-chart-bar">
+          <span class="naver-price-big">{p_close}</span>
+          <span class="{cls_ud}">{sign_tri} {pct:+.2f}%</span>
+          <span class="ma-pill"><span class="dot" style="background:#03C75A"></span>20일선 {p_ma20}</span>
+          <span class="ma-pill"><span class="dot" style="background:#F59E0B"></span>50일선 {p_ma50}</span>
+          <span class="ma-pill"><span class="dot" style="background:#8B5CF6"></span>200일선 {p_ma200}</span>
+          <span class="ma-pill">거래량 {vol_txt}주 (평균比 {vol_ratio_pct:.0f}%)</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 # =========================================================
-# 1. 한글 종목명 -> 코드 검색
+# 2. 한글 종목명 -> 코드 검색
 # =========================================================
 def _clean_us_code(raw_code: str) -> str:
     code = str(raw_code).strip().upper()
@@ -540,7 +815,7 @@ def search_stock_candidates(query: str, prefer_korean: bool = True) -> list:
 
 
 # =========================================================
-# 2. 실제 주가 데이터 수집 (국내: 네이버 증권 우선 / 미국: yfinance)
+# 3. 실제 주가 데이터 수집 (국내: 네이버 증권 우선 / 미국: yfinance)
 # =========================================================
 def _add_indicators(df: pd.DataFrame) -> pd.DataFrame:
     df = df[["Open", "High", "Low", "Close", "Volume"]].dropna().copy()
@@ -616,7 +891,7 @@ def get_price_data(symbol: str, market: str = "AUTO") -> tuple:
         code6 = m_kr.group(1)
         try:
             df = _fetch_naver_ohlcv(code6, count=300)
-            if len(df) >= 60:
+            if len(df) >= 40:
                 return df, "네이버 증권"
         except Exception:
             pass
@@ -631,9 +906,172 @@ def get_price_data(symbol: str, market: str = "AUTO") -> tuple:
 
 
 # =========================================================
-# 3. 시장 진단: 건강한 시장 3대 조건 + 대량 매도일(0.2%) + FTD 탐지
+# 4. 날짜별 · 기간별 강세 업종 분석 엔진 (신규)
 # =========================================================
-def detect_distribution_days(df: pd.DataFrame, window: int = 25, include_stalling: bool = True):
+@st.cache_data(ttl=1200)
+def analyze_strong_sectors(is_kr: bool, mkt_ret_20: float, mkt_ret_60: float):
+    """
+    업종 대표 ETF 일봉 데이터를 병렬 수집해:
+    1) 기간별(1일 · 5일 · 1개월 · 3개월 · 3개월 지수대비 RS) 강세 업종 순위표
+    2) 날짜별(최근 10거래일) 업종 등락률 매트릭스 & 날짜별 TOP 3 강세 업종 요약표
+    3) 최근 60거래일 누적 수익률 비교 차트용 데이터
+    """
+    sector_list = KR_SECTOR_ETFS if is_kr else US_SECTOR_ETFS
+
+    def _load_one(item):
+        sec_name, code, etf_name = item
+        df, src = get_price_data(code)
+        if len(df) < 25:
+            return None
+        return (sec_name, code, etf_name, df, src)
+
+    loaded = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = [ex.submit(_load_one, it) for it in sector_list]
+        for f in as_completed(futs):
+            res = f.result()
+            if res is not None:
+                loaded.append(res)
+
+    if not loaded:
+        return None
+
+    summary_rows = []
+    daily_pct_dict = {}
+    cum60_dict = {}
+
+    for sec_name, code, etf_name, df, src in loaded:
+        close_now = float(df["Close"].iloc[-1])
+        r1 = float(df["PctChange"].iloc[-1] * 100) if pd.notna(df["PctChange"].iloc[-1]) else 0.0
+        r5 = (close_now / float(df["Close"].iloc[-6]) - 1) * 100 if len(df) >= 6 else 0.0
+        r20 = (close_now / float(df["Close"].iloc[-21]) - 1) * 100 if len(df) >= 21 else 0.0
+        r60 = (close_now / float(df["Close"].iloc[-61]) - 1) * 100 if len(df) >= 61 else r20
+        rs60 = r60 - mkt_ret_60
+        above_50 = bool(close_now > float(df["MA50"].iloc[-1])) if pd.notna(df["MA50"].iloc[-1]) else False
+
+        if above_50 and r20 > 0 and rs60 > 0:
+            grade = "🔥 주도 강세"
+        elif above_50 and (r20 > 0 or r60 > 0):
+            grade = "📈 강세 유지"
+        elif r5 > 2.0:
+            grade = "⚡ 단기 반등"
+        else:
+            grade = "⏸️ 약세/조정"
+
+        summary_rows.append({
+            "상태": grade,
+            "업종": sec_name,
+            "대표 ETF": f"{etf_name} ({code})",
+            "당일(%)": round(r1, 2),
+            "1주(%)": round(r5, 2),
+            "1개월(%)": round(r20, 2),
+            "3개월(%)": round(r60, 2),
+            "3개월 RS(%p)": round(rs60, 1),
+            "50일선": "위 ✅" if above_50 else "아래 ❌",
+        })
+
+        s_pct = (df["PctChange"].iloc[-10:] * 100).round(2)
+        daily_pct_dict[sec_name] = s_pct
+
+        sub60 = df["Close"].iloc[-60:]
+        if len(sub60) >= 20:
+            cum60_dict[sec_name] = ((sub60 / sub60.iloc[0]) - 1.0) * 100.0
+
+    summary_df = pd.DataFrame(summary_rows).sort_values(by=["3개월(%)", "1개월(%)"], ascending=False).reset_index(drop=True)
+
+    # 날짜별 매트릭스 (행: 날짜 최신순, 열: 업종)
+    daily_df = pd.DataFrame(daily_pct_dict).sort_index(ascending=False)
+    daily_df.index = [d.strftime("%Y-%m-%d") for d in daily_df.index]
+
+    # 날짜별 강세 업종 TOP 3 요약표
+    by_date_rows = []
+    for dt_str, row in daily_df.iterrows():
+        valid_row = row.dropna().sort_values(ascending=False)
+        if valid_row.empty:
+            continue
+        top3 = valid_row.head(3)
+        bot1 = valid_row.tail(1)
+        by_date_rows.append({
+            "날짜": dt_str,
+            "🥇 1위 강세 업종": f"{top3.index[0]} ({top3.iloc[0]:+.2f}%)" if len(top3) >= 1 else "-",
+            "🥈 2위 강세 업종": f"{top3.index[1]} ({top3.iloc[1]:+.2f}%)" if len(top3) >= 2 else "-",
+            "🥉 3위 강세 업종": f"{top3.index[2]} ({top3.iloc[2]:+.2f}%)" if len(top3) >= 3 else "-",
+            "📉 당일 최약세": f"{bot1.index[0]} ({bot1.iloc[0]:+.2f}%)" if len(bot1) >= 1 else "-",
+        })
+    by_date_df = pd.DataFrame(by_date_rows)
+
+    cum60_df = pd.DataFrame(cum60_dict).sort_index()
+    return {
+        "summary_df": summary_df,
+        "daily_matrix_df": daily_df,
+        "by_date_df": by_date_df,
+        "cum60_df": cum60_df,
+    }
+
+
+def draw_sector_trend_chart(cum60_df: pd.DataFrame, top_sectors: list):
+    fig = go.Figure()
+    palette = ["#E12343", "#F59E0B", "#03C75A", "#2563EB", "#8B5CF6", "#0D9488"]
+    for i, sec in enumerate(top_sectors[:6]):
+        if sec not in cum60_df.columns:
+            continue
+        s = cum60_df[sec].dropna()
+        fig.add_trace(go.Scatter(
+            x=s.index, y=s.values, name=sec, mode="lines",
+            line=dict(width=2.3, color=palette[i % len(palette)]),
+            hovertemplate=f"<b>{sec}</b>: %{{y:+.2f}}%<extra></extra>",
+        ))
+    fig.add_hline(y=0, line_dash="dot", line_color="#94A3B8", line_width=1)
+    fig.update_layout(
+        height=390,
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
+        margin=dict(l=12, r=16, t=44, b=28),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        hovermode="x unified",
+    )
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", showgrid=True, gridcolor="#EDF2F7")
+    fig.update_yaxes(side="right", ticksuffix="%", showgrid=True, gridcolor="#EDF2F7", automargin=True)
+    return fig
+
+
+def draw_sector_heatmap(daily_matrix_df: pd.DataFrame, ordered_sectors: list):
+    """날짜별(가로) × 업종별(세로) 강세/약세 등락률 히트맵"""
+    cols = [c for c in ordered_sectors if c in daily_matrix_df.columns]
+    # 날짜는 왼쪽->오른쪽 시간순(과거->최신)
+    mat = daily_matrix_df[cols].iloc[::-1].T
+    z_vals = mat.values
+    text_vals = [[f"{v:+.1f}%" if pd.notna(v) else "-" for v in row] for row in z_vals]
+
+    fig = go.Figure(data=go.Heatmap(
+        z=z_vals,
+        x=[d[5:] for d in mat.columns],  # MM-DD
+        y=mat.index.tolist(),
+        text=text_vals,
+        texttemplate="%{text}",
+        textfont=dict(size=11),
+        colorscale=[[0.0, "#1763B6"], [0.5, "#F8FAFC"], [1.0, "#E12343"]],
+        zmid=0, zmin=-4.0, zmax=4.0,
+        colorbar=dict(title="등락률(%)", ticksuffix="%", thickness=14),
+        hovertemplate="업종: <b>%{y}</b><br>날짜: %{x}<br>등락률: <b>%{text}</b><extra></extra>",
+    ))
+    fig.update_layout(
+        height=max(420, len(cols) * 28 + 90),
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#1E293B"),
+        margin=dict(l=10, r=10, t=24, b=28),
+        yaxis=dict(autorange="reversed", automargin=True),
+        xaxis=dict(side="top"),
+    )
+    return fig
+
+
+# =========================================================
+# 5. 시장 진단: 건강한 시장 3대 조건 + 대량 매도일(0.2%) + FTD 정합성 교정
+# =========================================================
+def detect_distribution_days(df: pd.DataFrame, window: int = 25, include_stalling: bool = False):
     recent = df.iloc[-window:].copy()
     cond_drop = (recent["PctChange"] <= -0.002) & (recent["Volume"] > recent["PrevVol"])
     cond_stall = (
@@ -682,10 +1120,10 @@ def detect_distribution_days(df: pd.DataFrame, window: int = 25, include_stallin
     }
 
 
-def detect_ftd(df: pd.DataFrame, lookback: int = 45):
+def detect_ftd(df: pd.DataFrame, dist_dates: list, total_dist_days: int, lookback: int = 45):
     sub = df.iloc[-lookback:].copy()
     if len(sub) < 12:
-        return {"detected": False, "events": [], "valid_dates": [], "stage": "데이터 부족"}
+        return {"detected": False, "events": [], "valid_dates": [], "stage": "데이터 부족", "is_warning": False}
 
     lows = sub["Low"].values
     pcts = sub["PctChange"].values
@@ -707,17 +1145,29 @@ def detect_ftd(df: pd.DataFrame, lookback: int = 45):
                 rally_day = (d - day1) + 1
                 if 4 <= rally_day <= 7:
                     if pcts[d] >= 0.017 and vols[d] > prev_vols[d]:
-                        still_valid = float(sub["Low"].iloc[d:].min()) >= pivot_low
+                        ftd_dt = idx[d]
+                        still_above_low = float(sub["Low"].iloc[d:].min()) >= pivot_low
+                        post_dist_cnt = sum(1 for dt_d in dist_dates if dt_d > ftd_dt)
+                        is_clean_valid = still_above_low and (post_dist_cnt < 4)
+
+                        if not still_above_low:
+                            status_txt = "❌ 저점 이탈(무효)"
+                        elif post_dist_cnt >= 4:
+                            status_txt = f"⚠️ 이후 대량매도 {post_dist_cnt}회(약화)"
+                        else:
+                            status_txt = "✅ 저점 유지(유효)"
+
                         vol_chg = ((vols[d] / prev_vols[d]) - 1) * 100 if prev_vols[d] > 0 else 0.0
                         events.append({
-                            "dt": idx[d],
-                            "FTD 날짜": idx[d].strftime("%Y-%m-%d"),
+                            "dt": ftd_dt,
+                            "FTD 날짜": ftd_dt.strftime("%Y-%m-%d"),
                             "저점 날짜": idx[i].strftime("%Y-%m-%d"),
                             "반등 일차": f"{rally_day}거래일째",
                             "상승률": f"+{pcts[d] * 100:.2f}%",
                             "거래량 증감": f"+{vol_chg:.1f}%",
-                            "유효 상태": "✅ 저점 유지(유효)" if still_valid else "❌ 저점 이탈(무효)",
-                            "is_valid": still_valid,
+                            "유효 상태": status_txt,
+                            "is_valid": is_clean_valid,
+                            "post_dist_cnt": post_dist_cnt,
                         })
                         break
 
@@ -732,15 +1182,23 @@ def detect_ftd(df: pd.DataFrame, lookback: int = 45):
     above_50 = bool(latest["Close"] > latest["MA50"]) if not np.isnan(latest["MA50"]) else False
     above_200 = bool(latest["Close"] > latest["MA200"]) if not np.isnan(latest["MA200"]) else False
     valid_events = [e for e in uniq_events if e["is_valid"]]
+    is_warning = False
 
-    if above_50 and above_200:
-        stage = "🟢 4단계 정상 추세 (50·200일선 위 — 비중 80–100%)"
+    if total_dist_days >= 4:
+        is_warning = True
+        if uniq_events:
+            last_dt = uniq_events[0]["FTD 날짜"]
+            stage = f"⚠️ 과거 FTD({last_dt}) 이후 대량매도일 {total_dist_days}회 누적 — 복귀 신호 약화(관망)"
+        else:
+            stage = f"⚠️ 대량매도일 {total_dist_days}회 누적 — 신규 매수 중단 · 새 FTD 출현 대기"
+    elif above_50 and above_200:
+        stage = "🟢 4단계 정상 추세 (50·200일선 위 — 정상 투자 80–100%)"
     elif valid_events and above_200:
-        stage = "🟢 4단계 복귀 (200일선 회복 — 비중 80–100%)"
+        stage = f"🟢 4단계 복귀 (FTD {valid_events[0]['FTD 날짜']} · 200일선 회복 — 비중 80–100%)"
     elif valid_events and above_50:
-        stage = "🟡 3단계 복귀 (50일선 돌파 — 비중 40–50% 확대)"
+        stage = f"🟡 3단계 복귀 (FTD {valid_events[0]['FTD 날짜']} · 50일선 돌파 — 비중 40–50%)"
     elif valid_events:
-        stage = "🔵 2단계 FTD 출현 (선도주 1–2개 시험 매수 10–20%)"
+        stage = f"🔵 2단계 FTD 출현 ({valid_events[0]['FTD 날짜']} — 선도주 1–2개 시험 매수 10–20%)"
     else:
         stage = "⚪ 1단계 / 관망 (유효 FTD 미출현 — 현금 보유 대기)"
 
@@ -749,10 +1207,11 @@ def detect_ftd(df: pd.DataFrame, lookback: int = 45):
         "events": uniq_events,
         "valid_dates": [e["dt"] for e in valid_events],
         "stage": stage,
+        "is_warning": is_warning,
     }
 
 
-def analyze_market(index_ticker: str, include_stalling: bool = True):
+def analyze_market(index_ticker: str, dist_window: int = 25, include_stalling: bool = False):
     df, source_name = get_price_data(index_ticker)
     if len(df) < 205:
         return None
@@ -765,18 +1224,18 @@ def analyze_market(index_ticker: str, include_stalling: bool = True):
     slope_ma50 = bool(latest["MA50"] > prev_5["MA50"])
     slope_ma200 = bool(latest["MA200"] > prev_10["MA200"])
 
-    dist_info = detect_distribution_days(df, window=25, include_stalling=include_stalling)
-    ftd_info = detect_ftd(df, lookback=45)
+    dist_info = detect_distribution_days(df, window=dist_window, include_stalling=include_stalling)
+    dist_days = dist_info["total_count"]
+    ftd_info = detect_ftd(df, dist_info["dates"], dist_days, lookback=45)
 
     passed = sum([above_ma50, slope_ma50, slope_ma200])
-    dist_days = dist_info["total_count"]
 
     if passed == 3 and dist_days <= 2:
         status, badge_cls = "🟢 건강한 시장 (정상 매수 가능)", "badge-green"
         action = "3대 조건 충족 · 대량 매도일 2회 이하 → 정상 매수 진행"
     elif dist_days >= 6 or passed <= 1:
         status, badge_cls = "🔴 위험 / 휴식 구간 (매수 중단)", "badge-red"
-        action = "신규 매수 중단 · 보유 물량 축소 후 FTD 복귀 대기"
+        action = "신규 매수 중단 · 보유 물량 축소 후 새 FTD 복귀 대기"
     elif dist_days >= 4:
         status, badge_cls = "🟠 경고 (기관 매도 누적)", "badge-orange"
         action = "신규 매수 중단 · 약한 종목 선별 축소 및 현금 확대"
@@ -787,9 +1246,13 @@ def analyze_market(index_ticker: str, include_stalling: bool = True):
         status, badge_cls = "🟡 보수적 접근 필요", "badge-yellow"
         action = "방향성 확인 전까지 보수적 대응"
 
+    mkt_ret_20 = (float(latest["Close"]) / float(df["Close"].iloc[-21]) - 1) * 100
+    mkt_ret_60 = (float(latest["Close"]) / float(df["Close"].iloc[-61]) - 1) * 100
+
     return {
         "df": df,
         "source": source_name,
+        "is_kr_index": index_ticker in ("KOSPI", "KOSDAQ", "^KS11", "^KQ11") and source_name == "네이버 증권",
         "date": df.index[-1].strftime("%Y-%m-%d"),
         "close": float(latest["Close"]),
         "pct_change": float(latest["PctChange"] * 100),
@@ -799,17 +1262,20 @@ def analyze_market(index_ticker: str, include_stalling: bool = True):
         "slope_ma50": slope_ma50,
         "slope_ma200": slope_ma200,
         "passed_count": passed,
+        "dist_window": dist_window,
         "dist_info": dist_info,
         "dist_days": dist_days,
         "ftd_info": ftd_info,
         "status": status,
         "badge_cls": badge_cls,
         "action": action,
+        "mkt_ret_20": mkt_ret_20,
+        "mkt_ret_60": mkt_ret_60,
     }
 
 
 # =========================================================
-# 4. 개별 종목 평가 + 추세 약화 / 천장 신호 자동 점검
+# 6. 개별 종목 평가 + 추세 약화 / 천장 신호 자동 점검
 # =========================================================
 def detect_weakness_and_climax(df: pd.DataFrame):
     weakness = []
@@ -945,42 +1411,62 @@ def evaluate_stock(code: str, market_df: pd.DataFrame, market: str = "AUTO"):
 
 
 # =========================================================
-# 5. 글자 겹침 없는 고가시성 Plotly 일봉 차트
+# 7. 네이버 증권 스타일 일봉 차트 (오른쪽 Y축 · 한글 거래량 눈금 · 한글 툴팁)
 # =========================================================
-def fmt_price(val: float, currency: str) -> str:
-    return f"{val:,.0f}" if currency == "원" else f"{val:,.2f}"
+def build_kr_hover_texts(sub_df: pd.DataFrame, currency: str, is_kr_index: bool = False):
+    candle_hover = []
+    vol_hover = []
+    for dt, r in sub_df.iterrows():
+        d_str = dt.strftime("%Y-%m-%d")
+        pct = float(r["PctChange"] * 100) if pd.notna(r["PctChange"]) else 0.0
+        if is_kr_index:
+            o, h, l, c = f"{r['Open']:,.2f}", f"{r['High']:,.2f}", f"{r['Low']:,.2f}", f"{r['Close']:,.2f}"
+        else:
+            o = fmt_price(r["Open"], currency)
+            h = fmt_price(r["High"], currency)
+            l = fmt_price(r["Low"], currency)
+            c = fmt_price(r["Close"], currency)
+        v_kr = fmt_kr_vol(r["Volume"], is_kr_index=is_kr_index)
+        v_raw = int(r["Volume"] * 1000) if is_kr_index else int(r["Volume"])
+        candle_hover.append(
+            f"<b>{d_str}</b><br>"
+            f"시가: {o} | 고가: {h}<br>"
+            f"저가: {l} | <b>종가: {c} ({pct:+.2f}%)</b><br>"
+            f"거래량: {v_kr}주 ({v_raw:,}주)"
+        )
+        vol_hover.append(f"<b>{d_str}</b><br>거래량: <b>{v_kr}주</b> ({v_raw:,}주)")
+    return candle_hover, vol_hover
 
 
-def draw_market_chart(mkt: dict):
-    """제목-범례·마커 글자 겹침을 완전히 없앤 전체 너비용 지수 차트"""
-    sub_df = mkt["df"].iloc[-120:]
+def draw_market_chart(mkt: dict, days: int = 120):
+    sub_df = mkt["df"].iloc[-days:]
+    is_kr_idx = mkt.get("is_kr_index", False)
+    candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency="", is_kr_index=is_kr_idx)
+
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06, row_heights=[0.74, 0.26]
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.74, 0.26]
     )
 
     fig.add_trace(go.Candlestick(
         x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
         low=sub_df["Low"], close=sub_df["Close"], name="지수 일봉",
-        increasing_line_color="#ef4444", decreasing_line_color="#2563eb"
+        increasing_line_color="#E12343", increasing_fillcolor="#E12343",
+        decreasing_line_color="#1763B6", decreasing_fillcolor="#1763B6",
+        hoverinfo="text", text=candle_hover,
     ), row=1, col=1)
-    fig.add_trace(go.Scatter(
-        x=sub_df.index, y=sub_df["MA50"],
-        line=dict(color="#f59e0b", width=2.0), name="50일선"
-    ), row=1, col=1)
-    fig.add_trace(go.Scatter(
-        x=sub_df.index, y=sub_df["MA200"],
-        line=dict(color="#8b5cf6", width=2.0), name="200일선"
-    ), row=1, col=1)
+
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#03C75A", width=1.3), name="20일선", hovertemplate="20일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=2.0), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B5CF6", width=2.0), name="200일선", hovertemplate="200일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
 
     dist_dates = [d for d in mkt["dist_info"]["dates"] if d in sub_df.index]
     if dist_dates:
         y_span = max(1.0, float(sub_df["High"].max() - sub_df["Low"].min()))
         offset = y_span * 0.035
         fig.add_trace(go.Scatter(
-            x=dist_dates,
-            y=sub_df.loc[dist_dates, "High"] + offset,
+            x=dist_dates, y=sub_df.loc[dist_dates, "High"] + offset,
             mode="markers",
-            marker=dict(symbol="triangle-down", size=11, color="#dc2626", line=dict(width=1, color="#ffffff")),
+            marker=dict(symbol="triangle-down", size=11, color="#DC2626", line=dict(width=1, color="#FFFFFF")),
             name="대량매도일 (▼)",
             hovertemplate="<b>대량매도일</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
             customdata=np.column_stack([sub_df.loc[dist_dates, "Close"], sub_df.loc[dist_dates, "PctChange"] * 100]),
@@ -992,134 +1478,120 @@ def draw_market_chart(mkt: dict):
         offset = y_span * 0.045
         texts = [""] * (len(ftd_dates) - 1) + ["FTD"]
         fig.add_trace(go.Scatter(
-            x=ftd_dates,
-            y=sub_df.loc[ftd_dates, "Low"] - offset,
-            mode="markers+text",
-            text=texts,
-            textposition="bottom center",
+            x=ftd_dates, y=sub_df.loc[ftd_dates, "Low"] - offset,
+            mode="markers+text", text=texts, textposition="bottom center",
             textfont=dict(size=11, color="#047857", family="Malgun Gothic, Noto Sans KR, sans-serif"),
-            marker=dict(symbol="triangle-up", size=12, color="#10b981", line=dict(width=1, color="#ffffff")),
+            marker=dict(symbol="triangle-up", size=12, color="#10B981", line=dict(width=1, color="#FFFFFF")),
             name="유효 FTD (▲)",
             hovertemplate="<b>유효 FTD</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
             customdata=np.column_stack([sub_df.loc[ftd_dates, "Close"], sub_df.loc[ftd_dates, "PctChange"] * 100]),
         ), row=1, col=1)
 
-    colors = ["#ef4444" if c >= o else "#2563eb" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.8), row=2, col=1)
-    fig.add_trace(go.Scatter(
-        x=sub_df.index, y=sub_df["Vol50"],
-        line=dict(color="#475569", width=1.4, dash="dot"), name="50일 평균거래량"
-    ), row=2, col=1)
+    colors = ["#E12343" if c >= o else "#1763B6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.78, hoverinfo="text", text=vol_hover), row=2, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#475569", width=1.4, dash="dot"), name="50일 평균거래량", hoverinfo="skip"), row=2, col=1)
+
+    vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=is_kr_idx)
 
     fig.update_layout(
-        title=None,
-        xaxis_rangeslider_visible=False,
-        height=490,
-        template="plotly_white",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#1E293B"),
-        margin=dict(l=14, r=18, t=54, b=36),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.03,
-            xanchor="center",
-            x=0.5,
-            bgcolor="rgba(255,255,255,0.92)",
-            font=dict(size=12),
-        ),
-        hovermode="x unified",
+        title=None, xaxis_rangeslider_visible=False, height=480,
+        plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
+        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
+        margin=dict(l=10, r=14, t=44, b=28),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, bgcolor="rgba(255,255,255,0.95)", font=dict(size=12)),
+        hovermode="x",
     )
-    fig.update_xaxes(
-        rangebreaks=[dict(bounds=["sat", "mon"])],
-        tickformat="%y.%m.%d",
-        nticks=8,
-        showgrid=True,
-        gridcolor="#F1F5F9",
-    )
-    fig.update_yaxes(title_text="지수", row=1, col=1, automargin=True, showgrid=True, gridcolor="#F1F5F9")
-    fig.update_yaxes(title_text="거래량", row=2, col=1, automargin=True, showgrid=True, gridcolor="#F1F5F9")
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", nticks=8, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True)
+    fig.update_yaxes(side="right", tickformat=",.2f", automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=1, col=1)
+    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=2, col=1)
     return fig
 
 
-def draw_stock_chart(df: pd.DataFrame, currency: str = "원", buy_price: float = None, stop_price: float = None, target1_price: float = None):
-    sub_df = df.iloc[-120:]
+def draw_stock_chart(
+    df: pd.DataFrame, currency: str = "원", days: int = 120,
+    buy_price: float = None, stop_price: float = None, target1_price: float = None
+):
+    sub_df = df.iloc[-days:]
+    candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency=currency, is_kr_index=False)
+
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.06, row_heights=[0.74, 0.26]
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.74, 0.26]
     )
     fig.add_trace(go.Candlestick(
         x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
         low=sub_df["Low"], close=sub_df["Close"], name="일봉",
-        increasing_line_color="#ef4444", decreasing_line_color="#2563eb"
+        increasing_line_color="#E12343", increasing_fillcolor="#E12343",
+        decreasing_line_color="#1763B6", decreasing_fillcolor="#1763B6",
+        hoverinfo="text", text=candle_hover,
     ), row=1, col=1)
 
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#10b981", width=1.4), name="20일선"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#f59e0b", width=2.0), name="50일선"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8b5cf6", width=2.0), name="200일선"), row=1, col=1)
+    price_fmt = ",.0f" if currency == "원" else ",.2f"
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#03C75A", width=1.4), name="20일선", hovertemplate=f"20일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=2.0), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B5CF6", width=2.0), name="200일선", hovertemplate=f"200일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
 
     if target1_price and target1_price > 0:
-        fig.add_hline(
-            y=target1_price, line_dash="dashdot", line_color="#059669", line_width=1.4,
-            annotation_text=f" 1차 매도 +20% ({fmt_price(target1_price, currency)}) ",
-            annotation_position="top left",
-            annotation_bgcolor="rgba(236,253,245,0.92)",
-            annotation_font_color="#065F46",
-            row=1, col=1,
-        )
+        fig.add_hline(y=target1_price, line_dash="dashdot", line_color="#059669", line_width=1.4, annotation_text=f" 1차 매도 +20% ({fmt_price(target1_price, currency)}) ", annotation_position="top left", annotation_bgcolor="rgba(236,253,245,0.92)", annotation_font_color="#065F46", row=1, col=1)
     if buy_price and buy_price > 0:
-        fig.add_hline(
-            y=buy_price, line_dash="dash", line_color="#dc2626", line_width=1.5,
-            annotation_text=f" 매수 기준가 ({fmt_price(buy_price, currency)}) ",
-            annotation_position="top right",
-            annotation_bgcolor="rgba(254,242,242,0.92)",
-            annotation_font_color="#991B1B",
-            row=1, col=1,
-        )
+        fig.add_hline(y=buy_price, line_dash="dash", line_color="#E12343", line_width=1.5, annotation_text=f" 매수 기준가 ({fmt_price(buy_price, currency)}) ", annotation_position="top right", annotation_bgcolor="rgba(254,242,242,0.92)", annotation_font_color="#991B1B", row=1, col=1)
     if stop_price and stop_price > 0:
-        fig.add_hline(
-            y=stop_price, line_dash="dot", line_color="#475569", line_width=1.5,
-            annotation_text=f" 손절선 ({fmt_price(stop_price, currency)}) ",
-            annotation_position="bottom right",
-            annotation_bgcolor="rgba(241,245,249,0.92)",
-            annotation_font_color="#334155",
-            row=1, col=1,
-        )
+        fig.add_hline(y=stop_price, line_dash="dot", line_color="#475569", line_width=1.5, annotation_text=f" 손절선 ({fmt_price(stop_price, currency)}) ", annotation_position="bottom right", annotation_bgcolor="rgba(241,245,249,0.92)", annotation_font_color="#334155", row=1, col=1)
 
-    colors = ["#ef4444" if c >= o else "#2563eb" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.8), row=2, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#334155", width=1.4, dash="dot"), name="50일 평균거래량"), row=2, col=1)
+    colors = ["#E12343" if c >= o else "#1763B6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.78, hoverinfo="text", text=vol_hover), row=2, col=1)
+    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#475569", width=1.4, dash="dot"), name="50일 평균거래량", hoverinfo="skip"), row=2, col=1)
+
+    vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=False)
 
     fig.update_layout(
-        title=None,
-        xaxis_rangeslider_visible=False,
-        height=540,
-        template="plotly_white",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#1E293B"),
-        margin=dict(l=14, r=18, t=54, b=36),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.03,
-            xanchor="center",
-            x=0.5,
-            bgcolor="rgba(255,255,255,0.92)",
-            font=dict(size=12),
-        ),
-        hovermode="x unified",
+        title=None, xaxis_rangeslider_visible=False, height=530,
+        plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
+        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
+        margin=dict(l=10, r=14, t=44, b=28),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, bgcolor="rgba(255,255,255,0.95)", font=dict(size=12)),
+        hovermode="x",
     )
-    fig.update_xaxes(
-        rangebreaks=[dict(bounds=["sat", "mon"])],
-        tickformat="%y.%m.%d",
-        nticks=8,
-        showgrid=True,
-        gridcolor="#F1F5F9",
-    )
-    fig.update_yaxes(title_text=f"주가 ({currency})", row=1, col=1, automargin=True, showgrid=True, gridcolor="#F1F5F9")
-    fig.update_yaxes(title_text="거래량", row=2, col=1, automargin=True, showgrid=True, gridcolor="#F1F5F9")
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", nticks=8, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True)
+    fig.update_yaxes(side="right", tickformat=price_fmt, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=1, col=1)
+    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=2, col=1)
     return fig
 
 
+def build_recent_verify_table(df: pd.DataFrame, currency: str, is_kr_index: bool = False) -> pd.DataFrame:
+    recent = df.iloc[-5:].iloc[::-1]
+    rows = []
+    for dt, r in recent.iterrows():
+        pct = float(r["PctChange"] * 100) if pd.notna(r["PctChange"]) else 0.0
+        v_raw = int(r["Volume"] * 1000) if is_kr_index else int(r["Volume"])
+        if is_kr_index:
+            rows.append({
+                "날짜": dt.strftime("%Y-%m-%d"),
+                "종가": f"{r['Close']:,.2f}",
+                "등락률": f"{pct:+.2f}%",
+                "시가": f"{r['Open']:,.2f}",
+                "고가": f"{r['High']:,.2f}",
+                "저가": f"{r['Low']:,.2f}",
+                "거래량(주)": f"{fmt_kr_vol(r['Volume'], True)} ({v_raw:,})",
+                "50일선": f"{r['MA50']:,.2f}" if pd.notna(r["MA50"]) else "-",
+                "200일선": f"{r['MA200']:,.2f}" if pd.notna(r["MA200"]) else "-",
+            })
+        else:
+            rows.append({
+                "날짜": dt.strftime("%Y-%m-%d"),
+                "종가": fmt_price(r["Close"], currency),
+                "등락률": f"{pct:+.2f}%",
+                "시가": fmt_price(r["Open"], currency),
+                "고가": fmt_price(r["High"], currency),
+                "저가": fmt_price(r["Low"], currency),
+                "거래량(주)": f"{fmt_kr_vol(r['Volume'], False)} ({v_raw:,})",
+                "20일선": fmt_price(r["MA20"], currency),
+                "50일선": fmt_price(r["MA50"], currency),
+            })
+    return pd.DataFrame(rows)
+
+
 # =========================================================
-# 6. 종목 분석 보고서 생성 (HTML / Markdown)
+# 8. 종목 분석 보고서 생성 (HTML / Markdown)
 # =========================================================
 def get_peg_allocation(peg_val: float):
     if peg_val <= 0:
@@ -1163,7 +1635,7 @@ def build_reports(
         "## 1. 시장 환경 진단",
         f"- **시장 상태:** {mkt['status']} ({mkt['action']})",
         f"- **지수 3대 조건:** 50일선 위({'O' if mkt['above_ma50'] else 'X'}) / 50일선 상향({'O' if mkt['slope_ma50'] else 'X'}) / 200일선 상향({'O' if mkt['slope_ma200'] else 'X'})",
-        f"- **최근 25일 대량 매도일:** 총 {mkt['dist_days']}회 (기본 -0.2%↓: {mkt['dist_info']['drop_count']}회, 정체일: {mkt['dist_info']['stall_count']}회)",
+        f"- **최근 {mkt['dist_window']}일 대량 매도일:** 총 {mkt['dist_days']}회 (기본 -0.2%↓: {mkt['dist_info']['drop_count']}회, 정체일: {mkt['dist_info']['stall_count']}회)",
         f"- **FTD 복귀 단계:** {mkt['ftd_info']['stage']}",
         "",
         "## 2. 종목 핵심 지표 (실제 종가 기준)",
@@ -1252,7 +1724,7 @@ def build_reports(
   <h2>2. 시장 환경 진단 요약</h2>
   <div class="box">
     <b>시장 판정:</b> {mkt['status']} ({mkt['action']})<br>
-    <b>최근 25거래일 대량 매도일:</b> 총 {mkt['dist_days']}회 (기본 -0.2%↓: {mkt['dist_info']['drop_count']}회 / 정체일: {mkt['dist_info']['stall_count']}회)<br>
+    <b>최근 {mkt['dist_window']}거래일 대량 매도일:</b> 총 {mkt['dist_days']}회 (기본 -0.2%↓: {mkt['dist_info']['drop_count']}회 / 정체일: {mkt['dist_info']['stall_count']}회)<br>
     <b>FTD 바닥 복귀 단계:</b> {mkt['ftd_info']['stage']}
   </div>
   <h2>3. 매수 전 13개 필수 체크리스트 판정표</h2>
@@ -1285,7 +1757,7 @@ def build_reports(
 
 
 # =========================================================
-# 7. 사이드바: 계좌 · 시장 · 리스크 설정
+# 9. 사이드바: 계좌 · 시장 · 대량매도일 기준 설정
 # =========================================================
 st.sidebar.header("⚙️ 계좌 · 시장 · 기준 설정")
 market_choice = st.sidebar.radio(
@@ -1311,19 +1783,27 @@ else:
 total_capital = st.sidebar.number_input(f"총 운용 자금 ({currency})", min_value=0, value=default_capital, step=step_capital)
 risk_pct = st.sidebar.slider("1회 매매 최대 손실 허용률 (%)", 0.5, 2.0, 2.0, 0.5)
 stop_loss_pct = st.sidebar.slider("기본 손절폭 (%)", 5.0, 10.0, 8.0, 0.5)
-include_stalling = st.sidebar.checkbox("대량 매도일에 '정체일(보합·0.1%미만+거래량↑)' 포함", value=True)
+
+st.sidebar.divider()
+st.sidebar.markdown("**📉 대량 매도일 판정 설정**")
+dist_window = st.sidebar.radio("대량 매도일 관찰 기간", [25, 20], index=0, horizontal=True, help="책 원문 기준은 최근 25거래일입니다.")
+include_stalling = st.sidebar.checkbox(
+    "정체일(보합·0.1%미만+거래량↑) 포함",
+    value=False,
+    help="기본 OFF = -0.2% 이상 하락+거래량 증가만 카운트. 책 26장 원문처럼 숨은 분산(정체일)까지 엄격하게 세려면 체크하세요."
+)
 if st.sidebar.button("🔄 최신 시세 새로고침", width="stretch"):
     st.cache_data.clear()
     st.rerun()
 
 # =========================================================
-# 8. 상단 배너
+# 10. 상단 배너
 # =========================================================
 st.markdown(
     """
     <div class="hero-banner">
-      <h1>📈 추세추종 실전 매매 시스템 Pro</h1>
-      <p>네이버 증권 실전 종가 연동 · 대량 매도일(0.2%) &amp; FTD 자동 탐지 · 전 종목 자동 후보 추천 · 종목 분석 보고서</p>
+      <h1>📈 추세추종 실전 매매 시스템 Pro (v6)</h1>
+      <p>시장 환경 진단 → 날짜별 강세 업종 → 자동 후보 추천 → 종목 검증 · 보고서 → 보유 종목 매도 점검</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -1332,23 +1812,29 @@ st.markdown(
 # =========================================================
 # [섹션 1] 오늘의 시장 환경 진단
 # =========================================================
-render_section_header(1, "오늘의 시장 환경 진단", "실제 종가 · 건강한 시장 3대 조건 · 대량 매도일(0.2%) · FTD 복귀 단계")
+render_section_header(1, "오늘의 시장 환경 진단", f"실제 종가 · 건강한 시장 3대 조건 · 대량 매도일({dist_window}일) · FTD 복귀 단계")
 
 market_data_dict = {}
 card_cols = st.columns(len(index_map))
 
 for idx, (label, idx_ticker) in enumerate(index_map.items()):
-    mkt = analyze_market(idx_ticker, include_stalling=include_stalling)
+    mkt = analyze_market(idx_ticker, dist_window=dist_window, include_stalling=include_stalling)
     market_data_dict[label] = mkt
     with card_cols[idx]:
         if mkt is None:
             st.error(f"{label} 지수 데이터를 불러오지 못했습니다.")
             continue
 
-        pct_color = "#dc2626" if mkt["pct_change"] >= 0 else "#2563eb"
+        pct_color = "#E12343" if mkt["pct_change"] >= 0 else "#1763B6"
         pos_txt = "50일선 위 ✅" if mkt["above_ma50"] else "50일선 아래 ❌"
         ma50_dir = "상승 ↗" if mkt["slope_ma50"] else "하락 ↘"
         ma200_dir = "상승 ↗" if mkt["slope_ma200"] else "하락 ↘"
+        ftd_box_cls = "mkt-ftd-warn" if mkt["ftd_info"]["is_warning"] else "mkt-ftd"
+        dist_sub = (
+            f"-0.2%↓ {mkt['dist_info']['drop_count']}회 · 정체 {mkt['dist_info']['stall_count']}회 포함"
+            if include_stalling
+            else f"-0.2%↓ 기준 (참고: 정체일 {mkt['dist_info']['stall_count']}회 별도)"
+        )
 
         st.markdown(
             f"""
@@ -1370,40 +1856,57 @@ for idx, (label, idx_ticker) in enumerate(index_map.items()):
                   <div class="mkt-stat-sub">200일선 {ma200_dir}</div>
                 </div>
                 <div class="mkt-stat">
-                  <div class="mkt-stat-lbl">최근 25일 대량매도일</div>
+                  <div class="mkt-stat-lbl">최근 {dist_window}일 대량매도일</div>
                   <div class="mkt-stat-val">{mkt['dist_days']}회</div>
-                  <div class="mkt-stat-sub">-0.2%↓ {mkt['dist_info']['drop_count']}회 · 정체 {mkt['dist_info']['stall_count']}회</div>
+                  <div class="mkt-stat-sub">{dist_sub}</div>
                 </div>
               </div>
-              <div class="mkt-ftd">바닥 복귀(FTD) 상태: {mkt['ftd_info']['stage']}</div>
+              <div class="{ftd_box_cls}">바닥 복귀(FTD) 상태: {mkt['ftd_info']['stage']}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-# 지수 차트는 2열에 구겨 넣지 않고 전체 너비 탭으로 선명하게 제공 (글자 겹침 완전 해소)
-with st.expander("📊 코스피 / 코스닥 지수 일봉 차트 · 대량매도일 · FTD 상세 내역 펼쳐보기 (전체 너비)", expanded=False):
+with st.expander("📊 지수 일봉 차트 · 네이버 증권 수치 1:1 대조 · 대량매도일 / FTD 상세 내역", expanded=False):
+    m_period_label = st.radio("차트 기간 선택", ["3개월 (60일)", "6개월 (120일)", "1년 (240일)"], index=1, horizontal=True, key="mkt_period")
+    m_days = 60 if "3개월" in m_period_label else (120 if "6개월" in m_period_label else 240)
+
     chart_tabs = st.tabs([f"📈 {lbl} 일봉 차트 & 상세 내역" for lbl in index_map.keys()])
-    for t_obj, (lbl, _) in zip(chart_tabs, index_map.items()):
+    for t_obj, (lbl, idx_ticker) in zip(chart_tabs, index_map.items()):
         mkt = market_data_dict.get(lbl)
         with t_obj:
             if mkt is None:
                 st.warning(f"{lbl} 데이터가 없습니다.")
                 continue
-            st.markdown(f"#### 📈 {lbl} 일봉 차트 (최근 120거래일 · 출처: {mkt['source']})")
-            st.plotly_chart(draw_market_chart(mkt), width="stretch")
+
+            h1, h2 = st.columns([3, 1.2])
+            with h1:
+                st.markdown(f"#### 📈 {lbl} 일봉 차트 (출처: {mkt['source']})")
+            with h2:
+                if idx_ticker in ("KOSPI", "KOSDAQ"):
+                    st.link_button(
+                        f"🔗 네이버 증권 {lbl} 비교",
+                        f"https://finance.naver.com/sise/sise_index.naver?code={idx_ticker}",
+                        width="stretch",
+                    )
+
+            render_naver_chart_summary_bar(mkt["df"], currency="", is_kr_index=mkt["is_kr_index"])
+            st.plotly_chart(draw_market_chart(mkt, days=m_days), width="stretch")
+
+            st.markdown("**✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일)**")
+            st.dataframe(build_recent_verify_table(mkt["df"], currency="", is_kr_index=mkt["is_kr_index"]), width="stretch", hide_index=True)
 
             d_col, f_col = st.columns(2)
             with d_col:
-                st.markdown("**🔴 최근 25거래일 대량 매도일 내역 (-0.2% 기준)**")
+                st.markdown(f"**🔴 최근 {dist_window}거래일 대량 매도일 내역 (-0.2% 기준)**")
                 if mkt["dist_info"]["records"]:
                     st.dataframe(pd.DataFrame(mkt["dist_info"]["records"]), width="stretch", hide_index=True)
                 else:
-                    st.success("최근 25거래일 내 대량 매도일이 없습니다.")
+                    st.success(f"최근 {dist_window}거래일 내 대량 매도일이 없습니다.")
             with f_col:
                 st.markdown("**🟢 최근 45거래일 FTD (+1.7%↑ · 거래량↑) 탐지 내역**")
                 if mkt["ftd_info"]["events"]:
-                    ftd_df = pd.DataFrame(mkt["ftd_info"]["events"]).drop(columns=["dt", "is_valid"])
+                    ftd_df = pd.DataFrame(mkt["ftd_info"]["events"]).drop(columns=["dt", "is_valid", "post_dist_cnt"])
                     st.dataframe(ftd_df, width="stretch", hide_index=True)
                 else:
                     st.info("최근 45거래일 내 FTD 신호가 감지되지 않았습니다.")
@@ -1411,15 +1914,15 @@ with st.expander("📊 코스피 / 코스닥 지수 일봉 차트 · 대량매�
 st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
 
 # =========================================================
-# 9. 메인 기능 3대 목차 네비게이션 (큰 버튼 · 2~4번 목차 통일)
+# 11. 메인 기능 4대 목차 네비게이션 (2 ~ 5번)
 # =========================================================
 if "active_section" not in st.session_state:
     st.session_state["active_section"] = 2
 
-nav1, nav2, nav3 = st.columns(3)
+nav1, nav2, nav3, nav4 = st.columns(4)
 with nav1:
     if st.button(
-        "2️⃣  당일 종가 추세추종 후보 자동 추천",
+        "2️⃣  날짜별 강세 업종",
         type="primary" if st.session_state["active_section"] == 2 else "secondary",
         width="stretch",
     ):
@@ -1427,7 +1930,7 @@ with nav1:
         st.rerun()
 with nav2:
     if st.button(
-        "3️⃣  종목명 검색 · 검증 · 보고서 출력",
+        "3️⃣  후보 종목 자동 추천",
         type="primary" if st.session_state["active_section"] == 3 else "secondary",
         width="stretch",
     ):
@@ -1435,11 +1938,19 @@ with nav2:
         st.rerun()
 with nav3:
     if st.button(
-        "4️⃣  보유 종목 매도 · 약화 · 천장 점검",
+        "4️⃣  종목 검증 · 보고서",
         type="primary" if st.session_state["active_section"] == 4 else "secondary",
         width="stretch",
     ):
         st.session_state["active_section"] = 4
+        st.rerun()
+with nav4:
+    if st.button(
+        "5️⃣  보유 종목 매도 점검",
+        type="primary" if st.session_state["active_section"] == 5 else "secondary",
+        width="stretch",
+    ):
+        st.session_state["active_section"] = 5
         st.rerun()
 
 valid_markets = [m for m in market_data_dict.values() if m is not None]
@@ -1468,7 +1979,6 @@ def stock_search_widget(key_prefix: str, default_query: str):
 
 
 def run_parallel_scan(stock_items: list, base_mkt_df: pd.DataFrame, currency_str: str):
-    """멀티스레드로 수십 개 종목을 빠르게 병렬 스캔"""
     results = []
     progress = st.progress(0, text="실제 종가 데이터 수집 및 추세추종 조건 분석 중...")
     total = len(stock_items)
@@ -1516,14 +2026,76 @@ def run_parallel_scan(stock_items: list, base_mkt_df: pd.DataFrame, currency_str
 
 
 # =========================================================
-# [섹션 2] 당일 종가 추세추종 후보 자동 추천
+# [섹션 2] 날짜별 · 기간별 강세 업종 분석 (신규)
 # =========================================================
 if st.session_state["active_section"] == 2:
-    render_section_header(2, "당일 종가 추세추종 후보 자동 추천", "종목 입력 불필요 · 네이버 증권 52주 신고가/시총/거래 상위 자동 스캔")
+    render_section_header(2, "날짜별 · 기간별 강세 업종 분석", "책 4장 기준 · 최근 10거래일 날짜별 강세 업종 + 1~3개월 주도 업종 순위")
+
+    if base_mkt is None:
+        st.error("시장 지수 데이터를 불러올 수 없어 업종 분석을 진행할 수 없습니다.")
+    else:
+        with st.spinner("주요 업종 대표 ETF 일봉 데이터를 불러와 날짜별 강세 업종을 계산하는 중..."):
+            sec_data = analyze_strong_sectors(
+                is_kr=is_korean_market,
+                mkt_ret_20=base_mkt["mkt_ret_20"],
+                mkt_ret_60=base_mkt["mkt_ret_60"],
+            )
+
+        if sec_data is None:
+            st.error("업종 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.")
+        else:
+            sum_df = sec_data["summary_df"]
+            by_date_df = sec_data["by_date_df"]
+            daily_mat = sec_data["daily_matrix_df"]
+            cum60_df = sec_data["cum60_df"]
+
+            # 상단 핵심 요약 카드 (3개월 1위, 1개월 1위, 당일 1위)
+            top_3m = sum_df.sort_values("3개월(%)", ascending=False).iloc[0]
+            top_1m = sum_df.sort_values("1개월(%)", ascending=False).iloc[0]
+            top_1d = sum_df.sort_values("당일(%)", ascending=False).iloc[0]
+            strong_cnt = int((sum_df["상태"] == "🔥 주도 강세").sum())
+
+            sc1, sc2, sc3, sc4 = st.columns(4)
+            sc1.metric("🏆 3개월 최강 업종", top_3m["업종"], f"{top_3m['3개월(%)']:+.1f}% (RS {top_3m['3개월 RS(%p)']:+.1f}%p)")
+            sc2.metric("🔥 1개월 최강 업종", top_1m["업종"], f"{top_1m['1개월(%)']:+.1f}%")
+            sc3.metric("⚡ 당일 최강 업종", top_1d["업종"], f"{top_1d['당일(%)']:+.2f}%")
+            sc4.metric("주도 강세 업종 수", f"{strong_cnt}개 / {len(sum_df)}개", "50일선 위 · 1M↑ · RS+")
+
+            st.markdown("#### 📅 최근 10거래일 날짜별 강세 업종 TOP 3")
+            st.caption("매일 어떤 업종으로 자금이 쏠렸는지 날짜별로 한눈에 확인할 수 있습니다. (업종 대표 ETF 실제 종가 기준)")
+            st.dataframe(by_date_df, width="stretch", hide_index=True)
+
+            s_tab1, s_tab2, s_tab3 = st.tabs([
+                "🎨 날짜별 업종 등락률 히트맵 (최근 10일)",
+                "📊 1~3개월 주도 업종 전체 순위표",
+                "📈 최근 60거래일 상위 6개 업종 추이 차트",
+            ])
+            with s_tab1:
+                st.caption("빨간색이 진할수록 해당 날짜에 강하게 오른 업종, 파란색이 진할수록 하락한 업종입니다. (3개월 강세순 정렬)")
+                st.plotly_chart(draw_sector_heatmap(daily_mat, sum_df["업종"].tolist()), width="stretch")
+            with s_tab2:
+                st.caption("책 4장 원칙: 1~3개월 수익률 상위권이면서 50일선 위·지수 대비 RS 플러스인 업종에서 1등 종목을 찾으세요.")
+                st.dataframe(sum_df, width="stretch", hide_index=True, height=460)
+            with s_tab3:
+                top6 = sum_df["업종"].head(6).tolist()
+                st.caption(f"최근 3개월 누적 수익률 상위 6개 업종 비교: {', '.join(top6)}")
+                st.plotly_chart(draw_sector_trend_chart(cum60_df, top6), width="stretch")
+
+
+# =========================================================
+# [섹션 3] 당일 종가 추세추종 후보 자동 추천
+# =========================================================
+elif st.session_state["active_section"] == 3:
+    render_section_header(3, "당일 종가 추세추종 후보 자동 추천", "선택한 랭킹 상위 N개 종목을 정밀 분석 → 추세추종 통과 후보만 추천")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 스캔을 실행할 수 없습니다.")
     else:
+        st.info(
+            "💡 **'검토할 종목 수(예: 40개)' 안내:** 전체 상장 주식 중 무작위로 뽑는 것이 아니라, "
+            "아래에서 고른 **상위 랭킹(강세·신고가·거래·시총 상위)에서 앞쪽 40개 종목을 선별해 추세추종 조건을 검사**한 뒤 "
+            "그중 기준을 통과한 추천 후보만 골라 보여주는 설정입니다."
+        )
         opt_c1, opt_c2, opt_c3 = st.columns([2.2, 1.2, 1.2])
         with opt_c1:
             if is_korean_market:
@@ -1541,13 +2113,18 @@ if st.session_state["active_section"] == 2:
                 scan_mode = st.selectbox(
                     "자동 스캔 대상 선택",
                     [
-                        "🔥 미국 S&P500·나스닥 대표 주도주 36개 자동 스캔",
+                        "🔥 미국 S&P500·나스닥 대표 주도주 40개 자동 스캔",
                         "✏️ 내 관심 종목만 직접 입력해서 스캔",
                     ],
                     key="us_scan_mode",
                 )
         with opt_c2:
-            max_scan_n = st.slider("자동 스캔 종목 수", min_value=20, max_value=80, value=40, step=10, disabled=("직접 입력" in scan_mode))
+            max_scan_n = st.slider(
+                "상위 랭킹 중 검토할 종목 수",
+                min_value=20, max_value=80 if is_korean_market else 40,
+                value=40, step=10,
+                disabled=("직접 입력" in scan_mode),
+            )
         with opt_c3:
             st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
             run_scan_btn = st.button("🚀 자동 스캔 & 후보 추천 실행", type="primary", width="stretch")
@@ -1561,6 +2138,8 @@ if st.session_state["active_section"] == 2:
             )
 
         if run_scan_btn:
+            is_fallback = False
+            warn_reason = ""
             if "직접 입력" in scan_mode:
                 raw_items = [t.strip() for t in manual_input_str.split(",") if t.strip()]
                 target_items = []
@@ -1573,7 +2152,7 @@ if st.session_state["active_section"] == 2:
             elif is_korean_market:
                 mode_key = "신고가+거래상위" if "신고가" in scan_mode else ("시가총액상위" if "시가총액" in scan_mode else "상승률상위")
                 with st.spinner("네이버 증권에서 당일 스캔 대상 종목 목록을 자동으로 가져오는 중..."):
-                    target_items, src_desc = fetch_kr_auto_universe(mode_key, max_count=max_scan_n)
+                    target_items, src_desc, is_fallback, warn_reason = fetch_kr_auto_universe(mode_key, max_count=max_scan_n)
             else:
                 target_items = US_AUTO_POOL[:max_scan_n]
                 src_desc = f"미국 대표 주도주 {len(target_items)}개 자동 수집"
@@ -1589,23 +2168,32 @@ if st.session_state["active_section"] == 2:
                     ).reset_index(drop=True)
                     st.session_state[f"scan_results_{mkt_key}"] = res_df
                     st.session_state[f"scan_source_{mkt_key}"] = src_desc
+                    st.session_state[f"scan_fallback_{mkt_key}"] = (is_fallback, warn_reason)
                 else:
                     st.error("종목 시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
         if f"scan_results_{mkt_key}" in st.session_state:
             scan_df = st.session_state[f"scan_results_{mkt_key}"]
             src_desc = st.session_state.get(f"scan_source_{mkt_key}", "")
+            is_fb, fb_reason = st.session_state.get(f"scan_fallback_{mkt_key}", (False, ""))
+
+            if is_fb:
+                st.warning(
+                    f"⚠️ **자동 백업 풀로 스캔되었습니다** (사유: {fb_reason}). "
+                    "해외 클라우드 서버에서 네이버 랭킹 페이지 접속이 일시 제한되어 **내장 대표 주도주 확장 풀(최대 80종목)**로 분석했습니다. "
+                    "단, 개별 종목의 실제 종가와 차트는 네이버 증권에서 정상 수집되었습니다."
+                )
 
             c_brk = int((scan_df["판정"] == "1. 🔥 돌파 매수 검토").sum())
             c_watch = int((scan_df["판정"] == "2. 👀 관심 (돌파 임박)").sum())
             c_strong = int((scan_df["판정"] == "3. 📈 강세 추세 유지").sum())
 
-            st.caption(f"📌 스캔 출처: **{src_desc}** (총 {len(scan_df)}개 분석 완료)")
+            st.caption(f"📌 스캔 출처: **{src_desc}** (실제 분석 완료: **{len(scan_df)}개 종목**)")
             s1, s2, s3, s4 = st.columns(4)
             s1.metric("🔥 돌파 매수 검토", f"{c_brk}개", "거래량 150%↑ · 고점 인접")
             s2.metric("👀 돌파 임박 관심주", f"{c_watch}개", "50·200일선 위 · 좋은 베이스")
             s3.metric("📈 강세 추세 유지", f"{c_strong}개", "50일선 위 · RS 플러스")
-            s4.metric("전체 스캔 종목", f"{len(scan_df)}개", f"기준일 {base_mkt['date']}")
+            s4.metric("검토 완료 종목 수", f"{len(scan_df)}개", f"기준일 {base_mkt['date']}")
 
             only_top = st.checkbox("추천 후보(🔥 돌파 · 👀 돌파 임박 · 📈 강세)만 추려서 보기", value=True)
             view_df = scan_df[scan_df["판정"] != "4. ⏸️ 조건 미달"] if only_top else scan_df
@@ -1613,13 +2201,13 @@ if st.session_state["active_section"] == 2:
                 st.info("현재 선택한 필터에 해당하는 후보가 없어 전체 결과를 표시합니다.")
                 view_df = scan_df
 
-            st.dataframe(view_df, width="stretch", hide_index=True, height=430)
+            st.dataframe(view_df, width="stretch", hide_index=True, height=420)
 
             st.markdown("#### 🔍 추천 종목 바로 정밀 검증 · 보고서 생성하기")
             go_c1, go_c2 = st.columns([2.5, 1.5])
             with go_c1:
                 pick_name = st.selectbox(
-                    "아래 목록에서 종목을 고르면 [3️⃣ 종목명 검색 · 검증 · 보고서] 화면으로 즉시 이동합니다",
+                    "아래 목록에서 종목을 고르면 [4️⃣ 종목 검증 · 보고서] 화면으로 즉시 이동합니다",
                     view_df["종목명"].tolist(),
                     key=f"pick_{mkt_key}",
                 )
@@ -1628,17 +2216,17 @@ if st.session_state["active_section"] == 2:
                 if st.button("➡️ 선택한 종목 상세 차트 · 보고서 보기", type="primary", width="stretch"):
                     st.session_state[f"selected_stock_{mkt_key}"] = pick_name
                     st.session_state[f"tab1_{mkt_key}_query"] = pick_name
-                    st.session_state["active_section"] = 3
+                    st.session_state["active_section"] = 4
                     st.rerun()
         else:
-            st.info("👆 위 **[🚀 자동 스캔 & 후보 추천 실행]** 버튼을 누르시면 종목명을 입력하지 않아도 네이버 증권에서 오늘의 52주 신고가·주도주 목록을 자동으로 수집해 추세추종 후보를 뽑아드립니다.")
+            st.info("👆 위 **[🚀 자동 스캔 & 후보 추천 실행]** 버튼을 누르시면 선택한 랭킹의 상위 종목들을 자동으로 분석해 추세추종 후보를 추천해 드립니다.")
 
 
 # =========================================================
-# [섹션 3] 종목명 검색 · 13개 조건 검증 · 보고서 출력
+# [섹션 4] 종목명 검색 · 13개 조건 검증 · 보고서 출력
 # =========================================================
-elif st.session_state["active_section"] == 3:
-    render_section_header(3, "종목명 검색 · 13개 조건 검증 · 보고서 출력", "실제 일봉 차트 · 포지션 사이징(PEG 연동) · PDF 인쇄용 보고서")
+elif st.session_state["active_section"] == 4:
+    render_section_header(4, "종목명 검색 · 13개 조건 검증 · 보고서 출력", "네이버 증권 스타일 차트 · 1:1 수치 검증 · PDF 보고서")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 종목 분석을 진행할 수 없습니다.")
@@ -1682,19 +2270,36 @@ elif st.session_state["active_section"] == 3:
                 )
                 k4.metric("12주 고점 대비", f"-{res['drawdown']:.1f}%", f"최대 베이스 깊이 {res['max_base_depth']:.1f}%")
 
-                st.markdown(f"#### 📊 {stock_name} ({target_code}) 실제 일봉 및 매매 기준선 차트")
+                ch_top1, ch_top2, ch_top3 = st.columns([2.2, 1.5, 1.1])
+                with ch_top1:
+                    st.markdown(f"#### 📊 {stock_name} ({target_code}) 일봉 차트")
+                with ch_top2:
+                    s_period_label = st.radio("기간", ["3개월", "6개월", "1년"], index=1, horizontal=True, key="stk_period", label_visibility="collapsed")
+                    s_days = 60 if s_period_label == "3개월" else (120 if s_period_label == "6개월" else 240)
+                with ch_top3:
+                    if re.match(r"^\d{6}$", target_code):
+                        st.link_button(
+                            "🔗 네이버 증권 비교",
+                            f"https://finance.naver.com/item/main.naver?code={target_code}",
+                            width="stretch",
+                        )
+
+                render_naver_chart_summary_bar(res["df"], currency=currency, is_kr_index=False)
                 st.caption(f"🔎 **자동 패턴 보조 힌트:** {res['pattern_hint']} &nbsp;|&nbsp; **데이터 출처:** {res['source']} ({res['date']})")
 
                 stock_fig = draw_stock_chart(
-                    res["df"], currency=currency,
+                    res["df"], currency=currency, days=s_days,
                     buy_price=buy_price, stop_price=stop_price, target1_price=target1_price
                 )
                 st.plotly_chart(stock_fig, width="stretch")
 
+                with st.expander("✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일 원본 수치 보기)", expanded=False):
+                    st.dataframe(build_recent_verify_table(res["df"], currency=currency, is_kr_index=False), width="stretch", hide_index=True)
+
                 left_col, right_col = st.columns([1.25, 1])
                 with left_col:
                     st.subheader("✅ 매수 전 13개 필수 체크리스트")
-                    m_sector = st.checkbox("4. [수동] 현재 돈이 몰리는 강세 업종(1–3개월 상위 / 52주 신고가 3개↑)인가?", value=True)
+                    m_sector = st.checkbox("4. [수동] 현재 돈이 몰리는 강세 업종(2번 목차 확인)에 속하는가?", value=True)
                     m_watch = st.checkbox("6. [수동] 관심 종목 리스트에 미리 등록했고 등록 이유가 유효한가?", value=True)
                     m_pattern = st.checkbox("9. [수동] 위 실제 차트에서 매수 패턴(CWH·VCP·DB·HTF·50일선 반등)이 완성됐는가?", value=False)
                     m_reserve = st.checkbox("13. [수동] 증권 앱에 손절 예약 주문을 설정했는가(또는 설정할 예정인가)?", value=False)
@@ -1703,7 +2308,7 @@ elif st.session_state["active_section"] == 3:
                     checklist_rows = [
                         {"no": 1, "구분": "시장 환경", "항목": "지수가 50일선 위에 있는가?", "통과": base_mkt["above_ma50"], "근거": f"지수 {base_mkt['close']:,.1f} vs 50일선 {base_mkt['ma50']:,.1f}"},
                         {"no": 2, "구분": "시장 환경", "항목": "지수 50·200일선 기울기가 상향인가?", "통과": base_mkt["slope_ma50"] and base_mkt["slope_ma200"], "근거": f"50일({'↗' if base_mkt['slope_ma50'] else '↘'}) / 200일({'↗' if base_mkt['slope_ma200'] else '↘'})"},
-                        {"no": 3, "구분": "시장 환경", "항목": "최근 25거래일 대량매도일 2회 이하인가?", "통과": base_mkt["dist_days"] <= 2, "근거": f"누적 {base_mkt['dist_days']}회"},
+                        {"no": 3, "구분": "시장 환경", "항목": f"최근 {dist_window}거래일 대량매도일 2회 이하인가?", "통과": base_mkt["dist_days"] <= 2, "근거": f"누적 {base_mkt['dist_days']}회"},
                         {"no": 4, "구분": "종목 선택", "항목": "돈이 몰리는 강세 업종에 속하는가?", "통과": m_sector, "근거": "사용자 확인"},
                         {"no": 5, "구분": "종목 선택", "항목": "지수 대비 상대강도(RS)가 강한가?", "통과": res["rs_diff"] > 0, "근거": f"60일 초과수익 {res['rs_diff']:+.1f}%p"},
                         {"no": 6, "구분": "종목 선택", "항목": "관심 종목 리스트 등록 및 이유 유효한가?", "통과": m_watch, "근거": "사용자 확인"},
@@ -1779,10 +2384,10 @@ elif st.session_state["active_section"] == 3:
 
 
 # =========================================================
-# [섹션 4] 보유 종목 매도 · 추세 약화 · 천장 신호 점검
+# [섹션 5] 보유 종목 매도 · 추세 약화 · 천장 신호 점검
 # =========================================================
-elif st.session_state["active_section"] == 4:
-    render_section_header(4, "보유 종목 매도 · 추세 약화 · 천장 신호 점검", "손절선(-7–10%) · 20/50일선 · 5대 약화 신호 · 7대 천장 신호")
+elif st.session_state["active_section"] == 5:
+    render_section_header(5, "보유 종목 매도 · 추세 약화 · 천장 신호 점검", "손절선(-7–10%) · 20/50일선 · 5대 약화 신호 · 7대 천장 신호")
 
     hc1, hc2, hc3 = st.columns([2, 1, 1])
     with hc1:
@@ -1837,7 +2442,8 @@ elif st.session_state["active_section"] == 4:
                     st.write("- 감지된 천장 신호 없음")
 
             st.markdown(f"#### 📊 {hold_picked['name']} ({hold_picked['code']}) 보유 종목 추세 점검 차트")
+            render_naver_chart_summary_bar(h_res["df"], currency=currency, is_kr_index=False)
             st.plotly_chart(
-                draw_stock_chart(h_res["df"], currency=currency, buy_price=entry_price if entry_price > 0 else None),
+                draw_stock_chart(h_res["df"], currency=currency, days=120, buy_price=entry_price if entry_price > 0 else None),
                 width="stretch"
             )
