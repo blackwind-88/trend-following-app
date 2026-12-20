@@ -2,7 +2,7 @@ import html as html_lib
 import io
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta
 import requests
 import streamlit as st
 import yfinance as yf
@@ -263,6 +263,238 @@ st.markdown("""
   }
 
   /* 좁은 화면(태블릿·모바일) 반응형 레이아웃 보정 */
+
+  /* 실시간 시세 & 밸류에이션(PER·시가배당률) 패널 */
+  .rt-panel {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin: 8px 0 14px 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .rt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .rt-title-wrap {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rt-price {
+    font-size: 1.72rem;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+  }
+  .rt-chg-up { font-size: 1.05rem; font-weight: 800; color: #E12343; }
+  .rt-chg-dn { font-size: 1.05rem; font-weight: 800; color: #1763B6; }
+  .rt-chg-flat { font-size: 1.05rem; font-weight: 700; color: #475569; }
+  .rt-badge-live {
+    display: inline-block;
+    background: #DCFCE7;
+    color: #166534;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .rt-badge-close {
+    display: inline-block;
+    background: #F1F5F9;
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .rt-badge-over {
+    display: inline-block;
+    background: #FEF3C7;
+    color: #92400E;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .rt-time {
+    font-size: 0.82rem;
+    color: #64748B;
+    font-weight: 600;
+  }
+  .val-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  .val-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 9px;
+    padding: 10px 13px;
+  }
+  .val-card.highlight-per {
+    background: #EFF6FF;
+    border-color: #BFDBFE;
+  }
+  .val-card.highlight-div {
+    background: #F0FDF4;
+    border-color: #BBF7D0;
+  }
+  .val-lbl {
+    font-size: 0.8rem;
+    color: #475569;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .val-num {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: #0F2942;
+    line-height: 1.25;
+  }
+  .val-sub {
+    font-size: 0.8rem;
+    color: #475569;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  .rt-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    background: #F8FAFC;
+    border-top: 1px dashed #CBD5E1;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    color: #334155;
+  }
+  .rt-strip b { color: #0F172A; }
+
+  /* 구 네이버금융 스타일 기업실적분석 표 */
+  .naver-fin-wrap {
+    background: #FFFFFF;
+    border: 1px solid #D5DCE4;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 10px 0 18px 0;
+    overflow-x: auto;
+  }
+  .naver-fin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .naver-fin-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #111827;
+  }
+  .naver-fin-sub {
+    font-size: 0.82rem;
+    color: #64748B;
+  }
+  table.naver-classic-tbl {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-family: 'Malgun Gothic', 'Dotum', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    color: #222222;
+    background: #FFFFFF;
+  }
+  table.naver-classic-tbl th,
+  table.naver-classic-tbl td {
+    border: 1px solid #E1E5EB;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+  table.naver-classic-tbl thead tr.grp-row th {
+    background: #F7F9FB;
+    color: #333333;
+    font-weight: 700;
+    text-align: center;
+    border-top: 2px solid #8892A0;
+    padding: 7px 8px;
+  }
+  table.naver-classic-tbl thead tr.period-row th {
+    background: #FBFCFD;
+    color: #333333;
+    font-weight: 700;
+    text-align: center;
+    font-size: 12px;
+  }
+  table.naver-classic-tbl thead tr.ifrs-row th {
+    background: #FFFFFF;
+    color: #D9531E;
+    font-weight: 700;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.25;
+    padding: 5px 4px;
+    border-bottom: 1.5px solid #C8D0DA;
+  }
+  table.naver-classic-tbl th.est-col,
+  table.naver-classic-tbl td.est-col {
+    background: #F4FAF5 !important;
+  }
+  table.naver-classic-tbl th.est-col .est-tag {
+    color: #1B873F;
+    font-weight: 800;
+  }
+  table.naver-classic-tbl th.split-left,
+  table.naver-classic-tbl td.split-left {
+    border-left: 2px solid #BAC4D0 !important;
+  }
+  table.naver-classic-tbl tbody th.metric-name {
+    background: #FBFBFD;
+    text-align: left;
+    font-weight: 700;
+    color: #2B3440;
+    padding-left: 10px;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  table.naver-classic-tbl tbody td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: #222222;
+  }
+  table.naver-classic-tbl tbody tr:hover td,
+  table.naver-classic-tbl tbody tr:hover th.metric-name {
+    background: #F8FAFC !important;
+  }
+  table.naver-classic-tbl tbody tr.sep-row td,
+  table.naver-classic-tbl tbody tr.sep-row th {
+    border-top: 1.5px solid #CFD6DF;
+  }
+  table.naver-classic-tbl td.neg-val {
+    color: #1763B6;
+  }
+
+  @media (max-width: 768px) {
+    .val-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .rt-price {
+      font-size: 1.4rem !important;
+    }
+  }
+
   @media (max-width: 768px) {
     .mkt-grid {
       grid-template-columns: 1fr !important;
@@ -514,140 +746,329 @@ def is_clean_kr_stock(code: str, name: str) -> bool:
 
 
 # =========================================================
-# 1. 다중 경로 국내 종목 자동 수집 (네이버 모바일 JSON -> PC HTML -> 80종목 백업)
+# 1. KRX 전종목(코스피·코스닥) 시가총액·거래대금 수집 엔진
+#    (1순위: KRX 공식 전종목 시세 -> 2순위: 네이버 모바일 JSON 다중페이지 -> 3순위: 내장 80종목 백업)
 # =========================================================
-def _fetch_naver_mobile_ranking(endpoint: str, market_code: str, page_size: int = 50) -> list:
-    """네이버 모바일 주식 JSON API (해외 클라우드 서버 호환성 우수)"""
-    url = f"https://m.stock.naver.com/api/stocks/{endpoint}/{market_code}"
-    headers = dict(HTTP_HEADERS)
-    headers["Referer"] = "https://m.stock.naver.com/"
-    resp = requests.get(url, params={"page": 1, "pageSize": page_size}, headers=headers, timeout=6)
-    resp.raise_for_status()
-    data = resp.json()
-    stocks = data.get("stocks", []) if isinstance(data, dict) else []
-    items = []
-    seen = set()
-    for s in stocks:
-        code = str(s.get("itemCode", "")).strip()
-        name = str(s.get("stockName", "")).strip()
-        if code and name and code not in seen and is_clean_kr_stock(code, name):
-            seen.add(code)
-            items.append((code, name, market_code))
-    return items
+def _parse_num_str(val) -> float:
+    if val is None:
+        return 0.0
+    s = str(val).replace(",", "").replace("+", "").strip()
+    if not s or s == "-":
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
 
 
-def _parse_naver_sise_html(html_text: str, market_label: str) -> list:
-    items = []
+def _parse_kr_jo_eok(text: str) -> float:
+    """'342조 1,234억' 또는 '5,432억' 문자열을 억원 단위 float로 변환"""
+    if not text:
+        return 0.0
+    s = str(text).replace(",", "").strip()
+    total_eok = 0.0
+    m_jo = re.search(r"(\d+(?:\.\d+)?)\s*조", s)
+    if m_jo:
+        total_eok += float(m_jo.group(1)) * 10000.0
+    m_eok = re.search(r"(\d+(?:\.\d+)?)\s*억", s)
+    if m_eok:
+        total_eok += float(m_eok.group(1))
+    if total_eok == 0.0:
+        # 순수 숫자 문자열인 경우 (네이버 모바일 marketValue 기본 억원 단위)
+        v = _parse_num_str(s)
+        if v > 0:
+            total_eok = v
+    return total_eok
+
+
+def _parse_krx_outblock(rows: list) -> pd.DataFrame:
+    """KRX MDCSTAT01501 OutBlock_1 JSON 리스트 -> 정제된 코스피·코스닥 전종목 DataFrame"""
+    parsed = []
     seen = set()
-    pattern = r'href=["\']/item/main\.(?:naver|nhn)\?code=(\d{6})["\'][^>]*>([^<]+)</a>'
-    for code, raw_name in re.findall(pattern, html_text):
-        name = html_lib.unescape(raw_name).strip()
-        if not name or code in seen:
+    for row in rows:
+        code = str(row.get("ISU_SRT_CD", "")).strip()
+        name = str(row.get("ISU_ABBRV", "")).strip()
+        mkt_raw = str(row.get("MKT_NM", "")).strip().upper()
+
+        if mkt_raw.startswith("KOSDAQ"):
+            mkt = "KOSDAQ"
+        elif mkt_raw == "KOSPI":
+            mkt = "KOSPI"
+        else:
+            continue  # KONEX 등 제외
+
+        if not code or not name or code in seen:
             continue
-        if is_clean_kr_stock(code, name):
-            seen.add(code)
-            items.append((code, name, market_label))
-    return items
+        if not is_clean_kr_stock(code, name):
+            continue
+
+        close_p = _parse_num_str(row.get("TDD_CLSPRC"))
+        fluc_rt = _parse_num_str(row.get("FLUC_RT"))
+        vol = _parse_num_str(row.get("ACC_TRDVOL"))
+        trdval_krw = _parse_num_str(row.get("ACC_TRDVAL"))
+        mktcap_krw = _parse_num_str(row.get("MKTCAP"))
+
+        if close_p <= 0 or mktcap_krw <= 0:
+            continue
+
+        seen.add(code)
+        parsed.append({
+            "code": code,
+            "name": name,
+            "market": mkt,
+            "close": close_p,
+            "fluc_rt": fluc_rt,
+            "volume": vol,
+            "trdval_eok": round(trdval_krw / 1e8, 1),
+            "mktcap_eok": round(mktcap_krw / 1e8, 1),
+        })
+
+    if not parsed:
+        return pd.DataFrame()
+    return pd.DataFrame(parsed)
 
 
 @st.cache_data(ttl=1800)
-def fetch_kr_auto_universe(mode: str, max_count: int = 40) -> tuple:
+def fetch_krx_all_market_snapshot(target_date_yyyymmdd: str = "") -> tuple:
     """
-    Returns: (items, source_label, is_fallback, warn_reason)
+    KRX 정보데이터시스템(data.krx.co.kr)에서 코스피·코스닥 전종목(약 2,500개)의
+    당일 종가 · 시가총액(억) · 거래대금(억) · 등락률을 한 번에 수집.
+    Returns: (df, used_date_str, error_msg)
     """
-    collected = []
-    seen_codes = set()
+    if target_date_yyyymmdd and re.match(r"^\d{8}$", target_date_yyyymmdd):
+        base_dt = datetime.strptime(target_date_yyyymmdd, "%Y%m%d")
+    else:
+        base_dt = datetime.now()
+
+    sess = requests.Session()
+    base_headers = {
+        "User-Agent": HTTP_HEADERS["User-Agent"],
+        "Accept": "application/json, text/javascript, */*; q=0.01",
+        "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8",
+        "X-Requested-With": "XMLHttpRequest",
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    }
+
+    endpoints = [
+        ("https://data.krx.co.kr", "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"),
+        ("http://data.krx.co.kr", "http://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"),
+    ]
     errors = []
 
-    def add_batch(batch: list, cap: int):
-        added = 0
-        for item in batch:
-            if item[0] not in seen_codes:
-                seen_codes.add(item[0])
-                collected.append(item)
-                added += 1
-                if added >= cap:
-                    break
+    for origin, api_url in endpoints:
+        headers = dict(base_headers)
+        headers["Origin"] = origin
+        headers["Referer"] = f"{origin}/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201020101"
 
-    # 1순위: 네이버 모바일 JSON API
-    if mode == "신고가+거래상위":
-        mobile_jobs = [
-            ("up", "KOSPI"), ("up", "KOSDAQ"),
-            ("quantTop", "KOSPI"), ("quantTop", "KOSDAQ"),
-            ("marketValue", "KOSPI"), ("marketValue", "KOSDAQ"),
-        ]
-        pc_urls = [
-            ("https://finance.naver.com/sise/sise_new_high.naver?sosok=0", "KOSPI"),
-            ("https://finance.naver.com/sise/sise_new_high.naver?sosok=1", "KOSDAQ"),
-            ("https://finance.naver.com/sise/sise_quant.naver?sosok=0", "KOSPI"),
-            ("https://finance.naver.com/sise/sise_quant.naver?sosok=1", "KOSDAQ"),
-        ]
-        src_label = "네이버 증권 강세·신고가·거래 상위 실시간 자동 수집"
-    elif mode == "시가총액상위":
-        mobile_jobs = [("marketValue", "KOSPI"), ("marketValue", "KOSDAQ")]
-        pc_urls = [
-            ("https://finance.naver.com/sise/sise_market_sum.naver?sosok=0&page=1", "KOSPI"),
-            ("https://finance.naver.com/sise/sise_market_sum.naver?sosok=1&page=1", "KOSDAQ"),
-        ]
-        src_label = "네이버 증권 코스피·코스닥 시가총액 상위 실시간 자동 수집"
-    else:
-        mobile_jobs = [("up", "KOSPI"), ("up", "KOSDAQ")]
-        pc_urls = [
-            ("https://finance.naver.com/sise/sise_rise.naver?sosok=0", "KOSPI"),
-            ("https://finance.naver.com/sise/sise_rise.naver?sosok=1", "KOSDAQ"),
-        ]
-        src_label = "네이버 증권 코스피·코스닥 상승률 상위 실시간 자동 수집"
-
-    # 신고가+거래상위 모드에서는 PC 신고가 페이지 먼저 시도(신고가 종목 우선 확보)
-    if mode == "신고가+거래상위":
-        pc_headers = dict(HTTP_HEADERS)
-        pc_headers["Referer"] = "https://finance.naver.com/sise/"
-        for url, mkt_lbl in pc_urls[:2]:
-            try:
-                resp = requests.get(url, headers=pc_headers, timeout=6)
-                resp.raise_for_status()
-                html_text = resp.content.decode("cp949", errors="ignore")
-                add_batch(_parse_naver_sise_html(html_text, mkt_lbl), max(10, max_count // 3))
-            except Exception as e:
-                errors.append(f"PC신고가({mkt_lbl}): {type(e).__name__}")
-
-    # 모바일 JSON API 수집 (안정적)
-    per_cap = max(12, max_count // max(1, len(mobile_jobs)) + 8)
-    for ep, mkt_lbl in mobile_jobs:
-        if len(collected) >= max_count:
-            break
+        # 세션 쿠키 선획득 시도 (실패해도 본 요청 계속 진행)
         try:
-            batch = _fetch_naver_mobile_ranking(ep, mkt_lbl, page_size=60)
-            add_batch(batch, per_cap)
-        except Exception as e:
-            errors.append(f"모바일API({ep}/{mkt_lbl}): {type(e).__name__}")
+            sess.get(headers["Referer"], headers={"User-Agent": HTTP_HEADERS["User-Agent"]}, timeout=4)
+        except Exception:
+            pass
 
-    # 부족하면 PC HTML 2차 시도
-    if len(collected) < min(max_count, 20):
-        pc_headers = dict(HTTP_HEADERS)
-        pc_headers["Referer"] = "https://finance.naver.com/sise/"
-        for url, mkt_lbl in pc_urls:
-            if len(collected) >= max_count:
-                break
+        for back_days in range(0, 7):
+            cand_dt = base_dt - timedelta(days=back_days)
+            if cand_dt.weekday() >= 5:  # 토·일 건너뜀
+                continue
+            trd_dd = cand_dt.strftime("%Y%m%d")
+            payload = {
+                "bld": "dbms/MDC/STAT/standard/MDCSTAT01501",
+                "locale": "ko_KR",
+                "mktId": "ALL",
+                "trdDd": trd_dd,
+                "share": "1",
+                "money": "1",
+                "csvxls_isNo": "false",
+            }
             try:
-                resp = requests.get(url, headers=pc_headers, timeout=6)
+                resp = sess.post(api_url, data=payload, headers=headers, timeout=8)
                 resp.raise_for_status()
-                html_text = resp.content.decode("cp949", errors="ignore")
-                add_batch(_parse_naver_sise_html(html_text, mkt_lbl), max(15, max_count // 2))
+                data = resp.json()
+                out_block = data.get("OutBlock_1", []) if isinstance(data, dict) else []
+                df_krx = _parse_krx_outblock(out_block)
+                # 실제 거래대금이 채워진 유효 영업일인지 확인
+                if len(df_krx) >= 500 and float(df_krx["trdval_eok"].sum()) > 1000:
+                    fmt_date = f"{trd_dd[:4]}-{trd_dd[4:6]}-{trd_dd[6:]}"
+                    return df_krx, fmt_date, ""
             except Exception as e:
-                errors.append(f"PC랭킹({mkt_lbl}): {type(e).__name__}")
+                errors.append(f"KRX({origin[:5]}/{trd_dd}): {type(e).__name__}")
+                break  # 연결/차단 오류면 다음 프로토콜로 전환
 
-    if len(collected) >= 10:
-        return collected[:max_count], src_label, False, ""
+    return pd.DataFrame(), "", "; ".join(errors[:2]) or "KRX 응답 없음"
 
-    # 3순위: 내장 80개 대표 주도주 풀로 투명하게 전환
-    reason = ", ".join(errors[:3]) if errors else "실시간 랭킹 응답 부족"
-    return (
-        KR_FALLBACK_POOL[:max_count],
-        f"내장 국내 대표 주도주 풀 (자동 백업 · 요청 {max_count}개 중 {min(max_count, len(KR_FALLBACK_POOL))}개)",
-        True,
-        reason,
-    )
+
+def _fetch_naver_mobile_rich_snapshot(market_scope: str = "ALL") -> tuple:
+    """
+    2순위 백업: 네이버 모바일 JSON API 다중 페이지(코스피·코스닥 각 상위 200종목) 수집.
+    시가총액(억)과 거래대금(억 = 종가×거래량/1억)을 함께 계산해 KRX와 동일 구조의 DataFrame 반환.
+    """
+    markets = ["KOSPI", "KOSDAQ"] if market_scope == "ALL" else [market_scope]
+    headers = dict(HTTP_HEADERS)
+    headers["Referer"] = "https://m.stock.naver.com/"
+    rows_map = {}
+    errors = []
+
+    for mkt in markets:
+        for ep, pages in [("marketValue", [1, 2]), ("quantTop", [1]), ("up", [1])]:
+            for pg in pages:
+                url = f"https://m.stock.naver.com/api/stocks/{ep}/{mkt}"
+                try:
+                    resp = requests.get(url, params={"page": pg, "pageSize": 100}, headers=headers, timeout=6)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    stocks = data.get("stocks", []) if isinstance(data, dict) else []
+                    for s in stocks:
+                        code = str(s.get("itemCode", "")).strip()
+                        name = str(s.get("stockName", "")).strip()
+                        if not code or not name or not is_clean_kr_stock(code, name):
+                            continue
+                        close_p = _parse_num_str(s.get("closePrice"))
+                        fluc_rt = _parse_num_str(s.get("fluctuationsRatio"))
+                        vol = _parse_num_str(s.get("accumulatedTradingVolume"))
+                        mktcap_eok = _parse_kr_jo_eok(s.get("marketValueHangeul") or s.get("marketValue"))
+                        # 거래대금(억) = 종가 × 거래량 / 1억 (단위 혼동 원천 차단)
+                        trdval_eok = round((close_p * vol) / 1e8, 1) if (close_p > 0 and vol > 0) else 0.0
+                        if code not in rows_map:
+                            rows_map[code] = {
+                                "code": code,
+                                "name": name,
+                                "market": mkt,
+                                "close": close_p,
+                                "fluc_rt": fluc_rt,
+                                "volume": vol,
+                                "trdval_eok": trdval_eok,
+                                "mktcap_eok": round(mktcap_eok, 1),
+                            }
+                except Exception as e:
+                    errors.append(f"모바일API({ep}/{mkt}): {type(e).__name__}")
+
+    if not rows_map:
+        return pd.DataFrame(), "; ".join(errors[:2]) or "네이버 모바일 API 응답 없음"
+    return pd.DataFrame(list(rows_map.values())), ""
+
+
+def _filter_and_rank_universe(
+    df_all: pd.DataFrame,
+    mode: str,
+    market_scope: str,
+    min_mktcap_eok: int,
+    min_trdval_eok: int,
+    max_count: int,
+) -> tuple:
+    """
+    전종목 DataFrame에서 시장·시총·거래대금 필터링 후 선택 기준(mode) 상위 max_count개 추출.
+    Returns: (selected_df, total_in_scope, filtered_count, relaxed_note)
+    """
+    sub = df_all.copy()
+    if market_scope in ("KOSPI", "KOSDAQ"):
+        sub = sub[sub["market"] == market_scope].copy()
+
+    total_in_scope = len(sub)
+    relaxed_note = ""
+
+    # 최소 시총 · 최소 거래대금 필터
+    filtered = sub[
+        (sub["mktcap_eok"] >= float(min_mktcap_eok))
+        & (sub["trdval_eok"] >= float(min_trdval_eok))
+    ].copy()
+
+    # 조건이 너무 빡빡해 통과 종목이 0개일 때만 기준을 자동 완화
+    if len(filtered) == 0 and len(sub) > 0:
+        filtered = sub[sub["mktcap_eok"] >= float(min_mktcap_eok) * 0.5].copy()
+        if len(filtered) == 0:
+            filtered = sub.copy()
+        relaxed_note = "설정한 시총·거래대금 기준을 통과한 종목이 없어 필터를 자동 완화했습니다."
+
+    filtered_count = len(filtered)
+
+    if mode == "거래대금상위":
+        ranked = filtered.sort_values(by=["trdval_eok", "mktcap_eok"], ascending=[False, False])
+    elif mode == "시가총액상위":
+        ranked = filtered.sort_values(by=["mktcap_eok", "trdval_eok"], ascending=[False, False])
+    elif mode == "시총+거래대금복합":
+        filtered["rank_cap"] = filtered["mktcap_eok"].rank(ascending=False, method="min")
+        filtered["rank_val"] = filtered["trdval_eok"].rank(ascending=False, method="min")
+        filtered["rank_mix"] = filtered["rank_cap"] + filtered["rank_val"]
+        ranked = filtered.sort_values(by=["rank_mix", "trdval_eok"], ascending=[True, False])
+    else:  # 상승률상위
+        ranked = filtered.sort_values(by=["fluc_rt", "trdval_eok"], ascending=[False, False])
+
+    return ranked.head(max_count).reset_index(drop=True), total_in_scope, filtered_count, relaxed_note
+
+
+@st.cache_data(ttl=1800)
+def fetch_kr_auto_universe(
+    mode: str,
+    market_scope: str = "ALL",
+    min_mktcap_eok: int = 3000,
+    min_trdval_eok: int = 100,
+    max_count: int = 50,
+    target_date: str = "",
+) -> tuple:
+    """
+    코스피·코스닥 전체 중 시총·거래대금 상위 종목 자동 수집.
+    Returns: (items, meta_dict)
+      items: list of (code, name, market, mktcap_eok, trdval_eok)
+      meta_dict: {"source_label", "tier", "total_universe", "filtered_count", "trd_dd", "warn_reason", "relaxed_note", "preview_df"}
+    """
+    trd_dd_clean = target_date.replace("-", "") if target_date else ""
+    scope_txt = "코스피·코스닥 전체" if market_scope == "ALL" else market_scope
+
+    # 1순위: KRX 한국거래소 공식 전종목 시세 (약 2,500종목 전체)
+    df_krx, used_dd, krx_err = fetch_krx_all_market_snapshot(trd_dd_clean)
+    if not df_krx.empty:
+        sel_df, tot_n, flt_n, relax_note = _filter_and_rank_universe(
+            df_krx, mode, market_scope, min_mktcap_eok, min_trdval_eok, max_count
+        )
+        items = [
+            (r["code"], r["name"], r["market"], float(r["mktcap_eok"]), float(r["trdval_eok"]))
+            for _, r in sel_df.iterrows()
+        ]
+        return items, {
+            "source_label": f"KRX 한국거래소 공식 전종목 시세 ({scope_txt} {tot_n:,}개 중 필터 통과 {flt_n:,}개 → 상위 {len(items)}개)",
+            "tier": "KRX",
+            "total_universe": tot_n,
+            "filtered_count": flt_n,
+            "trd_dd": used_dd,
+            "warn_reason": "",
+            "relaxed_note": relax_note,
+            "preview_df": sel_df,
+        }
+
+    # 2순위: 네이버 모바일 JSON 다중 페이지 수집 (코스피·코스닥 시총·거래 상위 약 400~600종목 풀)
+    df_nav, nav_err = _fetch_naver_mobile_rich_snapshot(market_scope=market_scope)
+    if len(df_nav) >= 15:
+        sel_df, tot_n, flt_n, relax_note = _filter_and_rank_universe(
+            df_nav, mode, market_scope, min_mktcap_eok, min_trdval_eok, max_count
+        )
+        items = [
+            (r["code"], r["name"], r["market"], float(r["mktcap_eok"]), float(r["trdval_eok"]))
+            for _, r in sel_df.iterrows()
+        ]
+        return items, {
+            "source_label": f"네이버 모바일 API 시총·거래 상위 풀 ({scope_txt} {tot_n:,}개 수집 · 필터 통과 {flt_n:,}개 → 상위 {len(items)}개)",
+            "tier": "NAVER_MOBILE",
+            "total_universe": tot_n,
+            "filtered_count": flt_n,
+            "trd_dd": target_date,
+            "warn_reason": f"KRX 서버 접속 지연/제한({krx_err})으로 네이버 모바일 실시간 시총·거래대금 상위 풀로 대체 수집했습니다.",
+            "relaxed_note": relax_note,
+            "preview_df": sel_df,
+        }
+
+    # 3순위: 내장 80개 대표 주도주 백업 풀
+    fb_pool = [x for x in KR_FALLBACK_POOL if market_scope == "ALL" or x[2] == market_scope][:max_count]
+    items = [(c, n, m, 0.0, 0.0) for c, n, m in fb_pool]
+    return items, {
+        "source_label": f"내장 국내 대표 주도주 풀 (자동 백업 · {len(items)}개)",
+        "tier": "FALLBACK",
+        "total_universe": len(fb_pool),
+        "filtered_count": len(fb_pool),
+        "trd_dd": target_date,
+        "warn_reason": f"KRX({krx_err}) 및 네이버 모바일({nav_err}) 랭킹 접속이 제한되어 내장 대표 주도주 풀로 분석했습니다.",
+        "relaxed_note": "",
+        "preview_df": pd.DataFrame(),
+    }
 
 
 def render_section_header(num: int, title: str, subtitle: str = ""):
@@ -903,6 +1324,795 @@ def get_price_data(symbol: str, market: str = "AUTO") -> tuple:
         return pd.DataFrame(), "없음"
 
     return _fetch_yfinance_ohlcv(sym, period="15mo"), "Yahoo Finance"
+
+
+# =========================================================
+# 3-B. 실시간 시세 · PER · 시가배당률 · 구 네이버 기업실적분석 엔진 (v8 신규)
+# =========================================================
+CLASSIC_FIN_ROWS = [
+    ("매출액(억원)", ["매출액"]),
+    ("영업이익(억원)", ["영업이익"]),
+    ("당기순이익(억원)", ["당기순이익"]),
+    ("영업이익률(%)", ["영업이익률"]),
+    ("순이익률(%)", ["순이익률"]),
+    ("ROE(%)", ["ROE(지배주주)", "ROE"]),
+    ("부채비율(%)", ["부채비율"]),
+    ("당좌비율(%)", ["당좌비율"]),
+    ("유보율(%)", ["유보율"]),
+    ("EPS(원)", ["EPS(원)", "EPS"]),
+    ("PER(배)", ["PER(배)", "PER"]),
+    ("BPS(원)", ["BPS(원)", "BPS"]),
+    ("PBR(배)", ["PBR(배)", "PBR"]),
+    ("주당배당금(원)", ["주당배당금(원)", "주당배당금"]),
+    ("시가배당률(%)", ["시가배당률(%)", "시가배당률", "배당수익률"]),
+    ("배당성향(%)", ["배당성향(%)", "배당성향"]),
+]
+
+CLASSIC_SEP_LABELS = {"영업이익률(%)", "부채비율(%)", "EPS(원)", "주당배당금(원)"}
+
+
+def _clean_fin_val(v) -> str:
+    if v is None:
+        return ""
+    s = str(v).strip()
+    if s in ("", "-", "N/A", "nan", "None", "null"):
+        return ""
+    return s
+
+
+def _match_canonical_row(raw_title: str) -> str:
+    """네이버 API/HTML의 다양한 행 이름을 구 네이버 16개 표준 항목명으로 매핑"""
+    t = re.sub(r"\s+", "", str(raw_title or "")).upper()
+    t_no_paren = re.sub(r"\([^)]*\)", "", t)
+    for canonical, aliases in CLASSIC_FIN_ROWS:
+        c_norm = re.sub(r"\s+", "", canonical).upper()
+        c_base = re.sub(r"\([^)]*\)", "", c_norm)
+        if t == c_norm or t_no_paren == c_base:
+            return canonical
+        for al in aliases:
+            a_norm = re.sub(r"\s+", "", al).upper()
+            a_base = re.sub(r"\([^)]*\)", "", a_norm)
+            if t == a_norm or t_no_paren == a_base:
+                return canonical
+    return ""
+
+
+def _fmt_local_time(raw_ts: str) -> str:
+    if not raw_ts:
+        return ""
+    s = str(raw_ts).strip()
+    # e.g. 2026-12-21T09:15:30+09:00 -> 2026-12-21 09:15:30
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)", s)
+    if m:
+        return f"{m.group(1)} {m.group(2)}"
+    return s[:19]
+
+
+def _extract_naver_mobile_fin_side(data: dict, max_cols: int = 4) -> tuple:
+    """
+    m.stock.naver.com/api/stock/{code}/finance/{annual|quarter} JSON 파싱.
+    Returns: (cols_meta_list, row_values_dict, ifrs_label)
+      cols_meta_list: [{"key", "title", "is_est"}]
+      row_values_dict: {canonical_row_name: {key: value_str}}
+    """
+    fin_info = data.get("financeInfo", {}) if isinstance(data, dict) else {}
+    tr_list = fin_info.get("trTitleList", []) or []
+    row_list = fin_info.get("rowList", []) or []
+    if not tr_list or not row_list:
+        return [], {}, "IFRS 연결"
+
+    # 연결/별도 라벨 확인
+    fin_type_raw = str(
+        fin_info.get("financeType", "")
+        or fin_info.get("title", "")
+        or data.get("financeType", "")
+    )
+    ifrs_label = "IFRS 별도" if "별도" in fin_type_raw else "IFRS 연결"
+
+    cols_all = []
+    for col in tr_list:
+        key = str(col.get("key", "")).strip()
+        title = str(col.get("title", key)).strip()
+        is_est = str(col.get("isConsensus", "N")).upper() == "Y" or "(E)" in title.upper()
+        title = re.sub(r"\s*\(E\)\s*", "", title, flags=re.I).strip().rstrip(".")
+        if key:
+            cols_all.append({"key": key, "title": title, "is_est": is_est})
+
+    # 예전 네이버금융처럼 최근 실적 + 가장 가까운 (E) 추정치 1개 포함해 max_cols개 선택
+    actuals = [c for c in cols_all if not c["is_est"]]
+    ests = [c for c in cols_all if c["is_est"]]
+    if ests and len(actuals) >= max_cols - 1:
+        selected = actuals[-(max_cols - 1):] + [ests[0]]
+    else:
+        selected = cols_all[-max_cols:]
+
+    sel_keys = {c["key"] for c in selected}
+    row_values = {}
+    for row in row_list:
+        canon = _match_canonical_row(row.get("title", ""))
+        if not canon:
+            continue
+        col_map = row.get("columns", {}) or {}
+        vals = {}
+        for k in sel_keys:
+            cell = col_map.get(k, {})
+            val_str = cell.get("value", "") if isinstance(cell, dict) else cell
+            vals[k] = _clean_fin_val(val_str)
+        row_values[canon] = vals
+
+    return selected, row_values, ifrs_label
+
+
+def _parse_pc_cop_analysis_html(html_text: str) -> dict:
+    """2순위 백업: 네이버 PC 금융(finance.naver.com/item/main.naver) 구 기업실적분석 HTML 직접 파싱"""
+    m_sec = re.search(r'<div[^>]*class="[^"]*cop_analysis[^"]*"[^>]*>(.*?)</div>\s*</div>', html_text, re.S)
+    search_html = m_sec.group(1) if m_sec else html_text
+    m_tbl = re.search(r'<table[^>]*class="[^"]*tb_type1_ifrs[^"]*"[^>]*>.*?</table>', search_html, re.S)
+    if not m_tbl:
+        return {}
+
+    try:
+        # thousands=None 으로 쉼표가 붙은 '606,551' 원문 문자열을 그대로 보존
+        dfs = pd.read_html(io.StringIO(m_tbl.group(0)), thousands=None)
+        if not dfs:
+            return {}
+        tbl = dfs[0]
+    except Exception:
+        return {}
+
+    if tbl.empty or tbl.shape[1] < 3:
+        return {}
+
+    annual_cols = []
+    quarter_cols = []
+    col_indices_ann = []
+    col_indices_qtr = []
+    ifrs_label = "IFRS 연결"
+
+    for c_idx in range(1, tbl.shape[1]):
+        col_spec = tbl.columns[c_idx]
+        parts = [str(x).strip() for x in (col_spec if isinstance(col_spec, tuple) else (col_spec,))]
+        grp = parts[0] if len(parts) >= 1 else ""
+        period_raw = parts[1] if len(parts) >= 2 else parts[0]
+        sub_ifrs = parts[2] if len(parts) >= 3 else ""
+        if "별도" in sub_ifrs:
+            ifrs_label = "IFRS 별도"
+
+        is_est = "(E)" in period_raw.upper()
+        p_clean = re.sub(r"\s*\(E\)\s*", "", period_raw, flags=re.I).strip().rstrip(".")
+        if not re.search(r"\d{4}\.\d{2}", p_clean):
+            continue
+        p_match = re.search(r"\d{4}\.\d{2}", p_clean)
+        p_clean = p_match.group(0)
+        key = f"c{c_idx}"
+        meta = {"key": key, "title": p_clean, "is_est": is_est}
+        if "분기" in grp:
+            quarter_cols.append(meta)
+            col_indices_qtr.append((key, c_idx))
+        else:
+            annual_cols.append(meta)
+            col_indices_ann.append((key, c_idx))
+
+    if not annual_cols and not quarter_cols:
+        return {}
+
+    ann_rows = {}
+    qtr_rows = {}
+    for r_idx in range(len(tbl)):
+        canon = _match_canonical_row(tbl.iloc[r_idx, 0])
+        if not canon:
+            continue
+        ann_rows[canon] = {k: _clean_fin_val(tbl.iloc[r_idx, ci]) for k, ci in col_indices_ann}
+        qtr_rows[canon] = {k: _clean_fin_val(tbl.iloc[r_idx, ci]) for k, ci in col_indices_qtr}
+
+    return {
+        "annual_cols": annual_cols[:4],
+        "quarter_cols": quarter_cols[:6],
+        "annual_rows": ann_rows,
+        "quarter_rows": qtr_rows,
+        "ifrs_label": ifrs_label,
+        "source": "네이버 금융 (PC HTML)",
+        "unit_note": "단위: 억원, 원, %, 배",
+    }
+
+
+@st.cache_data(ttl=30)
+def fetch_kr_realtime_quote(code6: str) -> dict:
+    """국내 종목 실시간 시세 조회 (30초 캐시 · polling.finance.naver.com 1순위 -> m.stock basic 2순위)"""
+    # 1순위: 네이버 실시간 폴링 API
+    try:
+        headers = dict(HTTP_HEADERS)
+        headers["Referer"] = f"https://m.stock.naver.com/domestic/stock/{code6}/total"
+        resp = requests.get(
+            f"https://polling.finance.naver.com/api/realtime/domestic/stock/{code6}",
+            headers=headers,
+            timeout=5,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        datas = data.get("datas", []) if isinstance(data, dict) else []
+        if datas:
+            d = datas[0]
+            close_p = _parse_num_str(d.get("closePrice") or d.get("closePriceRaw"))
+            chg = _parse_num_str(d.get("compareToPreviousClosePrice") or d.get("compareToPreviousClosePriceRaw"))
+            fluc = _parse_num_str(d.get("fluctuationsRatio") or d.get("fluctuationsRatioRaw"))
+            # 하락 코드(4/5)인데 양수로 온 경우 부호 보정
+            cmp_code = str((d.get("compareToPreviousPrice") or {}).get("code", ""))
+            if cmp_code in ("4", "5") and chg > 0:
+                chg = -chg
+            if cmp_code in ("4", "5") and fluc > 0:
+                fluc = -fluc
+
+            over = d.get("overMarketPriceInfo") or {}
+            over_price = str(over.get("overPrice", "")).strip()
+            over_fluc = str(over.get("fluctuationsRatio", "")).strip()
+            over_status = str(over.get("overMarketStatus", "")).strip()
+
+            return {
+                "ok": close_p > 0,
+                "price": close_p,
+                "change": chg,
+                "fluc_rt": fluc,
+                "open": _parse_num_str(d.get("openPrice") or d.get("openPriceRaw")),
+                "high": _parse_num_str(d.get("highPrice") or d.get("highPriceRaw")),
+                "low": _parse_num_str(d.get("lowPrice") or d.get("lowPriceRaw")),
+                "volume": _parse_num_str(d.get("accumulatedTradingVolume") or d.get("accumulatedTradingVolumeRaw")),
+                "trdval_str": str(d.get("accumulatedTradingValue", "")).strip(),
+                "market_status": str(d.get("marketStatus", "")).upper(),
+                "traded_at": _fmt_local_time(d.get("localTradedAt", "")),
+                "over_price": over_price,
+                "over_fluc": over_fluc,
+                "over_status": over_status,
+                "source": "네이버 실시간 시세",
+            }
+    except Exception:
+        pass
+
+    # 2순위: 네이버 모바일 basic API
+    try:
+        headers = dict(HTTP_HEADERS)
+        headers["Referer"] = "https://m.stock.naver.com/"
+        resp = requests.get(f"https://m.stock.naver.com/api/stock/{code6}/basic", headers=headers, timeout=5)
+        resp.raise_for_status()
+        d = resp.json()
+        close_p = _parse_num_str(d.get("closePrice"))
+        chg = _parse_num_str(d.get("compareToPreviousClosePrice"))
+        fluc = _parse_num_str(d.get("fluctuationsRatio"))
+        cmp_code = str((d.get("compareToPreviousPrice") or {}).get("code", ""))
+        if cmp_code in ("4", "5") and chg > 0:
+            chg = -chg
+        if cmp_code in ("4", "5") and fluc > 0:
+            fluc = -fluc
+        return {
+            "ok": close_p > 0,
+            "price": close_p,
+            "change": chg,
+            "fluc_rt": fluc,
+            "open": 0.0,
+            "high": 0.0,
+            "low": 0.0,
+            "volume": 0.0,
+            "trdval_str": "",
+            "market_status": str(d.get("marketStatus", "")).upper(),
+            "traded_at": _fmt_local_time(d.get("localTradedAt", "")),
+            "over_price": "",
+            "over_fluc": "",
+            "over_status": "",
+            "source": "네이버 모바일 시세",
+        }
+    except Exception:
+        return {"ok": False}
+
+
+@st.cache_data(ttl=300)
+def fetch_kr_valuation_info(code6: str) -> dict:
+    """국내 종목 PER · 추정PER · 시가배당률 · 주당배당금 · PBR · 시가총액 · 52주 최고/최저 · 목표주가 조회"""
+    out = {
+        "ok": False,
+        "per": "-", "cns_per": "-", "eps": "-", "cns_eps": "-",
+        "pbr": "-", "bps": "-",
+        "div_yield": "-", "dividend": "-",
+        "market_value": "-", "foreign_rate": "-",
+        "high_52w": "-", "low_52w": "-",
+        "last_close": "-", "open": "-", "high": "-", "low": "-",
+        "volume": "-", "trdval": "-",
+        "target_price": "-", "opinion": "-",
+        "source": "",
+    }
+    try:
+        headers = dict(HTTP_HEADERS)
+        headers["Referer"] = f"https://m.stock.naver.com/domestic/stock/{code6}/total"
+        resp = requests.get(f"https://m.stock.naver.com/api/stock/{code6}/integration", headers=headers, timeout=6)
+        resp.raise_for_status()
+        data = resp.json()
+        infos = {str(it.get("code", "")): str(it.get("value", "")).strip() for it in (data.get("totalInfos") or [])}
+        if infos:
+            out["ok"] = True
+            out["per"] = infos.get("per") or "-"
+            out["cns_per"] = infos.get("cnsPer") or "-"
+            out["eps"] = infos.get("eps") or "-"
+            out["cns_eps"] = infos.get("cnsEps") or "-"
+            out["pbr"] = infos.get("pbr") or "-"
+            out["bps"] = infos.get("bps") or "-"
+            out["div_yield"] = infos.get("dividendYieldRatio") or "-"
+            out["dividend"] = infos.get("dividend") or "-"
+            out["market_value"] = infos.get("marketValue") or "-"
+            out["foreign_rate"] = infos.get("foreignRate") or "-"
+            out["high_52w"] = infos.get("highPriceOf52Weeks") or "-"
+            out["low_52w"] = infos.get("lowPriceOf52Weeks") or "-"
+            out["last_close"] = infos.get("lastClosePrice") or "-"
+            out["open"] = infos.get("openPrice") or "-"
+            out["high"] = infos.get("highPrice") or "-"
+            out["low"] = infos.get("lowPrice") or "-"
+            out["volume"] = infos.get("accumulatedTradingVolume") or "-"
+            out["trdval"] = infos.get("accumulatedTradingValue") or "-"
+            out["source"] = "네이버 증권 투자지표"
+
+        cons = data.get("consensusInfo") or {}
+        if isinstance(cons, dict):
+            tp = str(cons.get("priceTargetMean", "")).strip()
+            op = str(cons.get("recommMean", "")).strip()
+            if tp and tp != "0":
+                out["target_price"] = tp
+            if op and op != "0":
+                out["opinion"] = op
+        if out["ok"]:
+            return out
+    except Exception:
+        pass
+
+    return out
+
+
+@st.cache_data(ttl=1800)
+def fetch_kr_classic_financials(code6: str) -> dict:
+    """예전 네이버금융 스타일 기업실적분석 데이터 (1순위: 네이버 모바일 JSON -> 2순위: 네이버 PC HTML)"""
+    headers = dict(HTTP_HEADERS)
+    headers["Referer"] = f"https://m.stock.naver.com/domestic/stock/{code6}/finance/annual"
+
+    ann_cols, ann_rows, ifrs_ann = [], {}, "IFRS 연결"
+    qtr_cols, qtr_rows, ifrs_qtr = [], {}, "IFRS 연결"
+
+    try:
+        r_ann = requests.get(f"https://m.stock.naver.com/api/stock/{code6}/finance/annual", headers=headers, timeout=6)
+        if r_ann.ok:
+            ann_cols, ann_rows, ifrs_ann = _extract_naver_mobile_fin_side(r_ann.json(), max_cols=4)
+    except Exception:
+        pass
+
+    try:
+        r_qtr = requests.get(f"https://m.stock.naver.com/api/stock/{code6}/finance/quarter", headers=headers, timeout=6)
+        if r_qtr.ok:
+            qtr_cols, qtr_rows, ifrs_qtr = _extract_naver_mobile_fin_side(r_qtr.json(), max_cols=6)
+    except Exception:
+        pass
+
+    if ann_cols or qtr_cols:
+        return {
+            "annual_cols": ann_cols,
+            "quarter_cols": qtr_cols,
+            "annual_rows": ann_rows,
+            "quarter_rows": qtr_rows,
+            "ifrs_label": ifrs_ann if ann_cols else ifrs_qtr,
+            "source": "네이버 증권 재무 API",
+            "unit_note": "단위: 억원, 원, %, 배",
+        }
+
+    # 2순위: PC HTML cop_analysis 백업
+    try:
+        pc_headers = dict(HTTP_HEADERS)
+        pc_headers["Referer"] = "https://finance.naver.com/"
+        r_pc = requests.get(f"https://finance.naver.com/item/main.naver?code={code6}", headers=pc_headers, timeout=7)
+        if r_pc.ok:
+            html_text = r_pc.content.decode("cp949", errors="ignore")
+            parsed = _parse_pc_cop_analysis_html(html_text)
+            if parsed:
+                return parsed
+    except Exception:
+        pass
+
+    return {}
+
+
+@st.cache_data(ttl=120)
+def fetch_us_realtime_and_valuation(ticker: str) -> tuple:
+    """미국 주식 실시간/최근 시세 + PER · 시가배당률 · PBR · 시가총액 (yfinance)"""
+    rt = {"ok": False}
+    val = {
+        "ok": False,
+        "per": "-", "cns_per": "-", "eps": "-", "cns_eps": "-",
+        "pbr": "-", "bps": "-",
+        "div_yield": "-", "dividend": "-",
+        "market_value": "-", "foreign_rate": "-",
+        "high_52w": "-", "low_52w": "-",
+        "last_close": "-", "open": "-", "high": "-", "low": "-",
+        "volume": "-", "trdval": "-",
+        "target_price": "-", "opinion": "-",
+        "source": "Yahoo Finance",
+    }
+    try:
+        tk = yf.Ticker(ticker)
+        info = tk.info or {}
+        price = info.get("currentPrice") or info.get("regularMarketPrice") or 0.0
+        prev_c = info.get("previousClose") or info.get("regularMarketPreviousClose") or 0.0
+        chg = (price - prev_c) if (price and prev_c) else 0.0
+        fluc = (chg / prev_c * 100) if prev_c else 0.0
+
+        rt = {
+            "ok": bool(price),
+            "price": float(price),
+            "change": float(chg),
+            "fluc_rt": float(fluc),
+            "open": float(info.get("open") or info.get("regularMarketOpen") or 0.0),
+            "high": float(info.get("dayHigh") or info.get("regularMarketDayHigh") or 0.0),
+            "low": float(info.get("dayLow") or info.get("regularMarketDayLow") or 0.0),
+            "volume": float(info.get("volume") or info.get("regularMarketVolume") or 0.0),
+            "trdval_str": "",
+            "market_status": "OPEN" if str(info.get("marketState", "")).upper() == "REGULAR" else "CLOSE",
+            "traded_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "over_price": "",
+            "over_fluc": "",
+            "over_status": "",
+            "source": "Yahoo Finance",
+        }
+
+        t_pe = info.get("trailingPE")
+        f_pe = info.get("forwardPE")
+        dy = info.get("dividendYield")
+        dr = info.get("dividendRate")
+        # yfinance dividendYield는 환경에 따라 0.005(소수) 또는 0.5(%)로 오므로 안전 보정
+        if dy is not None:
+            dy_pct = dy * 100 if dy < 0.25 else dy
+            val["div_yield"] = f"{dy_pct:.2f}%"
+        if dr is not None:
+            val["dividend"] = f"${dr:,.2f}"
+        if t_pe is not None:
+            val["per"] = f"{t_pe:.2f}배"
+        if f_pe is not None:
+            val["cns_per"] = f"{f_pe:.2f}배"
+        if info.get("trailingEps") is not None:
+            val["eps"] = f"${info['trailingEps']:,.2f}"
+        if info.get("priceToBook") is not None:
+            val["pbr"] = f"{info['priceToBook']:.2f}배"
+        if info.get("bookValue") is not None:
+            val["bps"] = f"${info['bookValue']:,.2f}"
+        mcap = info.get("marketCap")
+        if mcap:
+            if mcap >= 1e12:
+                val["market_value"] = f"${mcap / 1e12:.2f}T"
+            else:
+                val["market_value"] = f"${mcap / 1e9:.1f}B"
+        if info.get("fiftyTwoWeekHigh"):
+            val["high_52w"] = f"${info['fiftyTwoWeekHigh']:,.2f}"
+        if info.get("fiftyTwoWeekLow"):
+            val["low_52w"] = f"${info['fiftyTwoWeekLow']:,.2f}"
+        if prev_c:
+            val["last_close"] = f"${prev_c:,.2f}"
+        if info.get("targetMeanPrice"):
+            val["target_price"] = f"${info['targetMeanPrice']:,.2f}"
+        if info.get("recommendationKey"):
+            val["opinion"] = str(info["recommendationKey"]).upper()
+        val["ok"] = True
+    except Exception:
+        pass
+    return rt, val
+
+
+@st.cache_data(ttl=1800)
+def fetch_us_classic_financials(ticker: str) -> dict:
+    """미국 주식도 예전 네이버 스타일 기업실적분석 표로 변환 (yfinance 연간 4기 · 분기 4~6기)"""
+    try:
+        tk = yf.Ticker(ticker)
+        ann_inc = tk.financials
+        qtr_inc = tk.quarterly_financials
+        ann_bs = tk.balance_sheet
+        qtr_bs = tk.quarterly_balance_sheet
+    except Exception:
+        return {}
+
+    def _pick_row(df, names):
+        if df is None or df.empty:
+            return None
+        for n in names:
+            if n in df.index:
+                return df.loc[n]
+        return None
+
+    def _build_side(inc_df, bs_df, max_c):
+        if inc_df is None or inc_df.empty:
+            return [], {}
+        cols_sorted = sorted(list(inc_df.columns))[-max_c:]
+        c_meta = [{"key": c.strftime("%Y%m"), "title": c.strftime("%Y.%m"), "is_est": False} for c in cols_sorted]
+        rev = _pick_row(inc_df, ["Total Revenue", "Operating Revenue"])
+        op = _pick_row(inc_df, ["Operating Income", "EBIT"])
+        ni = _pick_row(inc_df, ["Net Income", "Net Income Common Stockholders"])
+        eps = _pick_row(inc_df, ["Diluted EPS", "Basic EPS"])
+        eq = _pick_row(bs_df, ["Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"])
+        liab = _pick_row(bs_df, ["Total Liabilities Net Minority Interest", "Total Debt"])
+
+        rows_out = {
+            "매출액(백만$)": {}, "영업이익(백만$)": {}, "당기순이익(백만$)": {},
+            "영업이익률(%)": {}, "순이익률(%)": {}, "ROE(%)": {}, "부채비율(%)": {}, "EPS($)": {},
+        }
+        for c, meta in zip(cols_sorted, c_meta):
+            k = meta["key"]
+            rv = float(rev[c]) if (rev is not None and c in rev.index and pd.notna(rev[c])) else np.nan
+            ov = float(op[c]) if (op is not None and c in op.index and pd.notna(op[c])) else np.nan
+            nv = float(ni[c]) if (ni is not None and c in ni.index and pd.notna(ni[c])) else np.nan
+            ev = float(eps[c]) if (eps is not None and c in eps.index and pd.notna(eps[c])) else np.nan
+            eqv = float(eq[c]) if (eq is not None and c in eq.index and pd.notna(eq[c])) else np.nan
+            lbv = float(liab[c]) if (liab is not None and c in liab.index and pd.notna(liab[c])) else np.nan
+
+            rows_out["매출액(백만$)"][k] = f"{rv / 1e6:,.0f}" if pd.notna(rv) else ""
+            rows_out["영업이익(백만$)"][k] = f"{ov / 1e6:,.0f}" if pd.notna(ov) else ""
+            rows_out["당기순이익(백만$)"][k] = f"{nv / 1e6:,.0f}" if pd.notna(nv) else ""
+            rows_out["영업이익률(%)"][k] = f"{(ov / rv * 100):.2f}" if (pd.notna(ov) and pd.notna(rv) and rv != 0) else ""
+            rows_out["순이익률(%)"][k] = f"{(nv / rv * 100):.2f}" if (pd.notna(nv) and pd.notna(rv) and rv != 0) else ""
+            rows_out["ROE(%)"][k] = f"{(nv / eqv * 100):.2f}" if (pd.notna(nv) and pd.notna(eqv) and eqv > 0) else ""
+            rows_out["부채비율(%)"][k] = f"{(lbv / eqv * 100):.2f}" if (pd.notna(lbv) and pd.notna(eqv) and eqv > 0) else ""
+            rows_out["EPS($)"][k] = f"{ev:,.2f}" if pd.notna(ev) else ""
+        return c_meta, rows_out
+
+    ann_cols, ann_rows = _build_side(ann_inc, ann_bs, 4)
+    qtr_cols, qtr_rows = _build_side(qtr_inc, qtr_bs, 5)
+    if not ann_cols and not qtr_cols:
+        return {}
+    return {
+        "annual_cols": ann_cols,
+        "quarter_cols": qtr_cols,
+        "annual_rows": ann_rows,
+        "quarter_rows": qtr_rows,
+        "ifrs_label": "US GAAP",
+        "source": "Yahoo Finance 재무제표",
+        "unit_note": "단위: 백만 달러($M), $, %",
+        "custom_row_order": [
+            "매출액(백만$)", "영업이익(백만$)", "당기순이익(백만$)",
+            "영업이익률(%)", "순이익률(%)", "ROE(%)", "부채비율(%)", "EPS($)",
+        ],
+    }
+
+
+def build_classic_naver_financials_html(fin_data: dict, target_code: str = "", show_header: bool = True) -> str:
+    """예전 네이버금융 스타일 '기업실적분석' HTML 테이블 생성 (웹 화면 + PDF/HTML 보고서 공용)"""
+    if not fin_data:
+        return ""
+    ann_cols = fin_data.get("annual_cols", [])
+    qtr_cols = fin_data.get("quarter_cols", [])
+    if not ann_cols and not qtr_cols:
+        return ""
+
+    ann_rows = fin_data.get("annual_rows", {})
+    qtr_rows = fin_data.get("quarter_rows", {})
+    ifrs_label = fin_data.get("ifrs_label", "IFRS 연결")
+    ifrs_html = "<br>".join(ifrs_label.split()) if " " in ifrs_label else ifrs_label
+    row_order = fin_data.get("custom_row_order") or [r[0] for r in CLASSIC_FIN_ROWS]
+
+    # 그룹 헤더 (최근 연간 실적 | 최근 분기 실적)
+    grp_cells = ['<th rowspan="3" style="width:125px;background:#F7F9FB;">주요재무정보</th>']
+    if ann_cols:
+        grp_cells.append(f'<th colspan="{len(ann_cols)}">최근 연간 실적</th>')
+    if qtr_cols:
+        cls_sp = ' class="split-left"' if ann_cols else ""
+        grp_cells.append(f'<th colspan="{len(qtr_cols)}"{cls_sp}>최근 분기 실적</th>')
+
+    # 기간 헤더 (2023.12 ... 2026.12 (E))
+    period_cells = []
+    ifrs_cells = []
+    for idx, c in enumerate(ann_cols):
+        cls_list = []
+        if c["is_est"]:
+            cls_list.append("est-col")
+        cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+        title_html = f'{c["title"]} <span class="est-tag">(E)</span>' if c["is_est"] else c["title"]
+        period_cells.append(f"<th{cls_attr}>{title_html}</th>")
+        ifrs_cells.append(f"<th{cls_attr}>{ifrs_html}</th>")
+
+    for idx, c in enumerate(qtr_cols):
+        cls_list = []
+        if idx == 0 and ann_cols:
+            cls_list.append("split-left")
+        if c["is_est"]:
+            cls_list.append("est-col")
+        cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+        title_html = f'{c["title"]} <span class="est-tag">(E)</span>' if c["is_est"] else c["title"]
+        period_cells.append(f"<th{cls_attr}>{title_html}</th>")
+        ifrs_cells.append(f"<th{cls_attr}>{ifrs_html}</th>")
+
+    # 본문 16개 행
+    body_rows = []
+    for r_name in row_order:
+        a_map = ann_rows.get(r_name, {})
+        q_map = qtr_rows.get(r_name, {})
+        # 값이 아예 하나도 없는 행은 그대로 빈칸으로 두어 구 네이버금융 원형 유지
+        tr_cls = ' class="sep-row"' if r_name in CLASSIC_SEP_LABELS else ""
+        tds = [f'<th class="metric-name">{r_name}</th>']
+
+        for c in ann_cols:
+            v = a_map.get(c["key"], "")
+            cls_list = []
+            if c["is_est"]:
+                cls_list.append("est-col")
+            if v.startswith("-"):
+                cls_list.append("neg-val")
+            cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+            tds.append(f"<td{cls_attr}>{v}</td>")
+
+        for idx, c in enumerate(qtr_cols):
+            v = q_map.get(c["key"], "")
+            cls_list = []
+            if idx == 0 and ann_cols:
+                cls_list.append("split-left")
+            if c["is_est"]:
+                cls_list.append("est-col")
+            if v.startswith("-"):
+                cls_list.append("neg-val")
+            cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+            tds.append(f"<td{cls_attr}>{v}</td>")
+
+        body_rows.append(f"<tr{tr_cls}>{''.join(tds)}</tr>")
+
+    more_link = ""
+    if re.match(r"^\d{6}$", str(target_code)):
+        more_link = (
+            f'<a href="https://finance.naver.com/item/main.naver?code={target_code}" '
+            f'target="_blank" style="font-size:0.82rem;color:#475569;text-decoration:none;font-weight:700;">'
+            f'네이버금융 원문 보기 ▸</a>'
+        )
+
+    head_html = ""
+    if show_header:
+        head_html = (
+            f'<div class="naver-fin-head">'
+            f'  <div><span class="naver-fin-title">📊 기업실적분석 (구 네이버금융 버전)</span> '
+            f'  <span class="naver-fin-sub">&nbsp;· {fin_data.get("unit_note", "")} · 출처: {fin_data.get("source", "")}</span></div>'
+            f'  <div>{more_link}</div>'
+            f'</div>'
+        )
+
+    return f"""
+    <div class="naver-fin-wrap">
+      {head_html}
+      <table class="naver-classic-tbl">
+        <thead>
+          <tr class="grp-row">{''.join(grp_cells)}</tr>
+          <tr class="period-row">{''.join(period_cells)}</tr>
+          <tr class="ifrs-row">{''.join(ifrs_cells)}</tr>
+        </thead>
+        <tbody>
+          {''.join(body_rows)}
+        </tbody>
+      </table>
+    </div>
+    """
+
+
+def render_realtime_valuation_panel(code: str, stock_name: str, currency: str, res_close: float, res_pct: float, panel_key: str):
+    """
+    실시간 시세 + PER + 시가배당률 + PBR + 시가총액 + 당일 호가/52주 정보를
+    별도 전용 카드로 선명하게 표시. (Returns (rt_dict, val_dict))
+    """
+    is_kr_code = bool(re.match(r"^\d{6}$", str(code)))
+
+    top_l, top_r = st.columns([3.8, 1.1])
+    with top_l:
+        st.markdown(f"#### ⚡ {stock_name} ({code}) 실시간 시세 · PER · 시가배당률")
+    with top_r:
+        if st.button("🔄 실시간 갱신", key=f"rt_refresh_{panel_key}_{code}", width="stretch"):
+            fetch_kr_realtime_quote.clear()
+            fetch_kr_valuation_info.clear()
+            fetch_us_realtime_and_valuation.clear()
+            st.rerun()
+
+    if is_kr_code:
+        rt = fetch_kr_realtime_quote(code)
+        val = fetch_kr_valuation_info(code)
+    else:
+        rt, val = fetch_us_realtime_and_valuation(code)
+
+    # 실시간가 우선, 실패 시 일봉 종가 폴백
+    disp_price = rt["price"] if rt.get("ok") else res_close
+    disp_fluc = rt["fluc_rt"] if rt.get("ok") else res_pct
+    disp_chg = rt.get("change", 0.0) if rt.get("ok") else 0.0
+
+    if disp_fluc > 0:
+        chg_cls, tri = "rt-chg-up", "▲"
+    elif disp_fluc < 0:
+        chg_cls, tri = "rt-chg-dn", "▼"
+    else:
+        chg_cls, tri = "rt-chg-flat", "-"
+
+    mkt_st = rt.get("market_status", "")
+    if mkt_st == "OPEN":
+        st_badge = '<span class="rt-badge-live">🟢 장중 실시간</span>'
+    elif rt.get("ok"):
+        st_badge = '<span class="rt-badge-close">⚪ 장마감 (최신 체결)</span>'
+    else:
+        st_badge = '<span class="rt-badge-close">⚪ 일봉 종가 기준</span>'
+
+    over_badge = ""
+    if rt.get("over_price"):
+        ov_st = "시간외" if not rt.get("over_status") else f"시간외({rt['over_status']})"
+        ov_f = f" ({rt['over_fluc']}%)" if rt.get("over_fluc") else ""
+        over_badge = f'<span class="rt-badge-over">🌙 {ov_st} {rt["over_price"]}{currency}{ov_f}</span>'
+
+    chg_str = (
+        f"{tri} {fmt_price(abs(disp_chg), currency)}{currency} ({disp_fluc:+.2f}%)"
+        if rt.get("ok")
+        else f"{tri} {disp_fluc:+.2f}%"
+    )
+    time_txt = f"기준시각: {rt.get('traded_at', '-')}" if rt.get("traded_at") else "네이버 차트 종가 기준"
+
+    # 당일 실시간 거래 스트립 값 조합
+    s_last = val.get("last_close", "-")
+    s_open = f"{fmt_price(rt['open'], currency)}{currency}" if (rt.get("ok") and rt.get("open", 0) > 0) else val.get("open", "-")
+    s_high = f"{fmt_price(rt['high'], currency)}{currency}" if (rt.get("ok") and rt.get("high", 0) > 0) else val.get("high", "-")
+    s_low = f"{fmt_price(rt['low'], currency)}{currency}" if (rt.get("ok") and rt.get("low", 0) > 0) else val.get("low", "-")
+    s_vol = (
+        f"{fmt_kr_vol(rt['volume'], False)}주 ({int(rt['volume']):,}주)"
+        if (rt.get("ok") and rt.get("volume", 0) > 0)
+        else val.get("volume", "-")
+    )
+    s_trdval = rt.get("trdval_str") or val.get("trdval", "-")
+    s_52w = f"{val.get('high_52w', '-')} / {val.get('low_52w', '-')}"
+    cons_txt = ""
+    if val.get("target_price") not in ("", "-"):
+        op_s = f" · 의견 {val['opinion']}" if val.get("opinion") not in ("", "-") else ""
+        cons_txt = f'<span>목표주가: <b>{val["target_price"]}</b>{op_s}</span>'
+
+    per_sub = f"추정 PER {val.get('cns_per', '-')} · EPS {val.get('eps', '-')}"
+    div_sub = f"주당배당금 {val.get('dividend', '-')}"
+    pbr_sub = f"BPS {val.get('bps', '-')}"
+    mcap_sub = f"외국인소진율 {val.get('foreign_rate', '-')}" if is_kr_code else f"52주 최고 {val.get('high_52w', '-')}"
+
+    st.markdown(
+        f"""
+        <div class="rt-panel">
+          <div class="rt-header">
+            <div class="rt-title-wrap">
+              {st_badge}
+              <span class="rt-price">{fmt_price(disp_price, currency)}{currency}</span>
+              <span class="{chg_cls}">{chg_str}</span>
+              {over_badge}
+            </div>
+            <div class="rt-time">{time_txt} · {rt.get('source') or val.get('source') or '실시간 연동'}</div>
+          </div>
+          <div class="val-grid">
+            <div class="val-card highlight-per">
+              <div class="val-lbl">PER (주가수익비율)</div>
+              <div class="val-num">{val.get('per', '-')}</div>
+              <div class="val-sub">{per_sub}</div>
+            </div>
+            <div class="val-card highlight-div">
+              <div class="val-lbl">시가배당률 (배당수익률)</div>
+              <div class="val-num">{val.get('div_yield', '-')}</div>
+              <div class="val-sub">{div_sub}</div>
+            </div>
+            <div class="val-card">
+              <div class="val-lbl">PBR (주가순자산비율)</div>
+              <div class="val-num">{val.get('pbr', '-')}</div>
+              <div class="val-sub">{pbr_sub}</div>
+            </div>
+            <div class="val-card">
+              <div class="val-lbl">시가총액</div>
+              <div class="val-num">{val.get('market_value', '-')}</div>
+              <div class="val-sub">{mcap_sub}</div>
+            </div>
+          </div>
+          <div class="rt-strip">
+            <span>전일: <b>{s_last}</b></span>
+            <span>시가: <b>{s_open}</b></span>
+            <span>고가: <b style="color:#E12343">{s_high}</b></span>
+            <span>저가: <b style="color:#1763B6">{s_low}</b></span>
+            <span>거래량: <b>{s_vol}</b></span>
+            <span>거래대금: <b>{s_trdval}</b></span>
+            <span>52주 최고/최저: <b>{s_52w}</b></span>
+            {cons_txt}
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    return rt, val
 
 
 # =========================================================
@@ -1607,7 +2817,8 @@ def get_peg_allocation(peg_val: float):
 
 def build_reports(
     ticker: str, stock_name: str, currency: str, mkt: dict, res: dict,
-    checklist_rows: list, sizing: dict, fig: go.Figure, user_memo: str
+    checklist_rows: list, sizing: dict, fig: go.Figure, user_memo: str,
+    val_info: dict = None, fin_data: dict = None
 ):
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
     passed_cnt = sum(1 for r in checklist_rows if r["통과"])
@@ -1645,6 +2856,7 @@ def build_reports(
         f"- **거래량 비율 (50일 평균 대비):** {res['vol_ratio']*100:.0f}% (최근 10일 거래량 마름: {'예' if res['vol_dry_up'] else '아니오'})",
         f"- **베이스 상태:** 12주 고점 대비 -{res['drawdown']:.1f}% | 최대 베이스 깊이 {res['max_base_depth']:.1f}%",
         f"- **패턴 보조 판별:** {res['pattern_hint']}",
+        f"- **밸류에이션 (실시간/최신):** PER {(val_info or {}).get('per', '-')} (추정 {(val_info or {}).get('cns_per', '-')}) | PBR {(val_info or {}).get('pbr', '-')} | 시가배당률 {(val_info or {}).get('div_yield', '-')} (주당배당금 {(val_info or {}).get('dividend', '-')}) | 시가총액 {(val_info or {}).get('market_value', '-')}",
         "",
         "## 3. 매수 전 13개 필수 체크리스트",
         "| No. | 구분 | 확인 항목 | 판정 | 근거 |",
@@ -1682,6 +2894,14 @@ def build_reports(
     ])
     weakness_html = "".join(f"<li>{w}</li>" for w in res["weakness_signals"]) or "<li>현재 감지된 추세 약화 신호 없음</li>"
     climax_html = "".join(f"<li>{c}</li>" for c in res["climax_signals"]) or "<li>현재 감지된 천장 신호 없음</li>"
+    v_safe = val_info or {}
+    val_summary_html = (
+        f"<b>PER:</b> {v_safe.get('per', '-')} (추정 {v_safe.get('cns_per', '-')}) &nbsp;|&nbsp; "
+        f"<b>시가배당률:</b> {v_safe.get('div_yield', '-')} (주당배당금 {v_safe.get('dividend', '-')}) &nbsp;|&nbsp; "
+        f"<b>PBR:</b> {v_safe.get('pbr', '-')} &nbsp;|&nbsp; "
+        f"<b>시가총액:</b> {v_safe.get('market_value', '-')}"
+    )
+    fin_tbl_html = build_classic_naver_financials_html(fin_data, target_code=ticker, show_header=False) if fin_data else "<div class='box'>재무제표 데이터를 불러오지 못했습니다.</div>"
 
     html_report = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -1703,6 +2923,16 @@ def build_reports(
   td {{ padding:8px; border:1px solid #cbd5e1; }}
   .box {{ background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:14px 16px; margin-bottom:14px; }}
   .print-btn {{ float:right; background:#0d9488; color:#fff; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:700; }}
+  table.naver-classic-tbl {{ width:100%; border-collapse:collapse; font-size:11.5px; margin:8px 0 14px 0; }}
+  table.naver-classic-tbl th, table.naver-classic-tbl td {{ border:1px solid #d5dce4; padding:5px 6px; }}
+  table.naver-classic-tbl thead tr.grp-row th {{ background:#f7f9fb; text-align:center; border-top:2px solid #8892a0; }}
+  table.naver-classic-tbl thead tr.period-row th {{ background:#fbfcfd; text-align:center; }}
+  table.naver-classic-tbl thead tr.ifrs-row th {{ background:#fff; color:#d9531e; text-align:center; font-size:10.5px; }}
+  table.naver-classic-tbl th.est-col, table.naver-classic-tbl td.est-col {{ background:#f4faf5; }}
+  table.naver-classic-tbl th.split-left, table.naver-classic-tbl td.split-left {{ border-left:2px solid #94a3b8; }}
+  table.naver-classic-tbl tbody th.metric-name {{ background:#fbfbfd; text-align:left; font-weight:700; }}
+  table.naver-classic-tbl tbody td {{ text-align:right; }}
+  table.naver-classic-tbl td.neg-val {{ color:#1763b6; }}
   @media print {{ .print-btn {{ display:none; }} body {{ padding:0; }} }}
 </style>
 </head>
@@ -1744,7 +2974,10 @@ def build_reports(
     <b>2차 매도 (물량 1/4):</b> 추세 약화 신호 2–3개 동시 출현 시<br>
     <b>3차 최종 매도 (잔여 전부):</b> 종가 기준 50일선 ({p_ma50} {currency}) 이탈 또는 천장 신호 출현 시
   </div>
-  <h2>5. 자동 감지된 경고 신호 및 투자자 메모</h2>
+  <h2>5. 핵심 밸류에이션 &amp; 기업실적분석 (구 네이버금융 버전)</h2>
+  <div class="box">{val_summary_html}</div>
+  <div>{fin_tbl_html}</div>
+  <h2>6. 자동 감지된 경고 신호 및 투자자 메모</h2>
   <div class="box">
     <b>추세 약화 신호 (5대 기준):</b><ul>{weakness_html}</ul>
     <b>천장 신호 (7대 기준):</b><ul>{climax_html}</ul>
@@ -1802,7 +3035,7 @@ if st.sidebar.button("🔄 최신 시세 새로고침", width="stretch"):
 st.markdown(
     """
     <div class="hero-banner">
-      <h1>📈 추세추종 실전 매매 시스템 Pro (v6)</h1>
+      <h1>📈 추세추종 실전 매매 시스템 Pro (v8 · 실시간·기업실적분석·KRX)</h1>
       <p>시장 환경 진단 → 날짜별 강세 업종 → 자동 후보 추천 → 종목 검증 · 보고서 → 보유 종목 매도 점검</p>
     </div>
     """,
@@ -1984,10 +3217,21 @@ def run_parallel_scan(stock_items: list, base_mkt_df: pd.DataFrame, currency_str
     total = len(stock_items)
 
     def _worker(item):
-        code, name, mkt_lbl = item
+        if len(item) >= 5:
+            code, name, mkt_lbl, mktcap_eok, trdval_eok = item[:5]
+        else:
+            code, name, mkt_lbl = item[:3]
+            mktcap_eok, trdval_eok = 0.0, 0.0
+
         r = evaluate_stock(code, base_mkt_df, market=mkt_lbl)
         if not r:
             return None
+
+        # KRX/모바일에서 거래대금이 없던 경우(직접입력/백업) 일봉 종가×거래량으로 보완 계산
+        if currency_str == "원" and trdval_eok <= 0:
+            last_row = r["df"].iloc[-1]
+            trdval_eok = round(float(last_row["Close"] * last_row["Volume"]) / 1e8, 1)
+
         if r["above_50"] and r["above_200"] and r["rs_diff"] > 0 and r["breakout_vol"] and r["near_pivot"]:
             signal = "1. 🔥 돌파 매수 검토"
         elif r["above_50"] and r["above_200"] and r["rs_diff"] > 0 and r["good_base_depth"] and r["near_pivot"]:
@@ -1997,30 +3241,36 @@ def run_parallel_scan(stock_items: list, base_mkt_df: pd.DataFrame, currency_str
         else:
             signal = "4. ⏸️ 조건 미달"
 
-        return {
+        row_dict = {
             "판정": signal,
             "종목명": name,
             "코드": code,
             "시장": mkt_lbl,
             "당일종가": round(r["close"], 0 if currency_str == "원" else 2),
             "등락률(%)": round(r["pct_change"], 2),
+        }
+        if currency_str == "원":
+            row_dict["시가총액(억)"] = round(mktcap_eok, 0) if mktcap_eok > 0 else np.nan
+            row_dict["거래대금(억)"] = round(trdval_eok, 0) if trdval_eok > 0 else np.nan
+        row_dict.update({
             "거래량비율(%)": round(r["vol_ratio"] * 100, 0),
             "상대강도RS(%p)": round(r["rs_diff"], 1),
             "고점대비(%)": round(-r["drawdown"], 1),
             "베이스깊이(%)": round(r["max_base_depth"], 1),
             "거래량마름": "💧" if r["vol_dry_up"] else "-",
             "패턴 힌트": r["pattern_hint"],
-        }
+        })
+        return row_dict
 
     done = 0
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=10) as ex:
         futures = {ex.submit(_worker, item): item for item in stock_items}
         for fut in as_completed(futures):
             done += 1
             res_row = fut.result()
             if res_row:
                 results.append(res_row)
-            progress.progress(done / total, text=f"스캔 진행 중... ({done}/{total}개 완료)")
+            progress.progress(done / total, text=f"추세추종 조건 정밀 스캔 중... ({done}/{total}개 완료)")
     progress.empty()
     return results
 
@@ -2083,33 +3333,71 @@ if st.session_state["active_section"] == 2:
 
 
 # =========================================================
-# [섹션 3] 당일 종가 추세추종 후보 자동 추천
+# [섹션 3] 당일 종가 추세추종 후보 자동 추천 (KRX 전종목 시총·거래대금 연동)
 # =========================================================
 elif st.session_state["active_section"] == 3:
-    render_section_header(3, "당일 종가 추세추종 후보 자동 추천", "선택한 랭킹 상위 N개 종목을 정밀 분석 → 추세추종 통과 후보만 추천")
+    render_section_header(3, "당일 종가 추세추종 후보 자동 추천", "KRX 코스피·코스닥 전체 중 시가총액 · 거래대금 상위 자동 선별 → 추세추종 정밀 스캔")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 스캔을 실행할 수 없습니다.")
     else:
         st.info(
-            "💡 **'검토할 종목 수(예: 40개)' 안내:** 전체 상장 주식 중 무작위로 뽑는 것이 아니라, "
-            "아래에서 고른 **상위 랭킹(강세·신고가·거래·시총 상위)에서 앞쪽 40개 종목을 선별해 추세추종 조건을 검사**한 뒤 "
-            "그중 기준을 통과한 추천 후보만 골라 보여주는 설정입니다."
+            "💡 **KRX 전종목 연동 스캔 방식:** 코스피·코스닥 전체(약 2,500개)에서 ETF·스팩·우선주를 제외하고 "
+            "**최소 시가총액·최소 거래대금 기준을 통과한 종목 중 선택한 순위(거래대금/시총/복합) 상위 N개**를 뽑아 "
+            "50·200일선, 상대강도(RS), 베이스 깊이, 돌파 거래량을 정밀 검사합니다."
         )
-        opt_c1, opt_c2, opt_c3 = st.columns([2.2, 1.2, 1.2])
-        with opt_c1:
-            if is_korean_market:
+
+        if is_korean_market:
+            r1c1, r1c2, r1c3 = st.columns([2.1, 1.1, 1.2])
+            with r1c1:
                 scan_mode = st.selectbox(
-                    "자동 스캔 대상 선택 (종목명 직접 입력 불필요)",
+                    "선별(정렬) 기준 선택",
                     [
-                        "🔥 52주 신고가 + 거래 상위 주도주 자동 스캔 (추세추종 추천)",
-                        "🏢 코스피·코스닥 시가총액 상위 대형주 자동 스캔",
-                        "📈 코스피·코스닥 당일 상승률 상위 강세주 자동 스캔",
+                        "💰 거래대금 상위 (돈이 몰리는 종목 — 추천)",
+                        "🏢 시가총액 상위 (대형·주도주)",
+                        "🔥 시총 + 거래대금 복합 상위 (규모·유동성 균형)",
+                        "📈 당일 상승률 상위 (최소 시총·거래대금 충족)",
                         "✏️ 내 관심 종목만 직접 입력해서 스캔",
                     ],
                     key="kr_scan_mode",
                 )
-            else:
+            with r1c2:
+                scope_label = st.selectbox(
+                    "대상 시장 범위",
+                    ["코스피 + 코스닥 전체", "코스피(KOSPI)만", "코스닥(KOSDAQ)만"],
+                    key="kr_scope_select",
+                    disabled=("직접 입력" in scan_mode),
+                )
+                market_scope = "ALL" if "전체" in scope_label else ("KOSPI" if "KOSPI" in scope_label else "KOSDAQ")
+            with r1c3:
+                max_scan_n = st.slider(
+                    "상위 검토 종목 수",
+                    min_value=20, max_value=150, value=50, step=10,
+                    disabled=("직접 입력" in scan_mode),
+                    help="KRX 필터 통과 종목 중 상위 N개를 추세추종 정밀 검사합니다. (50개 약 5~8초, 100개 약 12~15초)",
+                )
+
+            r2c1, r2c2, r2c3 = st.columns([1.4, 1.4, 1.6])
+            with r2c1:
+                min_mktcap_eok = st.number_input(
+                    "최소 시가총액 필터 (억원)",
+                    min_value=0, max_value=100000, value=3000, step=500,
+                    disabled=("직접 입력" in scan_mode),
+                    help="잡주 제외용. 예: 3,000억원 이상(중·대형주 중심), 1,000억원(중소형주 포함), 0(전체)",
+                )
+            with r2c2:
+                min_trdval_eok = st.number_input(
+                    "최소 당일 거래대금 필터 (억원)",
+                    min_value=0, max_value=5000, value=100, step=50,
+                    disabled=("직접 입력" in scan_mode),
+                    help="유동성 확보용. 예: 100억원 이상(기관·외국인 수급 종목)",
+                )
+            with r2c3:
+                st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+                run_scan_btn = st.button("🚀 KRX 시총·거래대금 상위 스캔 실행", type="primary", width="stretch")
+        else:
+            opt_c1, opt_c2, opt_c3 = st.columns([2.2, 1.2, 1.2])
+            with opt_c1:
                 scan_mode = st.selectbox(
                     "자동 스캔 대상 선택",
                     [
@@ -2118,16 +3406,16 @@ elif st.session_state["active_section"] == 3:
                     ],
                     key="us_scan_mode",
                 )
-        with opt_c2:
-            max_scan_n = st.slider(
-                "상위 랭킹 중 검토할 종목 수",
-                min_value=20, max_value=80 if is_korean_market else 40,
-                value=40, step=10,
-                disabled=("직접 입력" in scan_mode),
-            )
-        with opt_c3:
-            st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-            run_scan_btn = st.button("🚀 자동 스캔 & 후보 추천 실행", type="primary", width="stretch")
+            with opt_c2:
+                max_scan_n = st.slider(
+                    "상위 검토 종목 수",
+                    min_value=20, max_value=40, value=40, step=10,
+                    disabled=("직접 입력" in scan_mode),
+                )
+            with opt_c3:
+                st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+                run_scan_btn = st.button("🚀 자동 스캔 & 후보 추천 실행", type="primary", width="stretch")
+            market_scope, min_mktcap_eok, min_trdval_eok = "USA", 0, 0
 
         manual_input_str = ""
         if "직접 입력" in scan_mode:
@@ -2138,8 +3426,16 @@ elif st.session_state["active_section"] == 3:
             )
 
         if run_scan_btn:
-            is_fallback = False
-            warn_reason = ""
+            meta_info = {
+                "source_label": "",
+                "tier": "MANUAL",
+                "total_universe": 0,
+                "filtered_count": 0,
+                "trd_dd": base_mkt["date"],
+                "warn_reason": "",
+                "relaxed_note": "",
+                "preview_df": pd.DataFrame(),
+            }
             if "직접 입력" in scan_mode:
                 raw_items = [t.strip() for t in manual_input_str.split(",") if t.strip()]
                 target_items = []
@@ -2147,15 +3443,35 @@ elif st.session_state["active_section"] == 3:
                     cands = search_stock_candidates(q, prefer_korean=is_korean_market)
                     if cands:
                         c0 = cands[0]
-                        target_items.append((c0["code"], c0["name"], c0["market"]))
-                src_desc = f"직접 입력한 {len(target_items)}개 종목"
+                        target_items.append((c0["code"], c0["name"], c0["market"], 0.0, 0.0))
+                meta_info["source_label"] = f"직접 입력한 {len(target_items)}개 종목"
+                meta_info["total_universe"] = len(target_items)
+                meta_info["filtered_count"] = len(target_items)
             elif is_korean_market:
-                mode_key = "신고가+거래상위" if "신고가" in scan_mode else ("시가총액상위" if "시가총액" in scan_mode else "상승률상위")
-                with st.spinner("네이버 증권에서 당일 스캔 대상 종목 목록을 자동으로 가져오는 중..."):
-                    target_items, src_desc, is_fallback, warn_reason = fetch_kr_auto_universe(mode_key, max_count=max_scan_n)
+                if "거래대금 상위" in scan_mode:
+                    mode_key = "거래대금상위"
+                elif "시가총액 상위" in scan_mode:
+                    mode_key = "시가총액상위"
+                elif "복합" in scan_mode:
+                    mode_key = "시총+거래대금복합"
+                else:
+                    mode_key = "상승률상위"
+
+                with st.spinner("KRX 코스피·코스닥 전종목 시가총액·거래대금 데이터를 불러오는 중..."):
+                    target_items, meta_info = fetch_kr_auto_universe(
+                        mode=mode_key,
+                        market_scope=market_scope,
+                        min_mktcap_eok=int(min_mktcap_eok),
+                        min_trdval_eok=int(min_trdval_eok),
+                        max_count=int(max_scan_n),
+                        target_date=base_mkt["date"],
+                    )
             else:
-                target_items = US_AUTO_POOL[:max_scan_n]
-                src_desc = f"미국 대표 주도주 {len(target_items)}개 자동 수집"
+                target_items = [(c, n, m, 0.0, 0.0) for c, n, m in US_AUTO_POOL[:max_scan_n]]
+                meta_info["source_label"] = f"미국 대표 주도주 {len(target_items)}개 자동 수집"
+                meta_info["tier"] = "US_POOL"
+                meta_info["total_universe"] = len(target_items)
+                meta_info["filtered_count"] = len(target_items)
 
             if not target_items:
                 st.warning("스캔할 종목을 찾지 못했습니다.")
@@ -2167,33 +3483,37 @@ elif st.session_state["active_section"] == 3:
                         ascending=[True, False, False],
                     ).reset_index(drop=True)
                     st.session_state[f"scan_results_{mkt_key}"] = res_df
-                    st.session_state[f"scan_source_{mkt_key}"] = src_desc
-                    st.session_state[f"scan_fallback_{mkt_key}"] = (is_fallback, warn_reason)
+                    st.session_state[f"scan_meta_{mkt_key}"] = meta_info
                 else:
                     st.error("종목 시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
 
         if f"scan_results_{mkt_key}" in st.session_state:
             scan_df = st.session_state[f"scan_results_{mkt_key}"]
-            src_desc = st.session_state.get(f"scan_source_{mkt_key}", "")
-            is_fb, fb_reason = st.session_state.get(f"scan_fallback_{mkt_key}", (False, ""))
+            meta_info = st.session_state.get(f"scan_meta_{mkt_key}", {})
+            tier = meta_info.get("tier", "")
+            warn_reason = meta_info.get("warn_reason", "")
+            relaxed_note = meta_info.get("relaxed_note", "")
 
-            if is_fb:
-                st.warning(
-                    f"⚠️ **자동 백업 풀로 스캔되었습니다** (사유: {fb_reason}). "
-                    "해외 클라우드 서버에서 네이버 랭킹 페이지 접속이 일시 제한되어 **내장 대표 주도주 확장 풀(최대 80종목)**로 분석했습니다. "
-                    "단, 개별 종목의 실제 종가와 차트는 네이버 증권에서 정상 수집되었습니다."
-                )
+            if tier == "KRX":
+                st.success(f"✅ **KRX 공식 전종목 데이터 연동 성공** (기준 영업일: {meta_info.get('trd_dd', base_mkt['date'])})")
+            elif tier == "NAVER_MOBILE":
+                st.info(f"ℹ️ **2순위 네이버 모바일 시총·거래 상위 풀 사용:** {warn_reason}")
+            elif tier == "FALLBACK":
+                st.warning(f"⚠️ **자동 백업 풀로 스캔되었습니다:** {warn_reason}")
+
+            if relaxed_note:
+                st.caption(f"🔎 {relaxed_note}")
 
             c_brk = int((scan_df["판정"] == "1. 🔥 돌파 매수 검토").sum())
             c_watch = int((scan_df["판정"] == "2. 👀 관심 (돌파 임박)").sum())
             c_strong = int((scan_df["판정"] == "3. 📈 강세 추세 유지").sum())
 
-            st.caption(f"📌 스캔 출처: **{src_desc}** (실제 분석 완료: **{len(scan_df)}개 종목**)")
+            st.caption(f"📌 스캔 출처: **{meta_info.get('source_label', '')}** (정밀 분석 완료: **{len(scan_df)}개 종목**)")
             s1, s2, s3, s4 = st.columns(4)
             s1.metric("🔥 돌파 매수 검토", f"{c_brk}개", "거래량 150%↑ · 고점 인접")
             s2.metric("👀 돌파 임박 관심주", f"{c_watch}개", "50·200일선 위 · 좋은 베이스")
             s3.metric("📈 강세 추세 유지", f"{c_strong}개", "50일선 위 · RS 플러스")
-            s4.metric("검토 완료 종목 수", f"{len(scan_df)}개", f"기준일 {base_mkt['date']}")
+            s4.metric("정밀 스캔 완료", f"{len(scan_df)}개", f"전체 모집단 {meta_info.get('total_universe', len(scan_df)):,}개")
 
             only_top = st.checkbox("추천 후보(🔥 돌파 · 👀 돌파 임박 · 📈 강세)만 추려서 보기", value=True)
             view_df = scan_df[scan_df["판정"] != "4. ⏸️ 조건 미달"] if only_top else scan_df
@@ -2201,7 +3521,19 @@ elif st.session_state["active_section"] == 3:
                 st.info("현재 선택한 필터에 해당하는 후보가 없어 전체 결과를 표시합니다.")
                 view_df = scan_df
 
-            st.dataframe(view_df, width="stretch", hide_index=True, height=420)
+            st.dataframe(view_df, width="stretch", hide_index=True, height=440)
+
+            preview_df = meta_info.get("preview_df", pd.DataFrame())
+            if isinstance(preview_df, pd.DataFrame) and not preview_df.empty:
+                with st.expander(f"📋 1차 선별된 시총·거래대금 상위 {len(preview_df)}개 원본 목록 보기 ({meta_info.get('tier', '')})", expanded=False):
+                    disp_prev = preview_df[["code", "name", "market", "close", "fluc_rt", "mktcap_eok", "trdval_eok"]].rename(
+                        columns={
+                            "code": "코드", "name": "종목명", "market": "시장",
+                            "close": "종가(원)", "fluc_rt": "등락률(%)",
+                            "mktcap_eok": "시가총액(억)", "trdval_eok": "거래대금(억)",
+                        }
+                    )
+                    st.dataframe(disp_prev, width="stretch", hide_index=True)
 
             st.markdown("#### 🔍 추천 종목 바로 정밀 검증 · 보고서 생성하기")
             go_c1, go_c2 = st.columns([2.5, 1.5])
@@ -2219,14 +3551,14 @@ elif st.session_state["active_section"] == 3:
                     st.session_state["active_section"] = 4
                     st.rerun()
         else:
-            st.info("👆 위 **[🚀 자동 스캔 & 후보 추천 실행]** 버튼을 누르시면 선택한 랭킹의 상위 종목들을 자동으로 분석해 추세추종 후보를 추천해 드립니다.")
+            st.info("👆 위 **[🚀 KRX 시총·거래대금 상위 스캔 실행]** 버튼을 누르시면 코스피·코스닥 전종목에서 시가총액·거래대금 상위 종목을 먼저 선별한 뒤 추세추종 후보를 자동으로 추천해 드립니다.")
 
 
 # =========================================================
 # [섹션 4] 종목명 검색 · 13개 조건 검증 · 보고서 출력
 # =========================================================
 elif st.session_state["active_section"] == 4:
-    render_section_header(4, "종목명 검색 · 13개 조건 검증 · 보고서 출력", "네이버 증권 스타일 차트 · 1:1 수치 검증 · PDF 보고서")
+    render_section_header(4, "종목명 검색 · 실시간 · 기업실적분석 · 보고서", "실시간 시세 · PER · 시가배당률 · 구 네이버 기업실적분석 · PDF 보고서")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 종목 분석을 진행할 수 없습니다.")
@@ -2260,8 +3592,14 @@ elif st.session_state["active_section"] == 4:
                 final_shares = int(base_shares * peg_mult)
                 final_invest = final_shares * buy_price
 
+                # 1) 실시간 시세 · PER · 시가배당률 · 핵심 투자지표 별도 패널
+                rt_info, val_info = render_realtime_valuation_panel(
+                    target_code, stock_name, currency, res["close"], res["pct_change"], panel_key="sec4"
+                )
+
+                # 2) 추세추종 핵심 기술적 지표 4단 KPI
                 k1, k2, k3, k4 = st.columns(4)
-                k1.metric("당일 종가", f"{fmt_price(res['close'], currency)} {currency}", f"{res['pct_change']:+.2f}% ({res['date']})")
+                k1.metric("일봉 기준 종가", f"{fmt_price(res['close'], currency)} {currency}", f"{res['pct_change']:+.2f}% ({res['date']})")
                 k2.metric("상대강도 RS (60일)", f"{res['rs_diff']:+.1f}%p", "강세 주도주 ✅" if res["rs_diff"] > 0 else "시장 대비 약세 ❌")
                 k3.metric(
                     "거래량 비율 (50일 평균比)",
@@ -2295,6 +3633,18 @@ elif st.session_state["active_section"] == 4:
 
                 with st.expander("✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일 원본 수치 보기)", expanded=False):
                     st.dataframe(build_recent_verify_table(res["df"], currency=currency, is_kr_index=False), width="stretch", hide_index=True)
+
+                # 3) 예전 네이버금융 버전 기업실적분석 표 (연간 4개 + 분기 6개 · 16개 주요재무정보)
+                with st.spinner("기업실적분석(연간·분기 주요재무정보)을 불러오는 중..."):
+                    if re.match(r"^\d{6}$", target_code):
+                        fin_data = fetch_kr_classic_financials(target_code)
+                    else:
+                        fin_data = fetch_us_classic_financials(target_code)
+
+                if fin_data:
+                    st.markdown(build_classic_naver_financials_html(fin_data, target_code=target_code, show_header=True), unsafe_allow_html=True)
+                else:
+                    st.info("ℹ️ 이 종목의 기업실적분석(재무제표) 데이터를 불러오지 못했습니다. (ETF·신규상장·일시적 통신 지연일 수 있습니다.)")
 
                 left_col, right_col = st.columns([1.25, 1])
                 with left_col:
@@ -2358,7 +3708,8 @@ elif st.session_state["active_section"] == 4:
 
                     html_rep, md_rep = build_reports(
                         target_code, stock_name, currency, base_mkt, res,
-                        checklist_rows, sizing_dict, stock_fig, user_memo
+                        checklist_rows, sizing_dict, stock_fig, user_memo,
+                        val_info=val_info, fin_data=fin_data
                     )
 
                     st.subheader("📄 종목 분석 보고서 출력")
@@ -2400,11 +3751,15 @@ elif st.session_state["active_section"] == 5:
     if hold_picked and base_mkt is not None:
         h_res = evaluate_stock(hold_picked["code"], base_mkt["df"], market=hold_picked["market"])
         if h_res:
-            ref_entry = entry_price if entry_price > 0 else h_res["close"]
-            profit_pct = (h_res["close"] - ref_entry) / ref_entry * 100
+            h_rt, h_val = render_realtime_valuation_panel(
+                hold_picked["code"], hold_picked["name"], currency, h_res["close"], h_res["pct_change"], panel_key="sec5"
+            )
+            cur_eval_price = h_rt["price"] if h_rt.get("ok") else h_res["close"]
+            ref_entry = entry_price if entry_price > 0 else cur_eval_price
+            profit_pct = (cur_eval_price - ref_entry) / ref_entry * 100
 
             m1, m2, m3 = st.columns(3)
-            m1.metric("현재 종가 / 수익률", f"{fmt_price(h_res['close'], currency)} {currency}", f"{profit_pct:+.2f}%" if entry_price > 0 else "평균 매수가 입력 시 계산")
+            m1.metric("현재가 / 수익률", f"{fmt_price(cur_eval_price, currency)} {currency}", f"{profit_pct:+.2f}%" if entry_price > 0 else "평균 매수가 입력 시 계산")
             m2.metric("20일선 / 50일선", fmt_price(h_res["ma20"], currency), f"50일선 {fmt_price(h_res['ma50'], currency)}")
             m3.metric("감지된 경고 신호", f"약화 {len(h_res['weakness_signals'])}개", f"천장 {len(h_res['climax_signals'])}개")
 
@@ -2447,3 +3802,14 @@ elif st.session_state["active_section"] == 5:
                 draw_stock_chart(h_res["df"], currency=currency, days=120, buy_price=entry_price if entry_price > 0 else None),
                 width="stretch"
             )
+
+            with st.expander("📊 보유 종목 기업실적분석 (구 네이버금융 버전) 펼쳐보기", expanded=False):
+                h_fin = (
+                    fetch_kr_classic_financials(hold_picked["code"])
+                    if re.match(r"^\d{6}$", hold_picked["code"])
+                    else fetch_us_classic_financials(hold_picked["code"])
+                )
+                if h_fin:
+                    st.markdown(build_classic_naver_financials_html(h_fin, target_code=hold_picked["code"], show_header=True), unsafe_allow_html=True)
+                else:
+                    st.info("기업실적분석 데이터를 불러오지 못했습니다.")
