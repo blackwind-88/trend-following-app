@@ -402,25 +402,24 @@ st.markdown("""
   }
   .rt-strip b { color: #0F172A; }
 
-  /* 구 네이버금융 스타일 기업실적분석 표 */
+  /* 구 네이버금융 스타일 기업실적분석 표 (모바일 스크롤 겹침 완전 차단) */
   .naver-fin-wrap {
     background: #FFFFFF;
     border: 1px solid #D5DCE4;
     border-radius: 10px;
-    padding: 14px 16px;
+    padding: 12px 14px;
     margin: 10px 0 18px 0;
-    overflow-x: auto;
   }
   .naver-fin-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
   }
   .naver-fin-title {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 800;
     color: #111827;
   }
@@ -428,10 +427,21 @@ st.markdown("""
     font-size: 0.82rem;
     color: #64748B;
   }
+  .naver-fin-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #D5DCE4;
+    border-radius: 6px;
+    background: #FFFFFF;
+  }
   table.naver-classic-tbl {
     width: 100%;
-    min-width: 780px;
-    border-collapse: collapse;
+    min-width: 740px;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 12.5px;
     font-family: 'Malgun Gothic', 'Dotum', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     color: #222222;
@@ -439,9 +449,19 @@ st.markdown("""
   }
   table.naver-classic-tbl th,
   table.naver-classic-tbl td {
-    border: 1px solid #E1E5EB;
+    border-right: 1px solid #E1E5EB;
+    border-bottom: 1px solid #E1E5EB;
     padding: 6px 8px;
     white-space: nowrap;
+    background: #FFFFFF;
+  }
+  table.naver-classic-tbl tr th:last-child,
+  table.naver-classic-tbl tr td:last-child {
+    border-right: none;
+  }
+  table.naver-classic-tbl tbody tr:last-child th,
+  table.naver-classic-tbl tbody tr:last-child td {
+    border-bottom: none;
   }
   table.naver-classic-tbl thead tr.grp-row th {
     background: #F7F9FB;
@@ -468,6 +488,17 @@ st.markdown("""
     padding: 5px 4px;
     border-bottom: 1.5px solid #C8D0DA;
   }
+  table.naver-classic-tbl th.sticky-corner {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    background: #F7F9FB !important;
+    min-width: 112px;
+    width: 112px;
+    border-right: 2px solid #CBD5E1 !important;
+    border-bottom: 1.5px solid #C8D0DA !important;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+  }
   table.naver-classic-tbl th.est-col,
   table.naver-classic-tbl td.est-col {
     background: #F4FAF5 !important;
@@ -481,23 +512,31 @@ st.markdown("""
     border-left: 2px solid #BAC4D0 !important;
   }
   table.naver-classic-tbl tbody th.metric-name {
-    background: #FBFBFD;
-    text-align: left;
-    font-weight: 700;
-    color: #2B3440;
-    padding-left: 10px;
     position: sticky;
     left: 0;
-    z-index: 1;
+    z-index: 4;
+    background: #F8FAFC !important;
+    text-align: left;
+    font-weight: 700;
+    color: #1E293B;
+    padding: 6px 8px 6px 10px;
+    min-width: 112px;
+    width: 112px;
+    border-right: 2px solid #CBD5E1 !important;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
   }
   table.naver-classic-tbl tbody td {
     text-align: right;
     font-variant-numeric: tabular-nums;
     color: #222222;
+    position: relative;
+    z-index: 1;
   }
-  table.naver-classic-tbl tbody tr:hover td,
-  table.naver-classic-tbl tbody tr:hover th.metric-name {
+  table.naver-classic-tbl tbody tr:hover td {
     background: #F8FAFC !important;
+  }
+  table.naver-classic-tbl tbody tr:hover th.metric-name {
+    background: #EEF2F7 !important;
   }
   table.naver-classic-tbl tbody tr.sep-row td,
   table.naver-classic-tbl tbody tr.sep-row th {
@@ -505,6 +544,26 @@ st.markdown("""
   }
   table.naver-classic-tbl td.neg-val {
     color: #1763B6;
+  }
+  @media (max-width: 640px) {
+    .naver-fin-wrap {
+      padding: 10px 8px;
+    }
+    table.naver-classic-tbl {
+      min-width: 660px;
+      font-size: 11.5px;
+    }
+    table.naver-classic-tbl th,
+    table.naver-classic-tbl td {
+      padding: 5px 6px;
+    }
+    table.naver-classic-tbl th.sticky-corner,
+    table.naver-classic-tbl tbody th.metric-name {
+      min-width: 98px;
+      width: 98px;
+      padding-left: 7px;
+      font-size: 11px;
+    }
   }
 
   @media (max-width: 768px) {
@@ -1092,16 +1151,21 @@ def fetch_kr_auto_universe(
     }
 
 
+def _clean_html(raw: str) -> str:
+    """Markdown이 4칸 들여쓰기+빈 줄을 코드블록으로 오인하지 않도록 모든 줄의 선행 공백과 빈 줄 제거"""
+    return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
+
+
 def render_section_header(num: int, title: str, subtitle: str = ""):
     sub_html = f'<span class="section-sub">{subtitle}</span>' if subtitle else ""
     st.markdown(
-        f"""
+        _clean_html(f"""
         <div class="section-bar">
           <span class="section-num">{num}</span>
           <span class="section-title">{title}</span>
           {sub_html}
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
 
@@ -1735,9 +1799,104 @@ def fetch_kr_classic_financials(code6: str) -> dict:
     return {}
 
 
+US_CLASSIC_ROW_LABELS = {
+    "매출액(억원)": "매출액(백만$)",
+    "영업이익(억원)": "영업이익(백만$)",
+    "당기순이익(억원)": "당기순이익(백만$)",
+    "영업이익률(%)": "영업이익률(%)",
+    "순이익률(%)": "순이익률(%)",
+    "ROE(%)": "ROE(%)",
+    "부채비율(%)": "부채비율(%)",
+    "당좌비율(%)": "당좌비율(%)",
+    "유보율(%)": "유보율(%)",
+    "EPS(원)": "EPS($)",
+    "PER(배)": "PER(배)",
+    "BPS(원)": "BPS($)",
+    "PBR(배)": "PBR(배)",
+    "주당배당금(원)": "주당배당금($)",
+    "시가배당률(%)": "시가배당률(%)",
+    "배당성향(%)": "배당성향(%)",
+}
+
+
+@st.cache_data(ttl=86400)
+def resolve_us_naver_reuters_code(ticker: str) -> str:
+    """미국 티커(예: NVDA, AAPL, JPM, BRK-B) -> 네이버 해외주식 reutersCode(예: NVDA.O, JPM.N) 변환"""
+    tk = str(ticker).strip().upper()
+    if not tk:
+        return ""
+
+    # 1) 네이버 자동완성 API에서 정확한 reutersCode 조회
+    try:
+        r = requests.get(
+            "https://ac.stock.naver.com/ac",
+            params={"q": tk, "target": "stock"},
+            headers=HTTP_HEADERS,
+            timeout=5,
+        )
+        if r.ok:
+            for it in r.json().get("items", []):
+                if str(it.get("nationCode", "")).upper() != "USA":
+                    continue
+                rc = str(it.get("reutersCode", "") or it.get("code", "")).strip()
+                base = _clean_us_code(rc)
+                if base == tk and "." in rc:
+                    return rc
+    except Exception:
+        pass
+
+    # 2) 접미사(.O 나스닥 -> .N 뉴욕 -> .A 아멕스) 직접 탐지
+    tk_variants = [tk]
+    if "-" in tk:
+        # BRK-B -> BRKb
+        p1, p2 = tk.split("-", 1)
+        tk_variants.append(f"{p1}{p2.lower()}")
+
+    headers = dict(HTTP_HEADERS)
+    headers["Referer"] = "https://m.stock.naver.com/"
+    for v in tk_variants:
+        for sfx in (".O", ".N", ".A", ".K"):
+            cand = f"{v}{sfx}"
+            try:
+                resp = requests.get(f"https://api.stock.naver.com/stock/{cand}/basic", headers=headers, timeout=4)
+                if resp.ok:
+                    d = resp.json()
+                    if isinstance(d, dict) and d.get("closePrice"):
+                        return cand
+            except Exception:
+                continue
+    return ""
+
+
+def _parse_naver_world_total_infos(infos: dict, val: dict):
+    """네이버 해외주식 integration totalInfos dict -> val dict 채우기"""
+    if not infos:
+        return
+    val["per"] = infos.get("per") or val["per"]
+    val["cns_per"] = infos.get("cnsPer") or val["cns_per"]
+    val["eps"] = infos.get("eps") or val["eps"]
+    val["cns_eps"] = infos.get("cnsEps") or val["cns_eps"]
+    val["pbr"] = infos.get("pbr") or val["pbr"]
+    val["bps"] = infos.get("bps") or val["bps"]
+    val["div_yield"] = infos.get("dividendYieldRatio") or val["div_yield"]
+    val["dividend"] = infos.get("dividend") or val["dividend"]
+    val["market_value"] = infos.get("marketValue") or val["market_value"]
+    val["high_52w"] = infos.get("highPriceOf52Weeks") or val["high_52w"]
+    val["low_52w"] = infos.get("lowPriceOf52Weeks") or val["low_52w"]
+    val["last_close"] = infos.get("lastClosePrice") or val["last_close"]
+    val["open"] = infos.get("openPrice") or val["open"]
+    val["high"] = infos.get("highPrice") or val["high"]
+    val["low"] = infos.get("lowPrice") or val["low"]
+    val["volume"] = infos.get("accumulatedTradingVolume") or val["volume"]
+    val["trdval"] = infos.get("accumulatedTradingValue") or val["trdval"]
+
+
 @st.cache_data(ttl=120)
 def fetch_us_realtime_and_valuation(ticker: str) -> tuple:
-    """미국 주식 실시간/최근 시세 + PER · 시가배당률 · PBR · 시가총액 (yfinance)"""
+    """
+    미국 주식 실시간 시세 + PER · 시가배당률 · PBR · 시가총액
+    (1순위: 네이버 해외주식 API — 클라우드 안정성 최상 / 2순위: yfinance fast_info + info)
+    """
     rt = {"ok": False}
     val = {
         "ok": False,
@@ -1749,79 +1908,246 @@ def fetch_us_realtime_and_valuation(ticker: str) -> tuple:
         "last_close": "-", "open": "-", "high": "-", "low": "-",
         "volume": "-", "trdval": "-",
         "target_price": "-", "opinion": "-",
-        "source": "Yahoo Finance",
+        "reuters_code": "",
+        "source": "",
     }
+
+    # --- 1순위: 네이버 해외주식 API (api.stock.naver.com) ---
+    rc = resolve_us_naver_reuters_code(ticker)
+    if rc:
+        val["reuters_code"] = rc
+        headers = dict(HTTP_HEADERS)
+        headers["Referer"] = f"https://m.stock.naver.com/worldstock/stock/{rc}/total"
+        try:
+            r_basic = requests.get(f"https://api.stock.naver.com/stock/{rc}/basic", headers=headers, timeout=5)
+            if r_basic.ok:
+                d = r_basic.json()
+                close_p = _parse_num_str(d.get("closePrice"))
+                chg = _parse_num_str(d.get("compareToPreviousClosePrice"))
+                fluc = _parse_num_str(d.get("fluctuationsRatio"))
+                cmp_code = str((d.get("compareToPreviousPrice") or {}).get("code", ""))
+                if cmp_code in ("4", "5") and chg > 0:
+                    chg = -chg
+                if cmp_code in ("4", "5") and fluc > 0:
+                    fluc = -fluc
+
+                over = d.get("overMarketPriceInfo") or {}
+                over_price = str(over.get("overPrice", "")).strip()
+                over_fluc = str(over.get("fluctuationsRatio", "")).strip()
+                over_status = str(over.get("tradingSessionType", "") or over.get("overMarketStatus", "")).strip()
+
+                if close_p > 0:
+                    rt = {
+                        "ok": True,
+                        "price": close_p,
+                        "change": chg,
+                        "fluc_rt": fluc,
+                        "open": _parse_num_str(d.get("openPrice")),
+                        "high": _parse_num_str(d.get("highPrice")),
+                        "low": _parse_num_str(d.get("lowPrice")),
+                        "volume": _parse_num_str(d.get("accumulatedTradingVolume")),
+                        "trdval_str": str(d.get("accumulatedTradingValue", "")).strip(),
+                        "market_status": str(d.get("marketStatus", "")).upper(),
+                        "traded_at": _fmt_local_time(d.get("localTradedAt", "")),
+                        "over_price": over_price,
+                        "over_fluc": over_fluc,
+                        "over_status": over_status,
+                        "source": "네이버 해외주식",
+                    }
+        except Exception:
+            pass
+
+        try:
+            r_int = requests.get(f"https://api.stock.naver.com/stock/{rc}/integration", headers=headers, timeout=6)
+            if r_int.ok:
+                data_i = r_int.json()
+                infos = {str(it.get("code", "")): str(it.get("value", "")).strip() for it in (data_i.get("totalInfos") or [])}
+                if infos:
+                    _parse_naver_world_total_infos(infos, val)
+                    val["ok"] = True
+                    val["source"] = "네이버 해외주식"
+                cons = data_i.get("consensusInfo") or {}
+                if isinstance(cons, dict):
+                    tp = str(cons.get("priceTargetMean", "")).strip()
+                    op = str(cons.get("recommMean", "")).strip()
+                    if tp and tp != "0":
+                        val["target_price"] = tp
+                    if op and op != "0":
+                        val["opinion"] = op
+        except Exception:
+            pass
+
+    # 네이버에서 PER/시가총액이 모두 확보되었으면 즉시 반환
+    if rt.get("ok") and val.get("ok") and val["per"] != "-":
+        return rt, val
+
+    # --- 2순위: yfinance (fast_info 먼저 -> info 보완) ---
     try:
         tk = yf.Ticker(ticker)
-        info = tk.info or {}
-        price = info.get("currentPrice") or info.get("regularMarketPrice") or 0.0
-        prev_c = info.get("previousClose") or info.get("regularMarketPreviousClose") or 0.0
-        chg = (price - prev_c) if (price and prev_c) else 0.0
-        fluc = (chg / prev_c * 100) if prev_c else 0.0
+        # 2-a) fast_info (차트 API 기반이라 클라우드 IP에서도 차단률이 매우 낮음)
+        try:
+            fi = tk.fast_info
+            lp = float(fi.get("lastPrice") or fi.get("last_price") or 0.0)
+            pc = float(fi.get("previousClose") or fi.get("previous_close") or 0.0)
+            if lp > 0 and not rt.get("ok"):
+                chg = (lp - pc) if pc > 0 else 0.0
+                fluc = (chg / pc * 100) if pc > 0 else 0.0
+                rt = {
+                    "ok": True,
+                    "price": lp,
+                    "change": chg,
+                    "fluc_rt": fluc,
+                    "open": float(fi.get("open") or 0.0),
+                    "high": float(fi.get("dayHigh") or fi.get("day_high") or 0.0),
+                    "low": float(fi.get("dayLow") or fi.get("day_low") or 0.0),
+                    "volume": float(fi.get("lastVolume") or fi.get("last_volume") or 0.0),
+                    "trdval_str": "",
+                    "market_status": "CLOSE",
+                    "traded_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "over_price": "",
+                    "over_fluc": "",
+                    "over_status": "",
+                    "source": "Yahoo Finance",
+                }
+            if pc > 0 and val["last_close"] == "-":
+                val["last_close"] = f"${pc:,.2f}"
+            yh = fi.get("yearHigh") or fi.get("year_high")
+            yl = fi.get("yearLow") or fi.get("year_low")
+            if yh and val["high_52w"] == "-":
+                val["high_52w"] = f"${float(yh):,.2f}"
+            if yl and val["low_52w"] == "-":
+                val["low_52w"] = f"${float(yl):,.2f}"
+            mc = fi.get("marketCap") or fi.get("market_cap")
+            if mc and val["market_value"] == "-":
+                mc_f = float(mc)
+                val["market_value"] = f"${mc_f / 1e12:.2f}T" if mc_f >= 1e12 else f"${mc_f / 1e9:.1f}B"
+        except Exception:
+            pass
 
-        rt = {
-            "ok": bool(price),
-            "price": float(price),
-            "change": float(chg),
-            "fluc_rt": float(fluc),
-            "open": float(info.get("open") or info.get("regularMarketOpen") or 0.0),
-            "high": float(info.get("dayHigh") or info.get("regularMarketDayHigh") or 0.0),
-            "low": float(info.get("dayLow") or info.get("regularMarketDayLow") or 0.0),
-            "volume": float(info.get("volume") or info.get("regularMarketVolume") or 0.0),
-            "trdval_str": "",
-            "market_status": "OPEN" if str(info.get("marketState", "")).upper() == "REGULAR" else "CLOSE",
-            "traded_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-            "over_price": "",
-            "over_fluc": "",
-            "over_status": "",
-            "source": "Yahoo Finance",
-        }
-
-        t_pe = info.get("trailingPE")
-        f_pe = info.get("forwardPE")
-        dy = info.get("dividendYield")
-        dr = info.get("dividendRate")
-        # yfinance dividendYield는 환경에 따라 0.005(소수) 또는 0.5(%)로 오므로 안전 보정
-        if dy is not None:
-            dy_pct = dy * 100 if dy < 0.25 else dy
-            val["div_yield"] = f"{dy_pct:.2f}%"
-        if dr is not None:
-            val["dividend"] = f"${dr:,.2f}"
-        if t_pe is not None:
-            val["per"] = f"{t_pe:.2f}배"
-        if f_pe is not None:
-            val["cns_per"] = f"{f_pe:.2f}배"
-        if info.get("trailingEps") is not None:
-            val["eps"] = f"${info['trailingEps']:,.2f}"
-        if info.get("priceToBook") is not None:
-            val["pbr"] = f"{info['priceToBook']:.2f}배"
-        if info.get("bookValue") is not None:
-            val["bps"] = f"${info['bookValue']:,.2f}"
-        mcap = info.get("marketCap")
-        if mcap:
-            if mcap >= 1e12:
-                val["market_value"] = f"${mcap / 1e12:.2f}T"
-            else:
-                val["market_value"] = f"${mcap / 1e9:.1f}B"
-        if info.get("fiftyTwoWeekHigh"):
-            val["high_52w"] = f"${info['fiftyTwoWeekHigh']:,.2f}"
-        if info.get("fiftyTwoWeekLow"):
-            val["low_52w"] = f"${info['fiftyTwoWeekLow']:,.2f}"
-        if prev_c:
-            val["last_close"] = f"${prev_c:,.2f}"
-        if info.get("targetMeanPrice"):
-            val["target_price"] = f"${info['targetMeanPrice']:,.2f}"
-        if info.get("recommendationKey"):
-            val["opinion"] = str(info["recommendationKey"]).upper()
-        val["ok"] = True
+        # 2-b) info (PER · 추정PER · 시가배당률 · PBR · 목표주가)
+        try:
+            info = tk.info or {}
+            if info:
+                price = info.get("currentPrice") or info.get("regularMarketPrice") or 0.0
+                prev_c = info.get("previousClose") or info.get("regularMarketPreviousClose") or 0.0
+                if price and not rt.get("ok"):
+                    chg = (price - prev_c) if prev_c else 0.0
+                    fluc = (chg / prev_c * 100) if prev_c else 0.0
+                    rt = {
+                        "ok": True,
+                        "price": float(price),
+                        "change": float(chg),
+                        "fluc_rt": float(fluc),
+                        "open": float(info.get("open") or info.get("regularMarketOpen") or 0.0),
+                        "high": float(info.get("dayHigh") or info.get("regularMarketDayHigh") or 0.0),
+                        "low": float(info.get("dayLow") or info.get("regularMarketDayLow") or 0.0),
+                        "volume": float(info.get("volume") or info.get("regularMarketVolume") or 0.0),
+                        "trdval_str": "",
+                        "market_status": "OPEN" if str(info.get("marketState", "")).upper() == "REGULAR" else "CLOSE",
+                        "traded_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                        "over_price": "", "over_fluc": "", "over_status": "",
+                        "source": "Yahoo Finance",
+                    }
+                t_pe = info.get("trailingPE")
+                f_pe = info.get("forwardPE")
+                dy = info.get("dividendYield")
+                dr = info.get("dividendRate")
+                if dy is not None and val["div_yield"] == "-":
+                    dy_pct = dy * 100 if dy < 0.25 else dy
+                    val["div_yield"] = f"{dy_pct:.2f}%"
+                if dr is not None and val["dividend"] == "-":
+                    val["dividend"] = f"${dr:,.2f}"
+                if t_pe is not None and val["per"] == "-":
+                    val["per"] = f"{t_pe:.2f}배"
+                if f_pe is not None and val["cns_per"] == "-":
+                    val["cns_per"] = f"{f_pe:.2f}배"
+                if info.get("trailingEps") is not None and val["eps"] == "-":
+                    val["eps"] = f"${info['trailingEps']:,.2f}"
+                if info.get("priceToBook") is not None and val["pbr"] == "-":
+                    val["pbr"] = f"{info['priceToBook']:.2f}배"
+                if info.get("bookValue") is not None and val["bps"] == "-":
+                    val["bps"] = f"${info['bookValue']:,.2f}"
+                mcap = info.get("marketCap")
+                if mcap and val["market_value"] == "-":
+                    val["market_value"] = f"${mcap / 1e12:.2f}T" if mcap >= 1e12 else f"${mcap / 1e9:.1f}B"
+                if info.get("fiftyTwoWeekHigh") and val["high_52w"] == "-":
+                    val["high_52w"] = f"${info['fiftyTwoWeekHigh']:,.2f}"
+                if info.get("fiftyTwoWeekLow") and val["low_52w"] == "-":
+                    val["low_52w"] = f"${info['fiftyTwoWeekLow']:,.2f}"
+                if prev_c and val["last_close"] == "-":
+                    val["last_close"] = f"${prev_c:,.2f}"
+                if info.get("targetMeanPrice") and val["target_price"] == "-":
+                    val["target_price"] = f"${info['targetMeanPrice']:,.2f}"
+                if info.get("recommendationKey") and val["opinion"] == "-":
+                    val["opinion"] = str(info["recommendationKey"]).upper()
+                val["ok"] = True
+                if not val["source"]:
+                    val["source"] = "Yahoo Finance"
+        except Exception:
+            pass
     except Exception:
         pass
+
     return rt, val
 
 
 @st.cache_data(ttl=1800)
 def fetch_us_classic_financials(ticker: str) -> dict:
-    """미국 주식도 예전 네이버 스타일 기업실적분석 표로 변환 (yfinance 연간 4기 · 분기 4~6기)"""
+    """
+    미국 주식 기업실적분석 (구 네이버금융 버전)
+    1순위: 네이버 해외주식 재무 API (api.stock.naver.com) -> 2순위: yfinance 재무제표
+    """
+    # --- 1순위: 네이버 해외주식 재무 API ---
+    rc = resolve_us_naver_reuters_code(ticker)
+    if rc:
+        headers = dict(HTTP_HEADERS)
+        headers["Referer"] = f"https://m.stock.naver.com/worldstock/stock/{rc}/finance/annual"
+        ann_cols, ann_rows, ifrs_ann = [], {}, "US GAAP"
+        qtr_cols, qtr_rows, ifrs_qtr = [], {}, "US GAAP"
+        unit_hint = "단위: 백만 달러($M), $, %, 배"
+
+        try:
+            r_ann = requests.get(f"https://api.stock.naver.com/stock/{rc}/finance/annual", headers=headers, timeout=6)
+            if r_ann.ok:
+                j_ann = r_ann.json()
+                ann_cols, ann_rows, _ = _extract_naver_mobile_fin_side(j_ann, max_cols=4)
+                fi_unit = str((j_ann.get("financeInfo") or {}).get("unit", "") or "").strip()
+                if fi_unit:
+                    unit_hint = f"단위: {fi_unit}, $, %, 배"
+        except Exception:
+            pass
+
+        try:
+            r_qtr = requests.get(f"https://api.stock.naver.com/stock/{rc}/finance/quarter", headers=headers, timeout=6)
+            if r_qtr.ok:
+                qtr_cols, qtr_rows, _ = _extract_naver_mobile_fin_side(r_qtr.json(), max_cols=6)
+        except Exception:
+            pass
+
+        if ann_cols or qtr_cols:
+            # 국내 '억원/원' 행 이름을 미국용 '백만$/$' 라벨로 변환
+            us_ann_rows = {US_CLASSIC_ROW_LABELS.get(k, k): v for k, v in ann_rows.items()}
+            us_qtr_rows = {US_CLASSIC_ROW_LABELS.get(k, k): v for k, v in qtr_rows.items()}
+            # 실제로 데이터가 존재하는 행 위주로 구 네이버 순서 유지
+            ordered_us = []
+            for kr_name, _ in CLASSIC_FIN_ROWS:
+                us_lbl = US_CLASSIC_ROW_LABELS.get(kr_name, kr_name)
+                has_val = any(us_ann_rows.get(us_lbl, {}).values()) or any(us_qtr_rows.get(us_lbl, {}).values())
+                if has_val or us_lbl in ("매출액(백만$)", "영업이익(백만$)", "당기순이익(백만$)", "EPS($)", "PER(배)", "PBR(배)", "시가배당률(%)"):
+                    ordered_us.append(us_lbl)
+            return {
+                "annual_cols": ann_cols,
+                "quarter_cols": qtr_cols,
+                "annual_rows": us_ann_rows,
+                "quarter_rows": us_qtr_rows,
+                "ifrs_label": "US GAAP",
+                "source": "네이버 해외주식 재무 API",
+                "unit_note": unit_hint,
+                "custom_row_order": ordered_us,
+                "reuters_code": rc,
+            }
+
+    # --- 2순위: yfinance 재무제표 ---
     try:
         tk = yf.Ticker(ticker)
         ann_inc = tk.financials
@@ -1894,7 +2220,7 @@ def fetch_us_classic_financials(ticker: str) -> dict:
 
 
 def build_classic_naver_financials_html(fin_data: dict, target_code: str = "", show_header: bool = True) -> str:
-    """예전 네이버금융 스타일 '기업실적분석' HTML 테이블 생성 (웹 화면 + PDF/HTML 보고서 공용)"""
+    """예전 네이버금융 스타일 '기업실적분석' HTML 테이블 생성 (모바일 스크롤 겹침 없음 + 보고서 공용)"""
     if not fin_data:
         return ""
     ann_cols = fin_data.get("annual_cols", [])
@@ -1907,23 +2233,20 @@ def build_classic_naver_financials_html(fin_data: dict, target_code: str = "", s
     ifrs_label = fin_data.get("ifrs_label", "IFRS 연결")
     ifrs_html = "<br>".join(ifrs_label.split()) if " " in ifrs_label else ifrs_label
     row_order = fin_data.get("custom_row_order") or [r[0] for r in CLASSIC_FIN_ROWS]
+    sep_set = CLASSIC_SEP_LABELS | {"EPS($)", "주당배당금($)"}
 
-    # 그룹 헤더 (최근 연간 실적 | 최근 분기 실적)
-    grp_cells = ['<th rowspan="3" style="width:125px;background:#F7F9FB;">주요재무정보</th>']
+    # 그룹 헤더 (좌측 고정 코너 + 최근 연간 실적 | 최근 분기 실적)
+    grp_cells = ['<th rowspan="3" class="sticky-corner">주요재무정보</th>']
     if ann_cols:
         grp_cells.append(f'<th colspan="{len(ann_cols)}">최근 연간 실적</th>')
     if qtr_cols:
         cls_sp = ' class="split-left"' if ann_cols else ""
         grp_cells.append(f'<th colspan="{len(qtr_cols)}"{cls_sp}>최근 분기 실적</th>')
 
-    # 기간 헤더 (2023.12 ... 2026.12 (E))
     period_cells = []
     ifrs_cells = []
-    for idx, c in enumerate(ann_cols):
-        cls_list = []
-        if c["is_est"]:
-            cls_list.append("est-col")
-        cls_attr = f' class="{" ".join(cls_list)}"' if cls_list else ""
+    for c in ann_cols:
+        cls_attr = ' class="est-col"' if c["is_est"] else ""
         title_html = f'{c["title"]} <span class="est-tag">(E)</span>' if c["is_est"] else c["title"]
         period_cells.append(f"<th{cls_attr}>{title_html}</th>")
         ifrs_cells.append(f"<th{cls_attr}>{ifrs_html}</th>")
@@ -1939,13 +2262,11 @@ def build_classic_naver_financials_html(fin_data: dict, target_code: str = "", s
         period_cells.append(f"<th{cls_attr}>{title_html}</th>")
         ifrs_cells.append(f"<th{cls_attr}>{ifrs_html}</th>")
 
-    # 본문 16개 행
     body_rows = []
     for r_name in row_order:
         a_map = ann_rows.get(r_name, {})
         q_map = qtr_rows.get(r_name, {})
-        # 값이 아예 하나도 없는 행은 그대로 빈칸으로 두어 구 네이버금융 원형 유지
-        tr_cls = ' class="sep-row"' if r_name in CLASSIC_SEP_LABELS else ""
+        tr_cls = ' class="sep-row"' if r_name in sep_set else ""
         tds = [f'<th class="metric-name">{r_name}</th>']
 
         for c in ann_cols:
@@ -1979,35 +2300,48 @@ def build_classic_naver_financials_html(fin_data: dict, target_code: str = "", s
             f'target="_blank" style="font-size:0.82rem;color:#475569;text-decoration:none;font-weight:700;">'
             f'네이버금융 원문 보기 ▸</a>'
         )
+    elif fin_data.get("reuters_code"):
+        more_link = (
+            f'<a href="https://m.stock.naver.com/worldstock/stock/{fin_data["reuters_code"]}/finance/annual" '
+            f'target="_blank" style="font-size:0.82rem;color:#475569;text-decoration:none;font-weight:700;">'
+            f'네이버 해외주식 원문 ▸</a>'
+        )
 
     head_html = ""
     if show_header:
         head_html = (
             f'<div class="naver-fin-head">'
-            f'  <div><span class="naver-fin-title">📊 기업실적분석 (구 네이버금융 버전)</span> '
-            f'  <span class="naver-fin-sub">&nbsp;· {fin_data.get("unit_note", "")} · 출처: {fin_data.get("source", "")}</span></div>'
-            f'  <div>{more_link}</div>'
+            f'<div><span class="naver-fin-title">📊 기업실적분석 (구 네이버금융 버전)</span> '
+            f'<span class="naver-fin-sub">&nbsp;· {fin_data.get("unit_note", "")} · 출처: {fin_data.get("source", "")}</span></div>'
+            f'<div>{more_link}</div>'
             f'</div>'
         )
 
-    return f"""
-    <div class="naver-fin-wrap">
-      {head_html}
-      <table class="naver-classic-tbl">
-        <thead>
-          <tr class="grp-row">{''.join(grp_cells)}</tr>
-          <tr class="period-row">{''.join(period_cells)}</tr>
-          <tr class="ifrs-row">{''.join(ifrs_cells)}</tr>
-        </thead>
-        <tbody>
-          {''.join(body_rows)}
-        </tbody>
-      </table>
-    </div>
-    """
+    raw_html = f"""
+<div class="naver-fin-wrap">
+{head_html}
+<div class="naver-fin-scroll">
+<table class="naver-classic-tbl">
+<thead>
+<tr class="grp-row">{''.join(grp_cells)}</tr>
+<tr class="period-row">{''.join(period_cells)}</tr>
+<tr class="ifrs-row">{''.join(ifrs_cells)}</tr>
+</thead>
+<tbody>
+{''.join(body_rows)}
+</tbody>
+</table>
+</div>
+</div>
+"""
+    return _clean_html(raw_html)
 
 
-def render_realtime_valuation_panel(code: str, stock_name: str, currency: str, res_close: float, res_pct: float, panel_key: str):
+def render_realtime_valuation_panel(
+    code: str, stock_name: str, currency: str,
+    res_close: float, res_pct: float, panel_key: str,
+    df_fallback: pd.DataFrame = None,
+):
     """
     실시간 시세 + PER + 시가배당률 + PBR + 시가총액 + 당일 호가/52주 정보를
     별도 전용 카드로 선명하게 표시. (Returns (rt_dict, val_dict))
@@ -2030,6 +2364,31 @@ def render_realtime_valuation_panel(code: str, stock_name: str, currency: str, r
     else:
         rt, val = fetch_us_realtime_and_valuation(code)
 
+    # 일봉 DataFrame 폴백 수치 (실시간 API 지연 시에도 전일/시가/고가/저가/거래량/52주 절대 '-' 방지)
+    fb_last = fb_open = fb_high = fb_low = fb_vol = fb_trdval = fb_h52 = fb_l52 = "-"
+    fb_date = ""
+    if df_fallback is not None and len(df_fallback) >= 2:
+        last_r = df_fallback.iloc[-1]
+        prev_r = df_fallback.iloc[-2]
+        fb_date = df_fallback.index[-1].strftime("%Y-%m-%d")
+        pfx = "$" if currency == "$" else ""
+        sfx = "원" if currency == "원" else ""
+        fb_last = f"{pfx}{fmt_price(float(prev_r['Close']), currency)}{sfx}"
+        fb_open = f"{pfx}{fmt_price(float(last_r['Open']), currency)}{sfx}"
+        fb_high = f"{pfx}{fmt_price(float(last_r['High']), currency)}{sfx}"
+        fb_low = f"{pfx}{fmt_price(float(last_r['Low']), currency)}{sfx}"
+        v_num = float(last_r["Volume"])
+        if v_num > 0:
+            fb_vol = f"{fmt_kr_vol(v_num, False)}주 ({int(v_num):,}주)"
+            tv_raw = float(last_r["Close"]) * v_num
+            if currency == "원":
+                fb_trdval = f"{tv_raw / 1e8:,.0f}억원"
+            else:
+                fb_trdval = f"${tv_raw / 1e9:.2f}B" if tv_raw >= 1e9 else f"${tv_raw / 1e6:,.1f}M"
+        sub_252 = df_fallback.iloc[-252:]
+        fb_h52 = f"{pfx}{fmt_price(float(sub_252['High'].max()), currency)}{sfx}"
+        fb_l52 = f"{pfx}{fmt_price(float(sub_252['Low'].min()), currency)}{sfx}"
+
     # 실시간가 우선, 실패 시 일봉 종가 폴백
     disp_price = rt["price"] if rt.get("ok") else res_close
     disp_fluc = rt["fluc_rt"] if rt.get("ok") else res_pct
@@ -2050,89 +2409,94 @@ def render_realtime_valuation_panel(code: str, stock_name: str, currency: str, r
     else:
         st_badge = '<span class="rt-badge-close">⚪ 일봉 종가 기준</span>'
 
+    def _fmt_cur_val(num_val: float) -> str:
+        return f"${fmt_price(num_val, currency)}" if currency == "$" else f"{fmt_price(num_val, currency)}원"
+
     over_badge = ""
     if rt.get("over_price"):
         ov_st = "시간외" if not rt.get("over_status") else f"시간외({rt['over_status']})"
         ov_f = f" ({rt['over_fluc']}%)" if rt.get("over_fluc") else ""
-        over_badge = f'<span class="rt-badge-over">🌙 {ov_st} {rt["over_price"]}{currency}{ov_f}</span>'
+        ov_p = f"${rt['over_price']}" if currency == "$" and not str(rt["over_price"]).startswith("$") else f"{rt['over_price']}{currency if currency == '원' else ''}"
+        over_badge = f'<span class="rt-badge-over">🌙 {ov_st} {ov_p}{ov_f}</span>'
 
     chg_str = (
-        f"{tri} {fmt_price(abs(disp_chg), currency)}{currency} ({disp_fluc:+.2f}%)"
+        f"{tri} {_fmt_cur_val(abs(disp_chg))} ({disp_fluc:+.2f}%)"
         if rt.get("ok")
         else f"{tri} {disp_fluc:+.2f}%"
     )
-    time_txt = f"기준시각: {rt.get('traded_at', '-')}" if rt.get("traded_at") else "네이버 차트 종가 기준"
+    time_txt = f"기준시각: {rt.get('traded_at')}" if rt.get("traded_at") else f"일봉 기준일: {fb_date or '-'}"
 
-    # 당일 실시간 거래 스트립 값 조합
-    s_last = val.get("last_close", "-")
-    s_open = f"{fmt_price(rt['open'], currency)}{currency}" if (rt.get("ok") and rt.get("open", 0) > 0) else val.get("open", "-")
-    s_high = f"{fmt_price(rt['high'], currency)}{currency}" if (rt.get("ok") and rt.get("high", 0) > 0) else val.get("high", "-")
-    s_low = f"{fmt_price(rt['low'], currency)}{currency}" if (rt.get("ok") and rt.get("low", 0) > 0) else val.get("low", "-")
+    # 당일 실시간 거래 스트립 값 조합 (실시간 -> 투자지표 -> 일봉 폴백)
+    s_last = val.get("last_close") if val.get("last_close") not in (None, "", "-") else fb_last
+    s_open = _fmt_cur_val(rt["open"]) if (rt.get("ok") and rt.get("open", 0) > 0) else (val.get("open") if val.get("open") not in (None, "", "-") else fb_open)
+    s_high = _fmt_cur_val(rt["high"]) if (rt.get("ok") and rt.get("high", 0) > 0) else (val.get("high") if val.get("high") not in (None, "", "-") else fb_high)
+    s_low = _fmt_cur_val(rt["low"]) if (rt.get("ok") and rt.get("low", 0) > 0) else (val.get("low") if val.get("low") not in (None, "", "-") else fb_low)
     s_vol = (
         f"{fmt_kr_vol(rt['volume'], False)}주 ({int(rt['volume']):,}주)"
         if (rt.get("ok") and rt.get("volume", 0) > 0)
-        else val.get("volume", "-")
+        else (val.get("volume") if val.get("volume") not in (None, "", "-") else fb_vol)
     )
-    s_trdval = rt.get("trdval_str") or val.get("trdval", "-")
-    s_52w = f"{val.get('high_52w', '-')} / {val.get('low_52w', '-')}"
+    s_trdval = rt.get("trdval_str") or (val.get("trdval") if val.get("trdval") not in (None, "", "-") else fb_trdval)
+    h52_show = val.get("high_52w") if val.get("high_52w") not in (None, "", "-") else fb_h52
+    l52_show = val.get("low_52w") if val.get("low_52w") not in (None, "", "-") else fb_l52
+    s_52w = f"{h52_show} / {l52_show}"
+
     cons_txt = ""
-    if val.get("target_price") not in ("", "-"):
-        op_s = f" · 의견 {val['opinion']}" if val.get("opinion") not in ("", "-") else ""
+    if val.get("target_price") not in (None, "", "-"):
+        op_s = f" · 의견 {val['opinion']}" if val.get("opinion") not in (None, "", "-") else ""
         cons_txt = f'<span>목표주가: <b>{val["target_price"]}</b>{op_s}</span>'
 
     per_sub = f"추정 PER {val.get('cns_per', '-')} · EPS {val.get('eps', '-')}"
     div_sub = f"주당배당금 {val.get('dividend', '-')}"
     pbr_sub = f"BPS {val.get('bps', '-')}"
-    mcap_sub = f"외국인소진율 {val.get('foreign_rate', '-')}" if is_kr_code else f"52주 최고 {val.get('high_52w', '-')}"
+    mcap_sub = f"외국인소진율 {val.get('foreign_rate', '-')}" if is_kr_code else f"52주 최고 {h52_show}"
 
-    st.markdown(
-        f"""
-        <div class="rt-panel">
-          <div class="rt-header">
-            <div class="rt-title-wrap">
-              {st_badge}
-              <span class="rt-price">{fmt_price(disp_price, currency)}{currency}</span>
-              <span class="{chg_cls}">{chg_str}</span>
-              {over_badge}
-            </div>
-            <div class="rt-time">{time_txt} · {rt.get('source') or val.get('source') or '실시간 연동'}</div>
-          </div>
-          <div class="val-grid">
-            <div class="val-card highlight-per">
-              <div class="val-lbl">PER (주가수익비율)</div>
-              <div class="val-num">{val.get('per', '-')}</div>
-              <div class="val-sub">{per_sub}</div>
-            </div>
-            <div class="val-card highlight-div">
-              <div class="val-lbl">시가배당률 (배당수익률)</div>
-              <div class="val-num">{val.get('div_yield', '-')}</div>
-              <div class="val-sub">{div_sub}</div>
-            </div>
-            <div class="val-card">
-              <div class="val-lbl">PBR (주가순자산비율)</div>
-              <div class="val-num">{val.get('pbr', '-')}</div>
-              <div class="val-sub">{pbr_sub}</div>
-            </div>
-            <div class="val-card">
-              <div class="val-lbl">시가총액</div>
-              <div class="val-num">{val.get('market_value', '-')}</div>
-              <div class="val-sub">{mcap_sub}</div>
-            </div>
-          </div>
-          <div class="rt-strip">
-            <span>전일: <b>{s_last}</b></span>
-            <span>시가: <b>{s_open}</b></span>
-            <span>고가: <b style="color:#E12343">{s_high}</b></span>
-            <span>저가: <b style="color:#1763B6">{s_low}</b></span>
-            <span>거래량: <b>{s_vol}</b></span>
-            <span>거래대금: <b>{s_trdval}</b></span>
-            <span>52주 최고/최저: <b>{s_52w}</b></span>
-            {cons_txt}
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    panel_html = _clean_html(f"""
+<div class="rt-panel">
+<div class="rt-header">
+<div class="rt-title-wrap">
+{st_badge}
+<span class="rt-price">{_fmt_cur_val(disp_price)}</span>
+<span class="{chg_cls}">{chg_str}</span>
+{over_badge}
+</div>
+<div class="rt-time">{time_txt} · {rt.get('source') or val.get('source') or '일봉 시세'}</div>
+</div>
+<div class="val-grid">
+<div class="val-card highlight-per">
+<div class="val-lbl">PER (주가수익비율)</div>
+<div class="val-num">{val.get('per', '-')}</div>
+<div class="val-sub">{per_sub}</div>
+</div>
+<div class="val-card highlight-div">
+<div class="val-lbl">시가배당률 (배당수익률)</div>
+<div class="val-num">{val.get('div_yield', '-')}</div>
+<div class="val-sub">{div_sub}</div>
+</div>
+<div class="val-card">
+<div class="val-lbl">PBR (주가순자산비율)</div>
+<div class="val-num">{val.get('pbr', '-')}</div>
+<div class="val-sub">{pbr_sub}</div>
+</div>
+<div class="val-card">
+<div class="val-lbl">시가총액</div>
+<div class="val-num">{val.get('market_value', '-')}</div>
+<div class="val-sub">{mcap_sub}</div>
+</div>
+</div>
+<div class="rt-strip">
+<span>전일: <b>{s_last}</b></span>
+<span>시가: <b>{s_open}</b></span>
+<span>고가: <b style="color:#E12343">{s_high}</b></span>
+<span>저가: <b style="color:#1763B6">{s_low}</b></span>
+<span>거래량: <b>{s_vol}</b></span>
+<span>거래대금: <b>{s_trdval}</b></span>
+<span>52주 최고/최저: <b>{s_52w}</b></span>
+{cons_txt}
+</div>
+</div>
+""")
+    st.markdown(panel_html, unsafe_allow_html=True)
     return rt, val
 
 
@@ -3056,7 +3420,7 @@ if st.sidebar.button("🔄 최신 시세 새로고침", width="stretch"):
 st.markdown(
     """
     <div class="hero-banner">
-      <h1>📈 추세추종 실전 매매 시스템 Pro (v9 · 원클릭 검증·실시간·기업실적분석)</h1>
+      <h1>📈 추세추종 실전 매매 시스템 Pro (v10 · 국내·미국 실시간·모바일 최적화)</h1>
       <p>시장 환경 진단 → 날짜별 강세 업종 → 자동 후보 추천 → 종목 검증 · 보고서 → 보유 종목 매도 점검</p>
     </div>
     """,
@@ -3423,7 +3787,8 @@ def render_stock_verification_workspace(
 
     # 1) 실시간 시세 · PER · 시가배당률 · 핵심 투자지표 별도 패널
     rt_info, val_info = render_realtime_valuation_panel(
-        target_code, stock_name, currency, res["close"], res["pct_change"], panel_key=key_prefix
+        target_code, stock_name, currency, res["close"], res["pct_change"],
+        panel_key=key_prefix, df_fallback=res["df"]
     )
 
     # 2) 추세추종 핵심 기술적 지표 4단 KPI
@@ -3451,6 +3816,12 @@ def render_stock_verification_workspace(
             st.link_button(
                 "🔗 네이버 증권 비교",
                 f"https://finance.naver.com/item/main.naver?code={target_code}",
+                width="stretch",
+            )
+        elif val_info.get("reuters_code"):
+            st.link_button(
+                "🔗 네이버 해외주식",
+                f"https://m.stock.naver.com/worldstock/stock/{val_info['reuters_code']}/total",
                 width="stretch",
             )
 
@@ -4014,7 +4385,8 @@ elif st.session_state["active_section"] == 5:
         h_res = evaluate_stock(hold_picked["code"], base_mkt["df"], market=hold_picked["market"])
         if h_res:
             h_rt, h_val = render_realtime_valuation_panel(
-                hold_picked["code"], hold_picked["name"], currency, h_res["close"], h_res["pct_change"], panel_key="sec5"
+                hold_picked["code"], hold_picked["name"], currency, h_res["close"], h_res["pct_change"],
+                panel_key="sec5", df_fallback=h_res["df"]
             )
             cur_eval_price = h_rt["price"] if h_rt.get("ok") else h_res["close"]
             ref_entry = entry_price if entry_price > 0 else cur_eval_price
