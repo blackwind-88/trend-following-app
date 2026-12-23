@@ -12,420 +12,1157 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 st.set_page_config(
-    page_title="추세추종 실전 매매 시스템 Pro",
+    page_title="TREND CHECK · 추세추종 실전 매매",
     page_icon="📈",
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
 )
 
 # =========================================================
-# 0. 네이버 증권 스타일 + 모바일/좁은 화면 반응형 CSS
+# 0. ETF CHECK 스타일 · 모바일/PC 완전 반응형 디자인 시스템 CSS
 # =========================================================
 st.markdown("""
 <style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
+  :root {
+    --ec-bg: #F7F8FA;
+    --ec-surface: #FFFFFF;
+    --ec-surface-soft: #F2F4F6;
+    --ec-border: #ECEFF3;
+    --ec-border-strong: #DCE1E8;
+    --ec-text: #191F28;
+    --ec-text-sec: #4E5968;
+    --ec-text-muted: #8B95A1;
+    --ec-brand-dark: #0D5C52;
+    --ec-brand: #1BB67C;
+    --ec-brand-hover: #159E6A;
+    --ec-brand-soft: #E9F8F1;
+    --ec-up: #F04452;
+    --ec-up-soft: #FFF0F1;
+    --ec-dn: #3182F6;
+    --ec-dn-soft: #EFF6FF;
+    --ec-gold: #F5C242;
+    --ec-gold-text: #8A5A00;
+    --ec-gold-soft: #FFF8E1;
+    --ec-radius-lg: 16px;
+    --ec-radius-md: 12px;
+    --ec-radius-sm: 8px;
+    --ec-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+
+  html, body, [class*="css"], .stApp {
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif !important;
+    color: var(--ec-text);
+    background-color: var(--ec-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stApp {
+    overflow-x: clip;
+  }
+
+  /* Streamlit 기본 상단 헤더 최소화 (사이드바 토글 유지) */
+  header[data-testid="stHeader"] {
+    background: rgba(247, 248, 250, 0.85) !important;
+    backdrop-filter: blur(8px);
+    height: 2.6rem !important;
+  }
+
   .block-container {
-    padding-top: 1.2rem !important;
-    padding-bottom: 3rem !important;
-    max-width: 1460px;
+    padding-top: 2.7rem !important;
+    padding-bottom: 3.5rem !important;
+    padding-left: 1.4rem !important;
+    padding-right: 1.4rem !important;
+    max-width: 1120px !important;
   }
-  .inline-verify-banner {
+
+  /* 숫자 정렬 통일 */
+  .tabular, .ec-price-big, .ec-mkt-price, .ec-tri-val, .ec-val-num, .ec-kpi-val {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── ETF CHECK 스타일 상단 앱 바 ── */
+  .ec-topbar {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 16px 20px 14px 20px;
+    margin-bottom: 12px;
+    box-shadow: var(--ec-shadow);
+    text-align: center;
+  }
+  .ec-wordmark-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    background: linear-gradient(90deg, #0F2942 0%, #1D4E7A 100%);
-    color: #FFFFFF;
-    padding: 12px 18px;
-    border-radius: 10px;
-    margin: 14px 0 12px 0;
+    justify-content: center;
+    gap: 6px;
+    line-height: 1.1;
   }
-  .inline-verify-banner .iv-title {
-    font-size: 1.12rem;
+  .ec-wordmark-a {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--ec-brand-dark);
+  }
+  .ec-wordmark-b {
+    font-size: 1.55rem;
     font-weight: 800;
-    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    color: var(--ec-brand);
   }
-  .inline-verify-banner .iv-sub {
-    font-size: 0.86rem;
-    color: #CBD5E1;
-  }
-
-  /* 상단 메인 배너 */
-  .hero-banner {
-    background: linear-gradient(135deg, #0F2942 0%, #1B3B5F 100%);
-    color: #FFFFFF;
-    padding: 18px 24px;
-    border-radius: 14px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 14px rgba(15, 41, 66, 0.14);
-  }
-  .hero-banner h1 {
-    margin: 0 0 6px 0;
-    font-size: 1.65rem !important;
-    font-weight: 800 !important;
-    color: #FFFFFF !important;
-    letter-spacing: -0.4px;
-  }
-  .hero-banner p {
-    margin: 0;
-    font-size: 0.94rem;
-    color: #CBD5E1;
-  }
-
-  /* 통일된 번호 목차 헤더 (1 ~ 5) */
-  .section-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    background: #F1F5F9;
-    border-left: 6px solid #0F2942;
-    padding: 11px 16px;
-    border-radius: 0 10px 10px 0;
-    margin: 16px 0 12px 0;
-  }
-  .section-num {
+  .ec-live-sub {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: #0F2942;
-    color: #FFFFFF;
-    font-size: 1.1rem;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-  .section-title {
-    font-size: 1.26rem;
-    font-weight: 800;
-    color: #0F2942;
-    margin: 0;
-    line-height: 1.3;
-  }
-  .section-sub {
-    font-size: 0.88rem;
-    color: #475569;
-    margin-left: auto;
-  }
-
-  /* 지수 진단 카드 */
-  .mkt-card {
-    background: #FFFFFF;
-    border: 1.5px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 15px 18px;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-  }
-  .mkt-card-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .mkt-name {
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: #0F2942;
-  }
-  .mkt-badge {
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.88rem;
-    font-weight: 700;
-  }
-  .badge-green  { background: #DCFCE7; color: #166534; }
-  .badge-yellow { background: #FEF9C3; color: #854D0E; }
-  .badge-orange { background: #FFEDD5; color: #9A3412; }
-  .badge-red    { background: #FEE2E2; color: #991B1B; }
-
-  .mkt-meta {
-    font-size: 0.86rem;
-    color: #475569;
-    margin-bottom: 11px;
-  }
-  .mkt-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
-    margin-bottom: 11px;
-  }
-  .mkt-stat {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 8px;
-    padding: 9px 11px;
-  }
-  .mkt-stat-lbl {
-    font-size: 0.8rem;
-    color: #64748B;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 0.82rem;
     font-weight: 600;
-    margin-bottom: 3px;
+    color: var(--ec-text-muted);
   }
-  .mkt-stat-val {
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: #0F172A;
-    line-height: 1.25;
-  }
-  .mkt-stat-sub {
-    font-size: 0.8rem;
-    color: #334155;
-    margin-top: 3px;
-    font-weight: 600;
-  }
-  .mkt-ftd {
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    color: #1E3A8A;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-  .mkt-ftd-warn {
-    background: #FEF2F2;
-    border: 1px solid #FECACA;
-    color: #991B1B;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 600;
-  }
-
-  /* 네이버 증권 스타일 차트 상단 요약 바 */
-  .naver-chart-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    background: #FFFFFF;
-    border: 1px solid #DCE3EC;
-    border-radius: 10px;
-    padding: 10px 14px;
-    margin: 6px 0 10px 0;
-    font-size: 0.9rem;
-    color: #1E293B;
-  }
-  .naver-price-big {
-    font-size: 1.22rem;
-    font-weight: 800;
-    color: #0F172A;
-  }
-  .naver-up { color: #E12343; font-weight: 700; }
-  .naver-dn { color: #1763B6; font-weight: 700; }
-  .ma-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-size: 0.84rem;
-    font-weight: 600;
-  }
-  .dot {
-    width: 8px;
-    height: 8px;
+  .ec-live-dot {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
+    background: var(--ec-brand);
     display: inline-block;
   }
+  .ec-config-summary {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .ec-chip-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--ec-surface-soft);
+    color: var(--ec-text-sec);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
 
-  /* 메인 메뉴 네비게이션 버튼 */
-  div[data-testid="stHorizontalBlock"] button[kind="primary"] {
-    background-color: #0F2942 !important;
-    border: 2px solid #0F2942 !important;
-    color: #FFFFFF !important;
-    font-size: 0.98rem !important;
+  /* ── 세그먼트 필 라디오 공통 스타일 (모바일/PC 모두 가로 한 줄 유지) ── */
+  .ec-seg-marker {
+    display: block;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-marker),
+  .element-container:has(.ec-seg-marker) {
+    margin-bottom: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* 공통: 모든 세그먼트 필 라디오에서 기본 원형 버튼 제거 (BaseWeb + React Aria 동시 지원) */
+  [data-testid="stElementContainer"]:has(.ec-seg-marker) + [data-testid="stElementContainer"] label[data-baseweb="radio"] > div:first-child,
+  .element-container:has(.ec-seg-marker) + .element-container label[data-baseweb="radio"] > div:first-child,
+  [data-testid="stElementContainer"]:has(.ec-seg-marker) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"] > div > div:first-child,
+  .element-container:has(.ec-seg-marker) + .element-container label[data-testid="stRadioOption"] > div > div:first-child,
+  [data-testid="stElementContainer"]:has(.ec-seg-marker) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"] input,
+  .element-container:has(.ec-seg-marker) + .element-container label[data-testid="stRadioOption"] input {
+    display: none !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-marker) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"] > div,
+  .element-container:has(.ec-seg-marker) + .element-container label[data-testid="stRadioOption"] > div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* 1) 메인 4탭 네비게이션 필 바 */
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"],
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] > div,
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] [data-testid="stRadio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] [data-testid="stRadio"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] div[role="radiogroup"],
+  .element-container:has(.ec-seg-nav) + .element-container div[role="radiogroup"] {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 4px !important;
+    background: var(--ec-surface-soft) !important;
+    padding: 4px !important;
+    border-radius: 13px !important;
+    width: 100% !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
+  .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"],
+  .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"] {
+    margin: 0 !important;
+    padding: 10px 4px !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, box-shadow 0.16s ease, color 0.16s ease !important;
+    background: transparent !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label p,
+  .element-container:has(.ec-seg-nav) + .element-container label p {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: var(--ec-text-sec) !important;
+    text-align: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"],
+  .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"]:has(input:checked),
+  .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"][data-selected="true"] {
+    background: var(--ec-surface) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"]:has(input:checked) p,
+  .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: var(--ec-brand-dark) !important;
     font-weight: 800 !important;
-    min-height: 52px !important;
-    border-radius: 10px !important;
-  }
-  div[data-testid="stHorizontalBlock"] button[kind="secondary"] {
-    background-color: #FFFFFF !important;
-    border: 2px solid #CBD5E1 !important;
-    color: #1E293B !important;
-    font-size: 0.96rem !important;
-    font-weight: 700 !important;
-    min-height: 52px !important;
-    border-radius: 10px !important;
-  }
-  div[data-testid="stHorizontalBlock"] button[kind="secondary"]:hover {
-    border-color: #03C75A !important;
-    color: #039B46 !important;
-    background-color: #F0FDF4 !important;
   }
 
-  button[data-baseweb="tab"] p {
-    font-size: 1.02rem !important;
-    font-weight: 700 !important;
+  /* 2) 시장 전환 토글 (국내 | 미국) */
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"],
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] > div,
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] [data-testid="stRadio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] [data-testid="stRadio"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
   }
-
-  div[data-testid="stMetric"] {
-    background: #FFFFFF;
-    border: 1px solid #DCE3EC;
-    border-radius: 10px;
-    padding: 11px 13px;
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] div[role="radiogroup"],
+  .element-container:has(.ec-seg-mkt) + .element-container div[role="radiogroup"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 4px !important;
+    background: var(--ec-surface-soft) !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    width: 100% !important;
   }
-  div[data-testid="stMetricLabel"] p {
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-baseweb="radio"],
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-testid="stRadioOption"] {
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    background: transparent !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label p,
+  .element-container:has(.ec-seg-mkt) + .element-container label p {
     font-size: 0.86rem !important;
     font-weight: 700 !important;
-    color: #475569 !important;
+    color: var(--ec-text-sec) !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
   }
-  div[data-testid="stMetricValue"] {
-    font-size: 1.38rem !important;
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"],
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-baseweb="radio"]:has(input:checked),
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-testid="stRadioOption"][data-selected="true"] {
+    background: var(--ec-surface) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.09) !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stElementContainer"]:has(.ec-seg-mkt) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-baseweb="radio"]:has(input:checked) p,
+  .element-container:has(.ec-seg-mkt) + .element-container label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: var(--ec-brand) !important;
     font-weight: 800 !important;
-    color: #0F2942 !important;
   }
 
-  /* 좁은 화면(태블릿·모바일) 반응형 레이아웃 보정 */
-
-  /* 실시간 시세 & 밸류에이션(PER·시가배당률) 패널 */
-  .rt-panel {
-    background: #FFFFFF;
-    border: 1.5px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 15px 18px;
-    margin: 8px 0 14px 0;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  /* 3) ETF CHECK 차트 모드 토글 (가격 | 캔들 | 수익률) */
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] div[role="radiogroup"],
+  .element-container:has(.ec-seg-mode) + .element-container div[role="radiogroup"] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    gap: 2px !important;
+    background: var(--ec-surface-soft) !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    width: auto !important;
   }
-  .rt-header {
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
+  .element-container:has(.ec-seg-mode) + .element-container label[data-baseweb="radio"],
+  .element-container:has(.ec-seg-mode) + .element-container label[data-testid="stRadioOption"] {
+    margin: 0 !important;
+    padding: 6px 15px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    background: transparent !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label p,
+  .element-container:has(.ec-seg-mode) + .element-container label p {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    color: var(--ec-text-muted) !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"],
+  .element-container:has(.ec-seg-mode) + .element-container label[data-baseweb="radio"]:has(input:checked),
+  .element-container:has(.ec-seg-mode) + .element-container label[data-testid="stRadioOption"][data-selected="true"] {
+    background: var(--ec-surface) !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10) !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stElementContainer"]:has(.ec-seg-mode) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  .element-container:has(.ec-seg-mode) + .element-container label[data-baseweb="radio"]:has(input:checked) p,
+  .element-container:has(.ec-seg-mode) + .element-container label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: var(--ec-brand) !important;
+    font-weight: 800 !important;
+  }
+
+  /* 4) ETF CHECK 하단 기간 선택 바 (1M 3M 6M YTD [1Y]) */
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"],
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] > div,
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] [data-testid="stRadio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] [data-testid="stRadio"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] div[role="radiogroup"],
+  .element-container:has(.ec-seg-period) + .element-container div[role="radiogroup"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 4px !important;
+    background: var(--ec-surface) !important;
+    border: 1px solid var(--ec-border) !important;
+    padding: 5px 6px !important;
+    border-radius: 12px !important;
+    width: 100% !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
+  .element-container:has(.ec-seg-period) + .element-container label[data-baseweb="radio"],
+  .element-container:has(.ec-seg-period) + .element-container label[data-testid="stRadioOption"] {
+    margin: 0 !important;
+    padding: 7px 6px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    background: transparent !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label p,
+  .element-container:has(.ec-seg-period) + .element-container label p {
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    color: var(--ec-text-sec) !important;
+    margin: 0 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked),
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"],
+  .element-container:has(.ec-seg-period) + .element-container label[data-baseweb="radio"]:has(input:checked),
+  .element-container:has(.ec-seg-period) + .element-container label[data-testid="stRadioOption"][data-selected="true"] {
+    background: var(--ec-brand) !important;
+    box-shadow: 0 2px 6px rgba(27, 182, 124, 0.28) !important;
+  }
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked) p,
+  [data-testid="stElementContainer"]:has(.ec-seg-period) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"] p,
+  .element-container:has(.ec-seg-period) + .element-container label[data-baseweb="radio"]:has(input:checked) p,
+  .element-container:has(.ec-seg-period) + .element-container label[data-testid="stRadioOption"][data-selected="true"] p {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+  }
+
+  /* ── 미니멀 섹션 헤더 ── */
+  .ec-sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 18px 0 10px 0;
+    padding: 0 2px;
+  }
+  .ec-sec-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ec-sec-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ec-brand-soft);
+    color: var(--ec-brand-dark);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .ec-sec-title {
+    font-size: 1.14rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .ec-sec-sub {
+    font-size: 0.8rem;
+    color: var(--ec-text-muted);
+    font-weight: 500;
+  }
+
+  /* ── 시장 지수 카드 (ETF CHECK 클린 화이트 스타일) ── */
+  .ec-mkt-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: var(--ec-shadow);
+  }
+  .ec-mkt-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ec-mkt-name-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .ec-mkt-name {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    letter-spacing: -0.02em;
+  }
+  .ec-mkt-date {
+    font-size: 0.76rem;
+    color: var(--ec-text-muted);
+    font-weight: 500;
+  }
+  .mkt-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-green  { background: #E9F8F1; color: #0E7A56; }
+  .badge-yellow { background: #FFF8E1; color: #9A6700; }
+  .badge-orange { background: #FFF1E6; color: #C2410C; }
+  .badge-red    { background: #FFF0F1; color: #D92D3A; }
+
+  .ec-mkt-price-row {
+    display: flex;
+    align-items: baseline;
     flex-wrap: wrap;
-    gap: 10px;
-    border-bottom: 1px solid #E2E8F0;
-    padding-bottom: 10px;
+    gap: 8px;
     margin-bottom: 12px;
   }
-  .rt-title-wrap {
+  .ec-mkt-price {
+    font-size: 1.62rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .ec-chg-up { color: var(--ec-up); font-weight: 700; font-size: 0.94rem; }
+  .ec-chg-dn { color: var(--ec-dn); font-weight: 700; font-size: 0.94rem; }
+  .ec-chg-flat { color: var(--ec-text-muted); font-weight: 700; font-size: 0.94rem; }
+
+  /* 3컬럼 수평 메트릭 스트립 (모바일에서도 3열 유지!) */
+  .ec-tri-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--ec-border);
+    border-bottom: 1px solid var(--ec-border);
+    margin-bottom: 10px;
+  }
+  .ec-tri-item {
+    min-width: 0;
+  }
+  .ec-tri-item.center { text-align: center; }
+  .ec-tri-item.right { text-align: right; }
+  .ec-tri-lbl {
+    font-size: 0.74rem;
+    color: var(--ec-text-muted);
+    font-weight: 600;
+    margin-bottom: 3px;
+    white-space: nowrap;
+  }
+  .ec-tri-val {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    line-height: 1.25;
+  }
+  .ec-tri-sub {
+    font-size: 0.73rem;
+    color: var(--ec-text-sec);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .ec-mkt-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 8px 11px;
+    border-radius: 10px;
+  }
+  .ec-mkt-foot.ok {
+    background: #F4F9F7;
+    color: var(--ec-brand-dark);
+  }
+  .ec-mkt-foot.warn {
+    background: var(--ec-up-soft);
+    color: #C81E2B;
+  }
+
+  /* ── ETF CHECK 종목 히어로 카드 (실시간 시세 · 뱃지 · 3단 핵심지표 · 밸류에이션) ── */
+  .ec-hero-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 20px 22px 16px 22px;
+    margin: 6px 0 14px 0;
+    box-shadow: var(--ec-shadow);
+  }
+  .ec-hero-head {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .ec-hero-name {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+  }
+  .ec-hero-code {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ec-text-muted);
+    margin-top: 2px;
+    letter-spacing: 0.02em;
+  }
+  .ec-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .ec-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .ec-tag-green { background: var(--ec-brand); color: #FFFFFF; }
+  .ec-tag-gold  { background: var(--ec-gold); color: #FFFFFF; }
+  .ec-tag-red   { background: var(--ec-up); color: #FFFFFF; }
+  .ec-tag-blue  { background: var(--ec-dn); color: #FFFFFF; }
+  .ec-tag-soft  { background: var(--ec-surface-soft); color: var(--ec-text-sec); }
+
+  .ec-hero-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding-bottom: 14px;
+  }
+  .ec-hero-price-left {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 10px;
   }
-  .rt-price {
-    font-size: 1.72rem;
+  .ec-price-big {
+    font-size: 2.05rem;
     font-weight: 800;
-    color: #0F172A;
-    letter-spacing: -0.5px;
+    color: var(--ec-text);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
   }
-  .rt-chg-up { font-size: 1.05rem; font-weight: 800; color: #E12343; }
-  .rt-chg-dn { font-size: 1.05rem; font-weight: 800; color: #1763B6; }
-  .rt-chg-flat { font-size: 1.05rem; font-weight: 700; color: #475569; }
-  .rt-badge-live {
-    display: inline-block;
-    background: #DCFCE7;
-    color: #166534;
-    font-size: 0.78rem;
+  .ec-delta-stack {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .ec-delta-main {
+    font-size: 0.92rem;
     font-weight: 800;
-    padding: 3px 9px;
-    border-radius: 999px;
   }
-  .rt-badge-close {
-    display: inline-block;
-    background: #F1F5F9;
-    color: #475569;
+  .ec-hero-time {
     font-size: 0.78rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 999px;
+    color: var(--ec-text-muted);
+    font-weight: 500;
   }
-  .rt-badge-over {
-    display: inline-block;
-    background: #FEF3C7;
-    color: #92400E;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 3px 9px;
-    border-radius: 6px;
-  }
-  .rt-time {
-    font-size: 0.82rem;
-    color: #64748B;
-    font-weight: 600;
-  }
-  .val-grid {
+
+  /* ETF CHECK 4단 밸류에이션 그리드 (PC 4열 / 모바일 2x2) */
+  .ec-val-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 11px;
+    gap: 8px;
+    margin: 12px 0 10px 0;
   }
-  .val-card {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
-    border-radius: 9px;
-    padding: 10px 13px;
+  .ec-val-tile {
+    background: var(--ec-bg);
+    border-radius: 11px;
+    padding: 10px 12px;
   }
-  .val-card.highlight-per {
-    background: #EFF6FF;
-    border-color: #BFDBFE;
-  }
-  .val-card.highlight-div {
-    background: #F0FDF4;
-    border-color: #BBF7D0;
-  }
-  .val-lbl {
-    font-size: 0.8rem;
-    color: #475569;
-    font-weight: 700;
+  .ec-val-lbl {
+    font-size: 0.74rem;
+    color: var(--ec-text-muted);
+    font-weight: 600;
     margin-bottom: 3px;
   }
-  .val-num {
-    font-size: 1.32rem;
+  .ec-val-num {
+    font-size: 1.06rem;
     font-weight: 800;
-    color: #0F2942;
+    color: var(--ec-text);
+    line-height: 1.2;
+  }
+  .ec-val-sub {
+    font-size: 0.72rem;
+    color: var(--ec-text-sec);
+    margin-top: 3px;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+
+  .ec-ohlcv-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--ec-border-strong);
+    font-size: 0.79rem;
+    color: var(--ec-text-sec);
+  }
+  .ec-ohlcv-strip b {
+    color: var(--ec-text);
+    font-weight: 700;
+  }
+
+  /* ── 차트 상단 요약 스트립 (모바일에서 깔끔하게 줄바꿈) ── */
+  .ec-chart-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin: 4px 0 6px 0;
+    font-size: 0.78rem;
+    color: var(--ec-text-muted);
+  }
+  .ec-ma-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+  }
+  .ec-ma-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ec-text-sec);
+  }
+  .ec-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* ── 공용 4단 KPI 요약 그리드 (PC 4열 / 모바일 2x2 — st.metric 대체) ── */
+  .ec-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 8px 0 14px 0;
+  }
+  .ec-kpi-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    box-shadow: var(--ec-shadow);
+  }
+  .ec-kpi-lbl {
+    font-size: 0.76rem;
+    color: var(--ec-text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .ec-kpi-val {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--ec-text);
     line-height: 1.25;
   }
-  .val-sub {
-    font-size: 0.8rem;
-    color: #475569;
+  .ec-kpi-sub {
+    font-size: 0.75rem;
+    color: var(--ec-text-sec);
     margin-top: 3px;
     font-weight: 600;
   }
-  .rt-strip {
+
+  /* ── 모바일 친화적 종목 후보 카드 리스트 (섹션 3) ── */
+  .ec-cand-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--ec-shadow);
+  }
+  .ec-cand-card.active {
+    border-color: var(--ec-brand);
+    background: #F6FBF9;
+  }
+  .ec-cand-left {
+    min-width: 0;
+    flex: 1;
+  }
+  .ec-cand-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .ec-cand-name {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ec-text);
+  }
+  .ec-cand-code {
+    font-size: 0.76rem;
+    color: var(--ec-text-muted);
+    font-weight: 600;
+  }
+  .ec-cand-meta {
+    font-size: 0.76rem;
+    color: var(--ec-text-sec);
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 18px;
-    background: #F8FAFC;
-    border-top: 1px dashed #CBD5E1;
-    padding: 9px 12px;
-    border-radius: 7px;
-    font-size: 0.84rem;
-    color: #334155;
+    gap: 4px 10px;
   }
-  .rt-strip b { color: #0F172A; }
+  .ec-cand-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .ec-cand-price {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .ec-cand-chg {
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
 
-  /* 구 네이버금융 스타일 기업실적분석 표 (모바일 스크롤 겹침 완전 차단) */
-  .naver-fin-wrap {
-    background: #FFFFFF;
-    border: 1px solid #D5DCE4;
+  /* ── 선택 종목 인라인 검증 배너 ── */
+  .inline-verify-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: var(--ec-brand-soft);
+    border: 1px solid #BCEAD5;
+    color: var(--ec-brand-dark);
+    padding: 12px 16px;
+    border-radius: 13px;
+    margin: 14px 0 10px 0;
+  }
+  .inline-verify-banner .iv-title {
+    font-size: 1.0rem;
+    font-weight: 800;
+    color: var(--ec-brand-dark);
+  }
+  .inline-verify-banner .iv-sub {
+    font-size: 0.8rem;
+    color: var(--ec-text-sec);
+  }
+
+  /* ── 13개 체크리스트 카드 (모바일 가로 스크롤 없음) ── */
+  .ec-chk-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--ec-shadow);
+    margin-top: 8px;
+  }
+  .ec-chk-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ec-chk-score {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--ec-text);
+  }
+  .ec-progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--ec-surface-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .ec-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ec-brand);
+    transition: width 0.25s ease;
+  }
+  .ec-chk-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-top: 1px solid var(--ec-border);
+  }
+  .ec-chk-row:first-of-type {
+    border-top: none;
+  }
+  .ec-chk-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .ec-chk-q {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--ec-text);
+    line-height: 1.35;
+  }
+  .ec-chk-ev {
+    font-size: 0.76rem;
+    color: var(--ec-text-muted);
+    margin-top: 2px;
+  }
+  .ec-chk-cat {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ec-text-sec);
+    background: var(--ec-surface-soft);
+    padding: 1px 6px;
+    border-radius: 5px;
+    margin-right: 5px;
+  }
+  .ec-pass-pill {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ec-brand-soft);
+    color: #0E7A56;
+  }
+  .ec-fail-pill {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--ec-up-soft);
+    color: #D92D3A;
+  }
+
+  /* ── 포지션 사이징 & 분할 매도 카드 ── */
+  .ec-plan-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--ec-shadow);
+    margin-bottom: 12px;
+  }
+  .ec-plan-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ec-plan-box {
+    background: var(--ec-bg);
     border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .ec-plan-box.highlight {
+    background: var(--ec-brand-soft);
+  }
+  .ec-plan-lbl {
+    font-size: 0.74rem;
+    color: var(--ec-text-muted);
+    font-weight: 600;
+  }
+  .ec-plan-val {
+    font-size: 1.04rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ec-step-list {
+    border-top: 1px solid var(--ec-border);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ec-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 0.83rem;
+    color: var(--ec-text-sec);
+    line-height: 1.4;
+  }
+  .ec-step-num {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ec-brand);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  /* ── 신호 리스트 카드 (섹션 5 보유 종목 매도 점검) ── */
+  .ec-sig-card {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--ec-shadow);
+    margin-bottom: 10px;
+  }
+  .ec-sig-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    margin-bottom: 8px;
+  }
+  .ec-sig-item {
+    font-size: 0.84rem;
+    color: var(--ec-text-sec);
+    padding: 5px 0;
+    border-top: 1px solid var(--ec-border);
+    line-height: 1.45;
+  }
+  .ec-sig-item:first-of-type { border-top: none; }
+  .ec-sig-empty {
+    font-size: 0.84rem;
+    color: #0E7A56;
+    font-weight: 600;
+  }
+
+  /* ── 날짜별 강세 업종 카드 (섹션 2 모바일 최적화) ── */
+  .ec-sec-day-list {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 6px 16px;
+    box-shadow: var(--ec-shadow);
+    margin-bottom: 14px;
+  }
+  .ec-sec-day-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--ec-border);
+  }
+  .ec-sec-day-row:first-child { border-top: none; }
+  .ec-sec-day-dt {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--ec-text);
+    font-variant-numeric: tabular-nums;
+    min-width: 78px;
+  }
+  .ec-sec-day-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .ec-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--ec-bg);
+    color: var(--ec-text);
+  }
+  .ec-rank-pill.r1 {
+    background: var(--ec-brand-soft);
+    color: var(--ec-brand-dark);
+  }
+
+  /* ── Streamlit 버튼 · 탭 · 익스팬더 ETF CHECK 스타일 통일 ── */
+  button[kind="primary"] {
+    background-color: var(--ec-brand) !important;
+    border: 1px solid var(--ec-brand) !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    border-radius: 11px !important;
+    min-height: 42px !important;
+    transition: background 0.15s ease !important;
+  }
+  button[kind="primary"]:hover {
+    background-color: var(--ec-brand-hover) !important;
+    border-color: var(--ec-brand-hover) !important;
+  }
+  button[kind="secondary"] {
+    background-color: var(--ec-surface) !important;
+    border: 1px solid var(--ec-border-strong) !important;
+    color: var(--ec-text) !important;
+    font-weight: 700 !important;
+    border-radius: 11px !important;
+    min-height: 40px !important;
+  }
+  button[kind="secondary"]:hover {
+    border-color: var(--ec-brand) !important;
+    color: var(--ec-brand-dark) !important;
+    background-color: var(--ec-brand-soft) !important;
+  }
+
+  div[data-testid="stExpander"] {
+    background: var(--ec-surface) !important;
+    border: 1px solid var(--ec-border) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--ec-shadow) !important;
+  }
+  div[data-testid="stExpander"] summary p {
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    color: var(--ec-text) !important;
+  }
+
+  button[data-baseweb="tab"] p {
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+  }
+
+  div[data-testid="stMetric"] {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 13px;
     padding: 12px 14px;
-    margin: 10px 0 18px 0;
+    box-shadow: var(--ec-shadow);
+  }
+  div[data-testid="stMetricLabel"] p {
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    color: var(--ec-text-muted) !important;
+  }
+  div[data-testid="stMetricValue"] {
+    font-size: 1.24rem !important;
+    font-weight: 800 !important;
+    color: var(--ec-text) !important;
+  }
+
+  /* ── 구 네이버금융 스타일 기업실적분석 표 (ETF CHECK 톤 정제 + 모바일 스크롤 겹침 차단) ── */
+  .naver-fin-wrap {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 15px 16px;
+    margin: 12px 0 18px 0;
+    box-shadow: var(--ec-shadow);
   }
   .naver-fin-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     flex-wrap: wrap;
     gap: 6px;
   }
   .naver-fin-title {
-    font-size: 1.06rem;
+    font-size: 1.02rem;
     font-weight: 800;
-    color: #111827;
+    color: var(--ec-text);
   }
   .naver-fin-sub {
-    font-size: 0.82rem;
-    color: #64748B;
+    font-size: 0.78rem;
+    color: var(--ec-text-muted);
   }
   .naver-fin-scroll {
     width: 100%;
@@ -433,124 +1170,207 @@ st.markdown("""
     -webkit-overflow-scrolling: touch;
     padding: 0;
     margin: 0;
-    border: 1px solid #D5DCE4;
-    border-radius: 6px;
+    border: 1px solid var(--ec-border-strong);
+    border-radius: 10px;
     background: #FFFFFF;
   }
   table.naver-classic-tbl {
     width: 100%;
-    min-width: 740px;
+    min-width: 720px;
     border-collapse: separate;
     border-spacing: 0;
     font-size: 12.5px;
-    font-family: 'Malgun Gothic', 'Dotum', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-    color: #222222;
+    font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    color: var(--ec-text);
     background: #FFFFFF;
   }
   table.naver-classic-tbl th,
   table.naver-classic-tbl td {
-    border-right: 1px solid #E1E5EB;
-    border-bottom: 1px solid #E1E5EB;
-    padding: 6px 8px;
+    border-right: 1px solid #EEF1F5;
+    border-bottom: 1px solid #EEF1F5;
+    padding: 7px 9px;
     white-space: nowrap;
     background: #FFFFFF;
   }
   table.naver-classic-tbl tr th:last-child,
-  table.naver-classic-tbl tr td:last-child {
-    border-right: none;
-  }
+  table.naver-classic-tbl tr td:last-child { border-right: none; }
   table.naver-classic-tbl tbody tr:last-child th,
-  table.naver-classic-tbl tbody tr:last-child td {
-    border-bottom: none;
-  }
+  table.naver-classic-tbl tbody tr:last-child td { border-bottom: none; }
   table.naver-classic-tbl thead tr.grp-row th {
-    background: #F7F9FB;
-    color: #333333;
+    background: #F7F8FA;
+    color: var(--ec-text);
     font-weight: 700;
     text-align: center;
-    border-top: 2px solid #8892A0;
-    padding: 7px 8px;
+    border-top: 2px solid var(--ec-brand-dark);
+    padding: 8px 8px;
   }
   table.naver-classic-tbl thead tr.period-row th {
     background: #FBFCFD;
-    color: #333333;
+    color: var(--ec-text);
     font-weight: 700;
     text-align: center;
     font-size: 12px;
   }
   table.naver-classic-tbl thead tr.ifrs-row th {
     background: #FFFFFF;
-    color: #D9531E;
+    color: #0E7A56;
     font-weight: 700;
     text-align: center;
-    font-size: 11px;
+    font-size: 10.5px;
     line-height: 1.25;
     padding: 5px 4px;
-    border-bottom: 1.5px solid #C8D0DA;
+    border-bottom: 1.5px solid #DCE1E8;
   }
   table.naver-classic-tbl th.sticky-corner {
     position: sticky;
     left: 0;
     z-index: 6;
-    background: #F7F9FB !important;
+    background: #F7F8FA !important;
     min-width: 112px;
     width: 112px;
-    border-right: 2px solid #CBD5E1 !important;
-    border-bottom: 1.5px solid #C8D0DA !important;
-    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+    border-right: 2px solid #DCE1E8 !important;
+    border-bottom: 1.5px solid #DCE1E8 !important;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
   }
   table.naver-classic-tbl th.est-col,
   table.naver-classic-tbl td.est-col {
-    background: #F4FAF5 !important;
+    background: #F2FBF7 !important;
   }
   table.naver-classic-tbl th.est-col .est-tag {
-    color: #1B873F;
+    color: var(--ec-brand);
     font-weight: 800;
   }
   table.naver-classic-tbl th.split-left,
   table.naver-classic-tbl td.split-left {
-    border-left: 2px solid #BAC4D0 !important;
+    border-left: 2px solid #CBD5E1 !important;
   }
   table.naver-classic-tbl tbody th.metric-name {
     position: sticky;
     left: 0;
     z-index: 4;
-    background: #F8FAFC !important;
+    background: #F9FAFB !important;
     text-align: left;
     font-weight: 700;
-    color: #1E293B;
-    padding: 6px 8px 6px 10px;
+    color: var(--ec-text);
+    padding: 7px 8px 7px 10px;
     min-width: 112px;
     width: 112px;
-    border-right: 2px solid #CBD5E1 !important;
-    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.06);
+    border-right: 2px solid #DCE1E8 !important;
+    box-shadow: 2px 0 4px rgba(15, 23, 42, 0.04);
   }
   table.naver-classic-tbl tbody td {
     text-align: right;
     font-variant-numeric: tabular-nums;
-    color: #222222;
+    color: var(--ec-text);
     position: relative;
     z-index: 1;
   }
-  table.naver-classic-tbl tbody tr:hover td {
-    background: #F8FAFC !important;
-  }
-  table.naver-classic-tbl tbody tr:hover th.metric-name {
-    background: #EEF2F7 !important;
-  }
+  table.naver-classic-tbl tbody tr:hover td { background: #F7F9FB !important; }
+  table.naver-classic-tbl tbody tr:hover th.metric-name { background: #EFF3F7 !important; }
   table.naver-classic-tbl tbody tr.sep-row td,
   table.naver-classic-tbl tbody tr.sep-row th {
-    border-top: 1.5px solid #CFD6DF;
+    border-top: 1.5px solid #DCE1E8;
   }
-  table.naver-classic-tbl td.neg-val {
-    color: #1763B6;
+  table.naver-classic-tbl td.neg-val { color: var(--ec-dn); }
+
+  /* ── Plotly 차트 카드 래퍼 + Deploy 버튼 숨김 ── */
+  [data-testid="stAppDeployButton"] {
+    display: none !important;
   }
+  [data-testid="stPlotlyChart"] {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 14px;
+    padding: 6px 4px 2px 4px;
+    box-shadow: var(--ec-shadow);
+    overflow: hidden;
+  }
+  .ec-mkt-date {
+    white-space: nowrap;
+  }
+
+  /* ── 반응형 미디어 쿼리 (태블릿 · 모바일) ── */
+  @media (max-width: 768px) {
+    .block-container {
+      padding-top: 3.15rem !important;
+      padding-left: 0.7rem !important;
+      padding-right: 0.7rem !important;
+      padding-bottom: 2.5rem !important;
+    }
+    .ec-topbar {
+      padding: 13px 14px 11px 14px;
+      border-radius: 14px;
+    }
+    .ec-wordmark-a, .ec-wordmark-b {
+      font-size: 1.38rem;
+    }
+    .ec-hero-card {
+      padding: 16px 14px 13px 14px;
+      border-radius: 14px;
+    }
+    .ec-hero-name {
+      font-size: 1.2rem;
+    }
+    .ec-price-big {
+      font-size: 1.72rem;
+    }
+    .ec-mkt-card {
+      padding: 14px 14px;
+      border-radius: 14px;
+    }
+    .ec-mkt-price {
+      font-size: 1.44rem;
+    }
+    .ec-mkt-date {
+      font-size: 0.72rem;
+    }
+    .ec-val-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .ec-kpi-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 7px;
+    }
+    .ec-kpi-card {
+      padding: 10px 11px;
+    }
+    .ec-kpi-val {
+      font-size: 1.04rem;
+    }
+    .ec-sec-title {
+      font-size: 1.04rem;
+    }
+    .ec-sec-sub {
+      width: 100%;
+    }
+    .ec-sec-day-pills {
+      justify-content: flex-start;
+    }
+  }
+
   @media (max-width: 640px) {
+    [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label p,
+    .element-container:has(.ec-seg-nav) + .element-container label p {
+      font-size: 0.8rem !important;
+    }
+    [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
+    [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
+    .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"],
+    .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"] {
+      padding: 9px 2px !important;
+    }
+    .ec-tri-val {
+      font-size: 0.88rem;
+    }
+    .ec-tri-lbl {
+      font-size: 0.7rem;
+    }
     .naver-fin-wrap {
-      padding: 10px 8px;
+      padding: 12px 10px;
+      border-radius: 13px;
     }
     table.naver-classic-tbl {
-      min-width: 660px;
+      min-width: 640px;
       font-size: 11.5px;
     }
     table.naver-classic-tbl th,
@@ -559,35 +1379,10 @@ st.markdown("""
     }
     table.naver-classic-tbl th.sticky-corner,
     table.naver-classic-tbl tbody th.metric-name {
-      min-width: 98px;
-      width: 98px;
+      min-width: 96px;
+      width: 96px;
       padding-left: 7px;
       font-size: 11px;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .val-grid {
-      grid-template-columns: repeat(2, 1fr) !important;
-    }
-    .rt-price {
-      font-size: 1.4rem !important;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .mkt-grid {
-      grid-template-columns: 1fr !important;
-    }
-    .section-sub {
-      margin-left: 0 !important;
-      width: 100%;
-    }
-    .hero-banner h1 {
-      font-size: 1.32rem !important;
-    }
-    .section-title {
-      font-size: 1.1rem !important;
     }
   }
 </style>
@@ -1156,13 +1951,42 @@ def _clean_html(raw: str) -> str:
     return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
+PLOTLY_TOUCH_CONFIG = {
+    "displayModeBar": False,
+    "scrollZoom": False,
+    "responsive": True,
+}
+
+
+def slice_df_by_period(df: pd.DataFrame, period_code: str = "6M", fallback_days: int = 120) -> pd.DataFrame:
+    """ETF CHECK 기간 탭(1M/3M/6M/YTD/1Y)에 맞춰 일봉 DataFrame 슬라이싱"""
+    if df is None or df.empty:
+        return df
+    p = str(period_code).upper()
+    if p == "1M":
+        return df.iloc[-22:]
+    if p == "3M":
+        return df.iloc[-63:]
+    if p == "6M":
+        return df.iloc[-126:]
+    if p == "YTD":
+        last_yr = df.index[-1].year
+        sub = df[df.index.year == last_yr]
+        return sub if len(sub) >= 5 else df.iloc[-63:]
+    if p == "1Y":
+        return df.iloc[-252:]
+    return df.iloc[-fallback_days:]
+
+
 def render_section_header(num: int, title: str, subtitle: str = ""):
-    sub_html = f'<span class="section-sub">{subtitle}</span>' if subtitle else ""
+    sub_html = f'<span class="ec-sec-sub">{subtitle}</span>' if subtitle else ""
     st.markdown(
         _clean_html(f"""
-        <div class="section-bar">
-          <span class="section-num">{num}</span>
-          <span class="section-title">{title}</span>
+        <div class="ec-sec-head">
+          <div class="ec-sec-left">
+            <span class="ec-sec-pill">STEP {num}</span>
+            <h2 class="ec-sec-title">{title}</h2>
+          </div>
           {sub_html}
         </div>
         """),
@@ -1170,30 +1994,42 @@ def render_section_header(num: int, title: str, subtitle: str = ""):
     )
 
 
-def render_naver_chart_summary_bar(df: pd.DataFrame, currency: str, is_kr_index: bool = False):
-    latest = df.iloc[-1]
-    pct = float(latest["PctChange"] * 100) if pd.notna(latest["PctChange"]) else 0.0
-    cls_ud = "naver-up" if pct >= 0 else "naver-dn"
-    sign_tri = "▲" if pct > 0 else ("▼" if pct < 0 else "-")
+def render_kpi_grid(items: list):
+    """PC 4열 / 모바일 2x2 깔끔한 ETF CHECK KPI 요약 카드 그리드"""
+    cards = []
+    for it in items:
+        val_style = f' style="color:{it["color"]}"' if it.get("color") else ""
+        sub_style = f' style="color:{it["sub_color"]}"' if it.get("sub_color") else ""
+        cards.append(
+            f'<div class="ec-kpi-card">'
+            f'<div class="ec-kpi-lbl">{it["label"]}</div>'
+            f'<div class="ec-kpi-val"{val_style}>{it["value"]}</div>'
+            f'<div class="ec-kpi-sub"{sub_style}>{it.get("sub", "")}</div>'
+            f'</div>'
+        )
+    st.markdown(_clean_html(f'<div class="ec-kpi-grid">{"".join(cards)}</div>'), unsafe_allow_html=True)
 
-    p_close = f"{latest['Close']:,.2f}" if is_kr_index else f"{fmt_price(latest['Close'], currency)} {currency}"
+
+def render_naver_chart_summary_bar(df: pd.DataFrame, currency: str, is_kr_index: bool = False):
+    """차트 상단 이동평균선 · 기준일 미니멀 요약 바 (ETF CHECK 톤)"""
+    latest = df.iloc[-1]
+    dt_short = df.index[-1].strftime("%y/%m/%d")
     p_ma20 = f"{latest['MA20']:,.2f}" if is_kr_index else fmt_price(latest["MA20"], currency)
     p_ma50 = f"{latest['MA50']:,.2f}" if is_kr_index else fmt_price(latest["MA50"], currency)
     p_ma200 = f"{latest['MA200']:,.2f}" if is_kr_index else fmt_price(latest["MA200"], currency)
-    vol_txt = fmt_kr_vol(latest["Volume"], is_kr_index=is_kr_index)
-    vol_ratio_pct = float(latest["VolRatio"] * 100) if pd.notna(latest["VolRatio"]) else 0.0
+    unit_txt = "포인트" if is_kr_index else ("원" if currency == "원" else "USD")
 
     st.markdown(
-        f"""
-        <div class="naver-chart-bar">
-          <span class="naver-price-big">{p_close}</span>
-          <span class="{cls_ud}">{sign_tri} {pct:+.2f}%</span>
-          <span class="ma-pill"><span class="dot" style="background:#03C75A"></span>20일선 {p_ma20}</span>
-          <span class="ma-pill"><span class="dot" style="background:#F59E0B"></span>50일선 {p_ma50}</span>
-          <span class="ma-pill"><span class="dot" style="background:#8B5CF6"></span>200일선 {p_ma200}</span>
-          <span class="ma-pill">거래량 {vol_txt}주 (평균比 {vol_ratio_pct:.0f}%)</span>
+        _clean_html(f"""
+        <div class="ec-chart-meta">
+          <div class="ec-ma-inline">
+            <span class="ec-ma-chip"><span class="ec-dot" style="background:#1BB67C"></span>20일 {p_ma20}</span>
+            <span class="ec-ma-chip"><span class="ec-dot" style="background:#F59E0B"></span>50일 {p_ma50}</span>
+            <span class="ec-ma-chip"><span class="ec-dot" style="background:#8B95A1"></span>200일 {p_ma200}</span>
+          </div>
+          <div>*기준: {dt_short}, 수정종가, {unit_txt}</div>
         </div>
-        """,
+        """),
         unsafe_allow_html=True,
     )
 
@@ -2341,22 +3177,15 @@ def render_realtime_valuation_panel(
     code: str, stock_name: str, currency: str,
     res_close: float, res_pct: float, panel_key: str,
     df_fallback: pd.DataFrame = None,
+    res_metrics: dict = None,
+    stock_mkt: str = "",
 ):
     """
-    실시간 시세 + PER + 시가배당률 + PBR + 시가총액 + 당일 호가/52주 정보를
-    별도 전용 카드로 선명하게 표시. (Returns (rt_dict, val_dict))
+    ETF CHECK 스타일 종목 히어로 카드:
+    종목명·코드·핵심 상태 뱃지 + 대형 현재가/등락 + 3열 핵심지표 스트립 + 밸류에이션(PER·배당·PBR·시총) + OHLCV 요약.
+    Returns (rt_dict, val_dict).
     """
     is_kr_code = bool(re.match(r"^\d{6}$", str(code)))
-
-    top_l, top_r = st.columns([3.8, 1.1])
-    with top_l:
-        st.markdown(f"#### ⚡ {stock_name} ({code}) 실시간 시세 · PER · 시가배당률")
-    with top_r:
-        if st.button("🔄 실시간 갱신", key=f"rt_refresh_{panel_key}_{code}", width="stretch"):
-            fetch_kr_realtime_quote.clear()
-            fetch_kr_valuation_info.clear()
-            fetch_us_realtime_and_valuation.clear()
-            st.rerun()
 
     if is_kr_code:
         rt = fetch_kr_realtime_quote(code)
@@ -2365,7 +3194,7 @@ def render_realtime_valuation_panel(
         rt, val = fetch_us_realtime_and_valuation(code)
 
     # 일봉 DataFrame 폴백 수치 (실시간 API 지연 시에도 전일/시가/고가/저가/거래량/52주 절대 '-' 방지)
-    fb_last = fb_open = fb_high = fb_low = fb_vol = fb_trdval = fb_h52 = fb_l52 = "-"
+    fb_last = fb_open = fb_high = fb_low = fb_vol = fb_vol_short = fb_trdval = fb_h52 = fb_l52 = "-"
     fb_date = ""
     if df_fallback is not None and len(df_fallback) >= 2:
         last_r = df_fallback.iloc[-1]
@@ -2379,6 +3208,7 @@ def render_realtime_valuation_panel(
         fb_low = f"{pfx}{fmt_price(float(last_r['Low']), currency)}{sfx}"
         v_num = float(last_r["Volume"])
         if v_num > 0:
+            fb_vol_short = f"{fmt_kr_vol(v_num, False)}주"
             fb_vol = f"{fmt_kr_vol(v_num, False)}주 ({int(v_num):,}주)"
             tv_raw = float(last_r["Close"]) * v_num
             if currency == "원":
@@ -2389,111 +3219,181 @@ def render_realtime_valuation_panel(
         fb_h52 = f"{pfx}{fmt_price(float(sub_252['High'].max()), currency)}{sfx}"
         fb_l52 = f"{pfx}{fmt_price(float(sub_252['Low'].min()), currency)}{sfx}"
 
-    # 실시간가 우선, 실패 시 일봉 종가 폴백
     disp_price = rt["price"] if rt.get("ok") else res_close
     disp_fluc = rt["fluc_rt"] if rt.get("ok") else res_pct
     disp_chg = rt.get("change", 0.0) if rt.get("ok") else 0.0
 
     if disp_fluc > 0:
-        chg_cls, tri = "rt-chg-up", "▲"
+        chg_cls, arrow = "ec-chg-up", "↗"
     elif disp_fluc < 0:
-        chg_cls, tri = "rt-chg-dn", "▼"
+        chg_cls, arrow = "ec-chg-dn", "↘"
     else:
-        chg_cls, tri = "rt-chg-flat", "-"
-
-    mkt_st = rt.get("market_status", "")
-    if mkt_st == "OPEN":
-        st_badge = '<span class="rt-badge-live">🟢 장중 실시간</span>'
-    elif rt.get("ok"):
-        st_badge = '<span class="rt-badge-close">⚪ 장마감 (최신 체결)</span>'
-    else:
-        st_badge = '<span class="rt-badge-close">⚪ 일봉 종가 기준</span>'
+        chg_cls, arrow = "ec-chg-flat", "-"
 
     def _fmt_cur_val(num_val: float) -> str:
         return f"${fmt_price(num_val, currency)}" if currency == "$" else f"{fmt_price(num_val, currency)}원"
 
-    over_badge = ""
+    def _fmt_hero_price(num_val: float) -> str:
+        return f"${fmt_price(num_val, currency)}" if currency == "$" else fmt_price(num_val, currency)
+
+    # ETF CHECK 스타일 상태 뱃지 조합
+    tags = []
+    mkt_st = rt.get("market_status", "")
+    if mkt_st == "OPEN":
+        tags.append('<span class="ec-tag ec-tag-green">장중 실시간</span>')
+    elif rt.get("ok"):
+        tags.append('<span class="ec-tag ec-tag-soft">장마감 최신</span>')
+    else:
+        tags.append('<span class="ec-tag ec-tag-soft">일봉 종가</span>')
+
+    if stock_mkt:
+        mkt_disp = _short_market_label(stock_mkt) if is_kr_code else stock_mkt
+        tags.append(f'<span class="ec-tag ec-tag-gold">{mkt_disp}</span>')
+
+    if res_metrics:
+        if res_metrics.get("above_50") and res_metrics.get("above_200"):
+            tags.append('<span class="ec-tag ec-tag-green">50·200일선 위</span>')
+        elif not res_metrics.get("above_50"):
+            tags.append('<span class="ec-tag ec-tag-blue">50일선 아래</span>')
+        if res_metrics.get("breakout_vol"):
+            tags.append('<span class="ec-tag ec-tag-red">돌파 거래량</span>')
+        elif res_metrics.get("vol_dry_up"):
+            tags.append('<span class="ec-tag ec-tag-soft">거래량 마름</span>')
+
     if rt.get("over_price"):
         ov_st = "시간외" if not rt.get("over_status") else f"시간외({rt['over_status']})"
-        ov_f = f" ({rt['over_fluc']}%)" if rt.get("over_fluc") else ""
+        ov_f = f" {rt['over_fluc']}%" if rt.get("over_fluc") else ""
         ov_p = f"${rt['over_price']}" if currency == "$" and not str(rt["over_price"]).startswith("$") else f"{rt['over_price']}{currency if currency == '원' else ''}"
-        over_badge = f'<span class="rt-badge-over">🌙 {ov_st} {ov_p}{ov_f}</span>'
+        tags.append(f'<span class="ec-tag ec-tag-soft">🌙 {ov_st} {ov_p}{ov_f}</span>')
 
-    chg_str = (
-        f"{tri} {_fmt_cur_val(abs(disp_chg))} ({disp_fluc:+.2f}%)"
-        if rt.get("ok")
-        else f"{tri} {disp_fluc:+.2f}%"
-    )
-    time_txt = f"기준시각: {rt.get('traded_at')}" if rt.get("traded_at") else f"일봉 기준일: {fb_date or '-'}"
+    if rt.get("ok") and abs(disp_chg) > 0:
+        chg_top = f"{fmt_price(abs(disp_chg), currency)}" if currency == "원" else f"${fmt_price(abs(disp_chg), currency)}"
+        chg_html = (
+            f'<div class="ec-delta-stack {chg_cls}">'
+            f'<span class="ec-delta-main">{chg_top}</span>'
+            f'<span class="ec-delta-main">{arrow} {abs(disp_fluc):.2f}%</span>'
+            f'</div>'
+        )
+    else:
+        chg_html = f'<span class="{chg_cls}" style="font-size:1.0rem">{arrow} {disp_fluc:+.2f}%</span>'
 
-    # 당일 실시간 거래 스트립 값 조합 (실시간 -> 투자지표 -> 일봉 폴백)
+    time_txt = rt.get("traded_at") or (f"{fb_date} 종가" if fb_date else "-")
+
     s_last = val.get("last_close") if val.get("last_close") not in (None, "", "-") else fb_last
     s_open = _fmt_cur_val(rt["open"]) if (rt.get("ok") and rt.get("open", 0) > 0) else (val.get("open") if val.get("open") not in (None, "", "-") else fb_open)
     s_high = _fmt_cur_val(rt["high"]) if (rt.get("ok") and rt.get("high", 0) > 0) else (val.get("high") if val.get("high") not in (None, "", "-") else fb_high)
     s_low = _fmt_cur_val(rt["low"]) if (rt.get("ok") and rt.get("low", 0) > 0) else (val.get("low") if val.get("low") not in (None, "", "-") else fb_low)
-    s_vol = (
-        f"{fmt_kr_vol(rt['volume'], False)}주 ({int(rt['volume']):,}주)"
-        if (rt.get("ok") and rt.get("volume", 0) > 0)
-        else (val.get("volume") if val.get("volume") not in (None, "", "-") else fb_vol)
-    )
+    if rt.get("ok") and rt.get("volume", 0) > 0:
+        s_vol_short = f"{fmt_kr_vol(rt['volume'], False)}주"
+        s_vol = f"{s_vol_short} ({int(rt['volume']):,}주)"
+    else:
+        s_vol = val.get("volume") if val.get("volume") not in (None, "", "-") else fb_vol
+        s_vol_short = fb_vol_short if fb_vol_short != "-" else s_vol
     s_trdval = rt.get("trdval_str") or (val.get("trdval") if val.get("trdval") not in (None, "", "-") else fb_trdval)
     h52_show = val.get("high_52w") if val.get("high_52w") not in (None, "", "-") else fb_h52
     l52_show = val.get("low_52w") if val.get("low_52w") not in (None, "", "-") else fb_l52
     s_52w = f"{h52_show} / {l52_show}"
 
+    # 3열 핵심지표 스트립 (ETF CHECK의 iNAV | 괴리율 | 거래량 위치)
+    if res_metrics:
+        rs_val = res_metrics.get("rs_diff", 0.0)
+        rs_clr = "#F04452" if rs_val > 0 else "#3182F6"
+        vol_r = res_metrics.get("vol_ratio", 0.0) * 100
+        dd_val = res_metrics.get("drawdown", 0.0)
+        base_d = res_metrics.get("max_base_depth", 0.0)
+        tri_html = f"""
+        <div class="ec-tri-grid">
+          <div class="ec-tri-item">
+            <div class="ec-tri-lbl">상대강도 RS (60일)</div>
+            <div class="ec-tri-val" style="color:{rs_clr}">{rs_val:+.1f}%p</div>
+            <div class="ec-tri-sub">{"주도 강세" if rs_val > 0 else "시장 대비 약세"}</div>
+          </div>
+          <div class="ec-tri-item center">
+            <div class="ec-tri-lbl">거래량 (평균比)</div>
+            <div class="ec-tri-val">{vol_r:.0f}%</div>
+            <div class="ec-tri-sub">{s_vol_short}</div>
+          </div>
+          <div class="ec-tri-item right">
+            <div class="ec-tri-lbl">12주 고점대비</div>
+            <div class="ec-tri-val">-{dd_val:.1f}%</div>
+            <div class="ec-tri-sub">베이스 {base_d:.1f}%</div>
+          </div>
+        </div>
+        """
+    else:
+        tri_html = f"""
+        <div class="ec-tri-grid">
+          <div class="ec-tri-item">
+            <div class="ec-tri-lbl">전일 종가</div>
+            <div class="ec-tri-val">{s_last}</div>
+          </div>
+          <div class="ec-tri-item center">
+            <div class="ec-tri-lbl">거래대금</div>
+            <div class="ec-tri-val">{s_trdval}</div>
+          </div>
+          <div class="ec-tri-item right">
+            <div class="ec-tri-lbl">거래량</div>
+            <div class="ec-tri-val">{s_vol_short}</div>
+          </div>
+        </div>
+        """
+
     cons_txt = ""
     if val.get("target_price") not in (None, "", "-"):
-        op_s = f" · 의견 {val['opinion']}" if val.get("opinion") not in (None, "", "-") else ""
-        cons_txt = f'<span>목표주가: <b>{val["target_price"]}</b>{op_s}</span>'
+        op_s = f" · {val['opinion']}" if val.get("opinion") not in (None, "", "-") else ""
+        cons_txt = f'<span>목표가 <b>{val["target_price"]}</b>{op_s}</span>'
 
-    per_sub = f"추정 PER {val.get('cns_per', '-')} · EPS {val.get('eps', '-')}"
-    div_sub = f"주당배당금 {val.get('dividend', '-')}"
+    per_sub = f"추정 {val.get('cns_per', '-')} · EPS {val.get('eps', '-')}"
+    div_sub = f"주당 {val.get('dividend', '-')}"
     pbr_sub = f"BPS {val.get('bps', '-')}"
-    mcap_sub = f"외국인소진율 {val.get('foreign_rate', '-')}" if is_kr_code else f"52주 최고 {h52_show}"
+    mcap_sub = f"외국인 {val.get('foreign_rate', '-')}" if is_kr_code else f"52주 최고 {h52_show}"
 
     panel_html = _clean_html(f"""
-<div class="rt-panel">
-<div class="rt-header">
-<div class="rt-title-wrap">
-{st_badge}
-<span class="rt-price">{_fmt_cur_val(disp_price)}</span>
-<span class="{chg_cls}">{chg_str}</span>
-{over_badge}
-</div>
-<div class="rt-time">{time_txt} · {rt.get('source') or val.get('source') or '일봉 시세'}</div>
-</div>
-<div class="val-grid">
-<div class="val-card highlight-per">
-<div class="val-lbl">PER (주가수익비율)</div>
-<div class="val-num">{val.get('per', '-')}</div>
-<div class="val-sub">{per_sub}</div>
-</div>
-<div class="val-card highlight-div">
-<div class="val-lbl">시가배당률 (배당수익률)</div>
-<div class="val-num">{val.get('div_yield', '-')}</div>
-<div class="val-sub">{div_sub}</div>
-</div>
-<div class="val-card">
-<div class="val-lbl">PBR (주가순자산비율)</div>
-<div class="val-num">{val.get('pbr', '-')}</div>
-<div class="val-sub">{pbr_sub}</div>
-</div>
-<div class="val-card">
-<div class="val-lbl">시가총액</div>
-<div class="val-num">{val.get('market_value', '-')}</div>
-<div class="val-sub">{mcap_sub}</div>
-</div>
-</div>
-<div class="rt-strip">
-<span>전일: <b>{s_last}</b></span>
-<span>시가: <b>{s_open}</b></span>
-<span>고가: <b style="color:#E12343">{s_high}</b></span>
-<span>저가: <b style="color:#1763B6">{s_low}</b></span>
-<span>거래량: <b>{s_vol}</b></span>
-<span>거래대금: <b>{s_trdval}</b></span>
-<span>52주 최고/최저: <b>{s_52w}</b></span>
-{cons_txt}
-</div>
+<div class="ec-hero-card">
+  <div class="ec-hero-head">
+    <div class="ec-hero-name">{html_lib.escape(str(stock_name))}</div>
+    <div class="ec-hero-code">{html_lib.escape(str(code))}</div>
+    <div class="ec-tag-row">{"".join(tags)}</div>
+  </div>
+  <div class="ec-hero-price-row">
+    <div class="ec-hero-price-left">
+      <span class="ec-price-big">{_fmt_hero_price(disp_price)}</span>
+      {chg_html}
+    </div>
+    <div class="ec-hero-time">{time_txt}</div>
+  </div>
+  {tri_html}
+  <div class="ec-val-grid">
+    <div class="ec-val-tile">
+      <div class="ec-val-lbl">PER</div>
+      <div class="ec-val-num">{val.get('per', '-')}</div>
+      <div class="ec-val-sub">{per_sub}</div>
+    </div>
+    <div class="ec-val-tile">
+      <div class="ec-val-lbl">시가배당률</div>
+      <div class="ec-val-num" style="color:#0E7A56">{val.get('div_yield', '-')}</div>
+      <div class="ec-val-sub">{div_sub}</div>
+    </div>
+    <div class="ec-val-tile">
+      <div class="ec-val-lbl">PBR</div>
+      <div class="ec-val-num">{val.get('pbr', '-')}</div>
+      <div class="ec-val-sub">{pbr_sub}</div>
+    </div>
+    <div class="ec-val-tile">
+      <div class="ec-val-lbl">시가총액</div>
+      <div class="ec-val-num">{val.get('market_value', '-')}</div>
+      <div class="ec-val-sub">{mcap_sub}</div>
+    </div>
+  </div>
+  <div class="ec-ohlcv-strip">
+    <span>전일 <b>{s_last}</b></span>
+    <span>시가 <b>{s_open}</b></span>
+    <span>고가 <b style="color:#F04452">{s_high}</b></span>
+    <span>저가 <b style="color:#3182F6">{s_low}</b></span>
+    <span>거래대금 <b>{s_trdval}</b></span>
+    <span>52주 <b>{s_52w}</b></span>
+    {cons_txt}
+  </div>
 </div>
 """)
     st.markdown(panel_html, unsafe_allow_html=True)
@@ -2606,59 +3506,60 @@ def analyze_strong_sectors(is_kr: bool, mkt_ret_20: float, mkt_ret_60: float):
 
 def draw_sector_trend_chart(cum60_df: pd.DataFrame, top_sectors: list):
     fig = go.Figure()
-    palette = ["#E12343", "#F59E0B", "#03C75A", "#2563EB", "#8B5CF6", "#0D9488"]
+    palette = ["#1BB67C", "#F04452", "#3182F6", "#F59E0B", "#0D5C52", "#8B95A1"]
     for i, sec in enumerate(top_sectors[:6]):
         if sec not in cum60_df.columns:
             continue
         s = cum60_df[sec].dropna()
         fig.add_trace(go.Scatter(
             x=s.index, y=s.values, name=sec, mode="lines",
-            line=dict(width=2.3, color=palette[i % len(palette)]),
+            line=dict(width=2.2, color=palette[i % len(palette)]),
             hovertemplate=f"<b>{sec}</b>: %{{y:+.2f}}%<extra></extra>",
         ))
-    fig.add_hline(y=0, line_dash="dot", line_color="#94A3B8", line_width=1)
+    fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1)
     fig.update_layout(
-        height=390,
+        height=350,
+        dragmode=False,
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
-        margin=dict(l=12, r=16, t=44, b=28),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
+        font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
+        margin=dict(l=6, r=8, t=42, b=24),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, font=dict(size=11)),
         hovermode="x unified",
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", showgrid=True, gridcolor="#EDF2F7")
-    fig.update_yaxes(side="right", ticksuffix="%", showgrid=True, gridcolor="#EDF2F7", automargin=True)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%m/%d", showgrid=False, linecolor="#ECEFF3")
+    fig.update_yaxes(side="right", ticksuffix="%", showgrid=True, gridcolor="#EEF1F5", griddash="dot", automargin=True)
     return fig
 
 
 def draw_sector_heatmap(daily_matrix_df: pd.DataFrame, ordered_sectors: list):
     """날짜별(가로) × 업종별(세로) 강세/약세 등락률 히트맵"""
     cols = [c for c in ordered_sectors if c in daily_matrix_df.columns]
-    # 날짜는 왼쪽->오른쪽 시간순(과거->최신)
     mat = daily_matrix_df[cols].iloc[::-1].T
     z_vals = mat.values
     text_vals = [[f"{v:+.1f}%" if pd.notna(v) else "-" for v in row] for row in z_vals]
 
     fig = go.Figure(data=go.Heatmap(
         z=z_vals,
-        x=[d[5:] for d in mat.columns],  # MM-DD
+        x=[d[5:] for d in mat.columns],
         y=mat.index.tolist(),
         text=text_vals,
         texttemplate="%{text}",
-        textfont=dict(size=11),
-        colorscale=[[0.0, "#1763B6"], [0.5, "#F8FAFC"], [1.0, "#E12343"]],
+        textfont=dict(size=10.5),
+        colorscale=[[0.0, "#3182F6"], [0.5, "#F7F8FA"], [1.0, "#F04452"]],
         zmid=0, zmin=-4.0, zmax=4.0,
-        colorbar=dict(title="등락률(%)", ticksuffix="%", thickness=14),
+        colorbar=dict(title="", ticksuffix="%", thickness=10, len=0.75),
         hovertemplate="업종: <b>%{y}</b><br>날짜: %{x}<br>등락률: <b>%{text}</b><extra></extra>",
     ))
     fig.update_layout(
-        height=max(420, len(cols) * 28 + 90),
+        height=max(390, len(cols) * 27 + 80),
+        dragmode=False,
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#1E293B"),
-        margin=dict(l=10, r=10, t=24, b=28),
+        font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#191F28"),
+        margin=dict(l=4, r=4, t=26, b=16),
         yaxis=dict(autorange="reversed", automargin=True),
-        xaxis=dict(side="top"),
+        xaxis=dict(side="top", tickfont=dict(size=10.5)),
     )
     return fig
 
@@ -3033,122 +3934,236 @@ def build_kr_hover_texts(sub_df: pd.DataFrame, currency: str, is_kr_index: bool 
     return candle_hover, vol_hover
 
 
-def draw_market_chart(mkt: dict, days: int = 120):
-    sub_df = mkt["df"].iloc[-days:]
+def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart_mode: str = "가격"):
+    sub_df = slice_df_by_period(mkt["df"], period_code, fallback_days=days) if period_code else mkt["df"].iloc[-days:]
     is_kr_idx = mkt.get("is_kr_index", False)
     candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency="", is_kr_index=is_kr_idx)
 
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.74, 0.26]
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.035, row_heights=[0.80, 0.20]
     )
 
-    fig.add_trace(go.Candlestick(
-        x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
-        low=sub_df["Low"], close=sub_df["Close"], name="지수 일봉",
-        increasing_line_color="#E12343", increasing_fillcolor="#E12343",
-        decreasing_line_color="#1763B6", decreasing_fillcolor="#1763B6",
-        hoverinfo="text", text=candle_hover,
-    ), row=1, col=1)
-
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#03C75A", width=1.3), name="20일선", hovertemplate="20일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=2.0), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B5CF6", width=2.0), name="200일선", hovertemplate="200일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
-
-    dist_dates = [d for d in mkt["dist_info"]["dates"] if d in sub_df.index]
-    if dist_dates:
-        y_span = max(1.0, float(sub_df["High"].max() - sub_df["Low"].min()))
-        offset = y_span * 0.035
+    if chart_mode == "수익률":
+        base_c = float(sub_df["Close"].iloc[0]) if len(sub_df) > 0 and float(sub_df["Close"].iloc[0]) != 0 else 1.0
+        ret_s = ((sub_df["Close"] / base_c) - 1.0) * 100.0
+        is_pos = float(ret_s.iloc[-1]) >= 0
+        line_clr = "#16A34A" if is_pos else "#3182F6"
+        fill_clr = "rgba(27, 182, 124, 0.16)" if is_pos else "rgba(49, 130, 246, 0.14)"
+        y_lo = float(ret_s.min())
+        y_hi = float(ret_s.max())
+        pad = max(1.0, (y_hi - y_lo) * 0.12)
+        y_floor = y_lo - pad
+        fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
-            x=dist_dates, y=sub_df.loc[dist_dates, "High"] + offset,
-            mode="markers",
-            marker=dict(symbol="triangle-down", size=11, color="#DC2626", line=dict(width=1, color="#FFFFFF")),
-            name="대량매도일 (▼)",
-            hovertemplate="<b>대량매도일</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
-            customdata=np.column_stack([sub_df.loc[dist_dates, "Close"], sub_df.loc[dist_dates, "PctChange"] * 100]),
+            x=sub_df.index, y=ret_s, mode="lines", name="누적 수익률",
+            line=dict(color=line_clr, width=2.2), fill="tonexty", fillcolor=fill_clr,
+            hovertemplate="<b>%{x|%Y/%m/%d}</b><br>기간 수익률: <b>%{y:+.2f}%</b><extra></extra>",
         ), row=1, col=1)
-
-    ftd_dates = sorted([d for d in mkt["ftd_info"]["valid_dates"] if d in sub_df.index])
-    if ftd_dates:
-        y_span = max(1.0, float(sub_df["High"].max() - sub_df["Low"].min()))
-        offset = y_span * 0.045
-        texts = [""] * (len(ftd_dates) - 1) + ["FTD"]
+        fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1, row=1, col=1)
+        y_fmt = "+.1f"
+        y_suffix = "%"
+        y_range = [y_floor, y_hi + pad]
+    elif chart_mode == "캔들":
+        fig.add_trace(go.Candlestick(
+            x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
+            low=sub_df["Low"], close=sub_df["Close"], name="지수 일봉",
+            increasing_line_color="#F04452", increasing_fillcolor="#F04452",
+            decreasing_line_color="#3182F6", decreasing_fillcolor="#3182F6",
+            hoverinfo="text", text=candle_hover,
+        ), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#1BB67C", width=1.3), name="20일선", hovertemplate="20일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.8), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B95A1", width=1.6, dash="dot"), name="200일선", hovertemplate="200일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        y_fmt = ",.2f"
+        y_suffix = ""
+        y_range = None
+    else:
+        # ETF CHECK 시그니처 가격 라인 + 에메랄드 그라데이션 면적
+        y_lo = float(sub_df["Close"].min())
+        y_hi = float(sub_df["Close"].max())
+        pad = max(1.0, (y_hi - y_lo) * 0.12)
+        y_floor = y_lo - pad
+        fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
-            x=ftd_dates, y=sub_df.loc[ftd_dates, "Low"] - offset,
-            mode="markers+text", text=texts, textposition="bottom center",
-            textfont=dict(size=11, color="#047857", family="Malgun Gothic, Noto Sans KR, sans-serif"),
-            marker=dict(symbol="triangle-up", size=12, color="#10B981", line=dict(width=1, color="#FFFFFF")),
-            name="유효 FTD (▲)",
-            hovertemplate="<b>유효 FTD</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
-            customdata=np.column_stack([sub_df.loc[ftd_dates, "Close"], sub_df.loc[ftd_dates, "PctChange"] * 100]),
+            x=sub_df.index, y=sub_df["Close"], mode="lines", name="종가",
+            line=dict(color="#16A34A", width=2.1),
+            fill="tonexty", fillcolor="rgba(27, 182, 124, 0.16)",
+            hoverinfo="text", text=candle_hover,
         ), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.3, dash="dash"), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        y_fmt = ",.2f"
+        y_suffix = ""
+        y_range = [y_floor, y_hi + pad]
 
-    colors = ["#E12343" if c >= o else "#1763B6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.78, hoverinfo="text", text=vol_hover), row=2, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#475569", width=1.4, dash="dot"), name="50일 평균거래량", hoverinfo="skip"), row=2, col=1)
+    if chart_mode != "수익률":
+        dist_dates = [d for d in mkt["dist_info"]["dates"] if d in sub_df.index]
+        if dist_dates:
+            y_span = max(1.0, float(sub_df["High"].max() - sub_df["Low"].min()))
+            offset = y_span * 0.035
+            fig.add_trace(go.Scatter(
+                x=dist_dates, y=sub_df.loc[dist_dates, "High"] + offset,
+                mode="markers",
+                marker=dict(symbol="triangle-down", size=10, color="#F04452", line=dict(width=1, color="#FFFFFF")),
+                name="대량매도일",
+                hovertemplate="<b>대량매도일</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
+                customdata=np.column_stack([sub_df.loc[dist_dates, "Close"], sub_df.loc[dist_dates, "PctChange"] * 100]),
+            ), row=1, col=1)
+
+        ftd_dates = sorted([d for d in mkt["ftd_info"]["valid_dates"] if d in sub_df.index])
+        if ftd_dates:
+            y_span = max(1.0, float(sub_df["High"].max() - sub_df["Low"].min()))
+            offset = y_span * 0.045
+            texts = [""] * (len(ftd_dates) - 1) + ["FTD"]
+            fig.add_trace(go.Scatter(
+                x=ftd_dates, y=sub_df.loc[ftd_dates, "Low"] - offset,
+                mode="markers+text", text=texts, textposition="bottom center",
+                textfont=dict(size=10, color="#0E7A56", family="Pretendard, Apple SD Gothic Neo, sans-serif"),
+                marker=dict(symbol="triangle-up", size=11, color="#1BB67C", line=dict(width=1, color="#FFFFFF")),
+                name="유효 FTD",
+                hovertemplate="<b>유효 FTD</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
+                customdata=np.column_stack([sub_df.loc[ftd_dates, "Close"], sub_df.loc[ftd_dates, "PctChange"] * 100]),
+            ), row=1, col=1)
+
+    if chart_mode == "캔들":
+        vol_colors = ["#F04452" if c >= o else "#3182F6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+        vol_opacity = 0.65
+    else:
+        vol_colors = "#CBD2DB"
+        vol_opacity = 0.85
+
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="text", text=vol_hover), row=2, col=1)
+    if chart_mode == "캔들":
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.2, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
 
     vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=is_kr_idx)
 
     fig.update_layout(
-        title=None, xaxis_rangeslider_visible=False, height=480,
+        title=None, xaxis_rangeslider_visible=False, height=370,
+        dragmode=False,
         plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
-        margin=dict(l=10, r=14, t=44, b=28),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, bgcolor="rgba(255,255,255,0.95)", font=dict(size=12)),
+        font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
+        margin=dict(l=6, r=62, t=28, b=36),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(size=10.5)),
         hovermode="x",
+        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11.5)),
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", nticks=8, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True)
-    fig.update_yaxes(side="right", tickformat=",.2f", automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=1, col=1)
-    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=2, col=1)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", nticks=4, automargin=False, showgrid=False, linecolor="#ECEFF3", showline=False)
+    fig.update_xaxes(showline=True, linecolor="#D5DCE4", row=2, col=1)
+    fig.update_yaxes(side="right", tickformat=y_fmt, ticksuffix=y_suffix, range=y_range, automargin=False, showgrid=True, gridcolor="#EEF1F5", griddash="dot", showline=False, row=1, col=1)
+    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=False, showgrid=False, showline=False, showticklabels=(chart_mode == "캔들"), row=2, col=1)
     return fig
 
 
 def draw_stock_chart(
     df: pd.DataFrame, currency: str = "원", days: int = 120,
-    buy_price: float = None, stop_price: float = None, target1_price: float = None
+    buy_price: float = None, stop_price: float = None, target1_price: float = None,
+    period_code: str = None, chart_mode: str = "가격",
 ):
-    sub_df = df.iloc[-days:]
+    sub_df = slice_df_by_period(df, period_code, fallback_days=days) if period_code else df.iloc[-days:]
     candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency=currency, is_kr_index=False)
 
     fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.05, row_heights=[0.74, 0.26]
+        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.035, row_heights=[0.81, 0.19]
     )
-    fig.add_trace(go.Candlestick(
-        x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
-        low=sub_df["Low"], close=sub_df["Close"], name="일봉",
-        increasing_line_color="#E12343", increasing_fillcolor="#E12343",
-        decreasing_line_color="#1763B6", decreasing_fillcolor="#1763B6",
-        hoverinfo="text", text=candle_hover,
-    ), row=1, col=1)
 
     price_fmt = ",.0f" if currency == "원" else ",.2f"
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#03C75A", width=1.4), name="20일선", hovertemplate=f"20일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=2.0), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B5CF6", width=2.0), name="200일선", hovertemplate=f"200일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
 
-    if target1_price and target1_price > 0:
-        fig.add_hline(y=target1_price, line_dash="dashdot", line_color="#059669", line_width=1.4, annotation_text=f" 1차 매도 +20% ({fmt_price(target1_price, currency)}) ", annotation_position="top left", annotation_bgcolor="rgba(236,253,245,0.92)", annotation_font_color="#065F46", row=1, col=1)
-    if buy_price and buy_price > 0:
-        fig.add_hline(y=buy_price, line_dash="dash", line_color="#E12343", line_width=1.5, annotation_text=f" 매수 기준가 ({fmt_price(buy_price, currency)}) ", annotation_position="top right", annotation_bgcolor="rgba(254,242,242,0.92)", annotation_font_color="#991B1B", row=1, col=1)
-    if stop_price and stop_price > 0:
-        fig.add_hline(y=stop_price, line_dash="dot", line_color="#475569", line_width=1.5, annotation_text=f" 손절선 ({fmt_price(stop_price, currency)}) ", annotation_position="bottom right", annotation_bgcolor="rgba(241,245,249,0.92)", annotation_font_color="#334155", row=1, col=1)
+    if chart_mode == "수익률":
+        base_c = float(sub_df["Close"].iloc[0]) if len(sub_df) > 0 and float(sub_df["Close"].iloc[0]) != 0 else 1.0
+        ret_s = ((sub_df["Close"] / base_c) - 1.0) * 100.0
+        is_pos = float(ret_s.iloc[-1]) >= 0
+        line_clr = "#16A34A" if is_pos else "#3182F6"
+        fill_clr = "rgba(27, 182, 124, 0.16)" if is_pos else "rgba(49, 130, 246, 0.14)"
+        y_lo = float(ret_s.min())
+        y_hi = float(ret_s.max())
+        pad = max(1.5, (y_hi - y_lo) * 0.14)
+        y_floor = y_lo - pad
+        fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(
+            x=sub_df.index, y=ret_s, mode="lines", name="기간 수익률",
+            line=dict(color=line_clr, width=2.2),
+            fill="tonexty", fillcolor=fill_clr,
+            hovertemplate="<b>%{x|%Y/%m/%d}</b><br>기간 수익률: <b>%{y:+.2f}%</b><extra></extra>",
+        ), row=1, col=1)
+        fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1, row=1, col=1)
+        y_fmt = "+.1f"
+        y_suffix = "%"
+        y_range = [y_floor, y_hi + pad]
+    elif chart_mode == "캔들":
+        fig.add_trace(go.Candlestick(
+            x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
+            low=sub_df["Low"], close=sub_df["Close"], name="일봉",
+            increasing_line_color="#F04452", increasing_fillcolor="#F04452",
+            decreasing_line_color="#3182F6", decreasing_fillcolor="#3182F6",
+            hoverinfo="text", text=candle_hover,
+        ), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#1BB67C", width=1.3), name="20일선", hovertemplate=f"20일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.8), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B95A1", width=1.6, dash="dot"), name="200일선", hovertemplate=f"200일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        y_fmt = price_fmt
+        y_suffix = ""
+        y_range = None
+    else:
+        # ETF CHECK 시그니처: 깔끔한 그린 라인 + 부드러운 면적 채우기 + 50일선 점선 가이드
+        vals_check = [float(sub_df["Close"].min()), float(sub_df["Close"].max())]
+        if buy_price and buy_price > 0:
+            vals_check.append(float(buy_price))
+        if stop_price and stop_price > 0:
+            vals_check.append(float(stop_price))
+        if target1_price and target1_price > 0:
+            vals_check.append(float(target1_price))
+        y_lo = min(vals_check)
+        y_hi = max(vals_check)
+        pad = max((y_hi - y_lo) * 0.12, y_lo * 0.02)
+        y_floor = max(0.0, y_lo - pad)
 
-    colors = ["#E12343" if c >= o else "#1763B6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=colors, name="거래량", opacity=0.78, hoverinfo="text", text=vol_hover), row=2, col=1)
-    fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#475569", width=1.4, dash="dot"), name="50일 평균거래량", hoverinfo="skip"), row=2, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(
+            x=sub_df.index, y=sub_df["Close"], mode="lines", name="종가",
+            line=dict(color="#16A34A", width=2.2),
+            fill="tonexty", fillcolor="rgba(27, 182, 124, 0.16)",
+            hoverinfo="text", text=candle_hover,
+        ), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.3, dash="dash"), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        y_fmt = price_fmt
+        y_suffix = ""
+        y_range = [y_floor, y_hi + pad]
+
+    if chart_mode != "수익률":
+        if target1_price and target1_price > 0:
+            fig.add_hline(y=target1_price, line_dash="dashdot", line_color="#1BB67C", line_width=1.2, annotation_text=f" +20% {fmt_price(target1_price, currency)} ", annotation_position="top left", annotation_bgcolor="rgba(233,248,241,0.92)", annotation_font_color="#0E7A56", annotation_font_size=10.5, row=1, col=1)
+        if buy_price and buy_price > 0:
+            fig.add_hline(y=buy_price, line_dash="dash", line_color="#F04452", line_width=1.3, annotation_text=f" 기준가 {fmt_price(buy_price, currency)} ", annotation_position="top right", annotation_bgcolor="rgba(255,240,241,0.92)", annotation_font_color="#C81E2B", annotation_font_size=10.5, row=1, col=1)
+        if stop_price and stop_price > 0:
+            fig.add_hline(y=stop_price, line_dash="dot", line_color="#64748B", line_width=1.3, annotation_text=f" 손절 {fmt_price(stop_price, currency)} ", annotation_position="bottom right", annotation_bgcolor="rgba(242,244,246,0.94)", annotation_font_color="#4E5968", annotation_font_size=10.5, row=1, col=1)
+
+    if chart_mode == "캔들":
+        vol_colors = ["#F04452" if c >= o else "#3182F6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+        vol_opacity = 0.65
+    else:
+        vol_colors = "#CBD2DB"
+        vol_opacity = 0.85
+
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="text", text=vol_hover), row=2, col=1)
+    if chart_mode == "캔들":
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.2, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
 
     vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=False)
 
     fig.update_layout(
-        title=None, xaxis_rangeslider_visible=False, height=530,
+        title=None, xaxis_rangeslider_visible=False, height=390,
+        dragmode=False,
         plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
-        font=dict(family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans KR, sans-serif", size=12, color="#334155"),
-        margin=dict(l=10, r=14, t=44, b=28),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, bgcolor="rgba(255,255,255,0.95)", font=dict(size=12)),
+        font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
+        margin=dict(l=6, r=62, t=26, b=36),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(size=10.5)),
         hovermode="x",
+        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11.5)),
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%y.%m.%d", nticks=8, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True)
-    fig.update_yaxes(side="right", tickformat=price_fmt, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=1, col=1)
-    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=True, showgrid=True, gridcolor="#EDF2F7", linecolor="#CBD5E1", mirror=True, row=2, col=1)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", nticks=4, automargin=False, showgrid=False, showline=False)
+    fig.update_xaxes(showline=True, linecolor="#D5DCE4", row=2, col=1)
+    fig.update_yaxes(side="right", tickformat=y_fmt, ticksuffix=y_suffix, range=y_range, automargin=False, showgrid=True, gridcolor="#EEF1F5", griddash="dot", showline=False, row=1, col=1)
+    fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=False, showgrid=False, showline=False, showticklabels=(chart_mode == "캔들"), row=2, col=1)
     return fig
 
 
@@ -3375,62 +4390,141 @@ def build_reports(
 
 
 # =========================================================
-# 9. 사이드바: 계좌 · 시장 · 대량매도일 기준 설정
+# 9. 계좌 · 시장 · 대량매도일 기준 설정 (모바일/PC 통합 접근)
 # =========================================================
-st.sidebar.header("⚙️ 계좌 · 시장 · 기준 설정")
-market_choice = st.sidebar.radio(
+if "ec_market_choice" not in st.session_state:
+    st.session_state["ec_market_choice"] = "🇰🇷 국내 주식"
+if "ec_capital_kr" not in st.session_state:
+    st.session_state["ec_capital_kr"] = 50_000_000
+if "ec_capital_us" not in st.session_state:
+    st.session_state["ec_capital_us"] = 30_000
+if "ec_risk_pct" not in st.session_state:
+    st.session_state["ec_risk_pct"] = 2.0
+if "ec_stop_loss_pct" not in st.session_state:
+    st.session_state["ec_stop_loss_pct"] = 8.0
+if "ec_dist_window" not in st.session_state:
+    st.session_state["ec_dist_window"] = 25
+if "ec_include_stalling" not in st.session_state:
+    st.session_state["ec_include_stalling"] = False
+
+# =========================================================
+# 10. ETF CHECK 스타일 상단 앱 바 + 시장 전환 + 설정 패널
+# =========================================================
+_now_mmdd = datetime.now().strftime("%m/%d")
+_cur_is_kr = "국내" in st.session_state["ec_market_choice"]
+_cur_cap_disp = (
+    f"{st.session_state['ec_capital_kr'] / 10_000:,.0f}만원"
+    if _cur_is_kr
+    else f"${st.session_state['ec_capital_us']:,.0f}"
+)
+
+st.markdown(
+    _clean_html(f"""
+    <div class="ec-topbar">
+      <div class="ec-wordmark-row">
+        <span class="ec-wordmark-a">TREND</span>
+        <span class="ec-wordmark-b">CHECK</span>
+      </div>
+      <div class="ec-live-sub">
+        <span>{_now_mmdd}</span>
+        <span class="ec-live-dot"></span>
+        <span>추세추종 실전 매매 · 실시간</span>
+      </div>
+      <div class="ec-config-summary">
+        <span class="ec-chip-soft">운용자금 {_cur_cap_disp}</span>
+        <span class="ec-chip-soft">리스크 {st.session_state['ec_risk_pct']:.1f}%</span>
+        <span class="ec-chip-soft">손절 -{st.session_state['ec_stop_loss_pct']:.1f}%</span>
+        <span class="ec-chip-soft">대량매도 {st.session_state['ec_dist_window']}일</span>
+      </div>
+    </div>
+    """),
+    unsafe_allow_html=True,
+)
+
+# 1-탭 시장 전환 필 토글 (모바일/PC 공통 상단 배치)
+st.markdown('<span class="ec-seg-marker ec-seg-mkt"></span>', unsafe_allow_html=True)
+market_choice = st.radio(
     "대상 시장 선택",
-    ["🇰🇷 국내 주식 (KOSPI/KOSDAQ)", "🇺🇸 미국 주식 (NASDAQ/S&P500)"]
+    ["🇰🇷 국내 주식", "🇺🇸 미국 주식"],
+    horizontal=True,
+    key="ec_market_choice",
+    label_visibility="collapsed",
 )
 is_korean_market = "국내" in market_choice
 mkt_key = "kr" if is_korean_market else "us"
 
 if is_korean_market:
     currency = "원"
-    default_capital = 50_000_000
     step_capital = 1_000_000
     index_map = {"KOSPI": "KOSPI", "KOSDAQ": "KOSDAQ"}
     default_search = "네이버"
+    cap_key = "ec_capital_kr"
 else:
     currency = "$"
-    default_capital = 30_000
     step_capital = 1_000
     index_map = {"NASDAQ": "^IXIC", "S&P 500": "^GSPC"}
     default_search = "엔비디아"
+    cap_key = "ec_capital_us"
 
-total_capital = st.sidebar.number_input(f"총 운용 자금 ({currency})", min_value=0, value=default_capital, step=step_capital)
-risk_pct = st.sidebar.slider("1회 매매 최대 손실 허용률 (%)", 0.5, 2.0, 2.0, 0.5)
-stop_loss_pct = st.sidebar.slider("기본 손절폭 (%)", 5.0, 10.0, 8.0, 0.5)
+with st.expander("⚙️ 계좌 · 손절 · 대량매도일 기준 설정 / 시세 새로고침", expanded=False):
+    set_c1, set_c2, set_c3 = st.columns([1.2, 1, 1])
+    with set_c1:
+        total_capital = st.number_input(
+            f"총 운용 자금 ({currency})",
+            min_value=0,
+            step=step_capital,
+            key=cap_key,
+        )
+    with set_c2:
+        risk_pct = st.slider(
+            "1회 최대 손실 허용 (%)",
+            0.5, 2.0, step=0.5,
+            key="ec_risk_pct",
+        )
+    with set_c3:
+        stop_loss_pct = st.slider(
+            "기본 손절폭 (%)",
+            5.0, 10.0, step=0.5,
+            key="ec_stop_loss_pct",
+        )
+    set_b1, set_b2, set_b3 = st.columns([1.1, 1.5, 1.0])
+    with set_b1:
+        dist_window = st.radio(
+            "대량 매도일 관찰 기간",
+            [25, 20],
+            horizontal=True,
+            key="ec_dist_window",
+            help="책 원문 기준은 최근 25거래일입니다.",
+        )
+    with set_b2:
+        include_stalling = st.checkbox(
+            "정체일(보합·0.1%미만+거래량↑) 포함",
+            key="ec_include_stalling",
+            help="기본 OFF = -0.2% 이상 하락+거래량 증가만 카운트합니다.",
+        )
+    with set_b3:
+        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+        if st.button("🔄 최신 시세 새로고침", key="top_refresh_btn", width="stretch"):
+            st.cache_data.clear()
+            st.rerun()
 
-st.sidebar.divider()
-st.sidebar.markdown("**📉 대량 매도일 판정 설정**")
-dist_window = st.sidebar.radio("대량 매도일 관찰 기간", [25, 20], index=0, horizontal=True, help="책 원문 기준은 최근 25거래일입니다.")
-include_stalling = st.sidebar.checkbox(
-    "정체일(보합·0.1%미만+거래량↑) 포함",
-    value=False,
-    help="기본 OFF = -0.2% 이상 하락+거래량 증가만 카운트. 책 26장 원문처럼 숨은 분산(정체일)까지 엄격하게 세려면 체크하세요."
-)
-if st.sidebar.button("🔄 최신 시세 새로고침", width="stretch"):
-    st.cache_data.clear()
-    st.rerun()
-
-# =========================================================
-# 10. 상단 배너
-# =========================================================
-st.markdown(
-    """
-    <div class="hero-banner">
-      <h1>📈 추세추종 실전 매매 시스템 Pro (v10 · 국내·미국 실시간·모바일 최적화)</h1>
-      <p>시장 환경 진단 → 날짜별 강세 업종 → 자동 후보 추천 → 종목 검증 · 보고서 → 보유 종목 매도 점검</p>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+# 사이드바에는 빠른 요약 및 새로고침 제공 (PC에서 사이드바를 열어도 깔끔하게 표시)
+with st.sidebar:
+    st.markdown("### 📈 TREND CHECK")
+    st.caption("상단의 **시장 전환 토글**과 **⚙️ 기준 설정**에서 모바일·PC 동일하게 설정을 바꿀 수 있습니다.")
+    st.markdown(f"- **현재 시장:** {market_choice}")
+    st.markdown(f"- **총 운용 자금:** {total_capital:,.0f} {currency}")
+    st.markdown(f"- **리스크 / 손절폭:** {risk_pct:.1f}% / -{stop_loss_pct:.1f}%")
+    st.markdown(f"- **대량 매도일 기준:** 최근 {dist_window}거래일")
+    st.divider()
+    if st.button("🔄 전체 캐시 새로고침", key="sidebar_refresh_btn", width="stretch"):
+        st.cache_data.clear()
+        st.rerun()
 
 # =========================================================
 # [섹션 1] 오늘의 시장 환경 진단
 # =========================================================
-render_section_header(1, "오늘의 시장 환경 진단", f"실제 종가 · 건강한 시장 3대 조건 · 대량 매도일({dist_window}일) · FTD 복귀 단계")
+render_section_header(1, "오늘의 시장 환경 진단", f"건강한 시장 3대 조건 · 대량매도일({dist_window}일) · FTD")
 
 market_data_dict = {}
 card_cols = st.columns(len(index_map))
@@ -3443,53 +4537,64 @@ for idx, (label, idx_ticker) in enumerate(index_map.items()):
             st.error(f"{label} 지수 데이터를 불러오지 못했습니다.")
             continue
 
-        pct_color = "#E12343" if mkt["pct_change"] >= 0 else "#1763B6"
-        pos_txt = "50일선 위 ✅" if mkt["above_ma50"] else "50일선 아래 ❌"
+        chg_cls = "ec-chg-up" if mkt["pct_change"] > 0 else ("ec-chg-dn" if mkt["pct_change"] < 0 else "ec-chg-flat")
+        arrow = "↗" if mkt["pct_change"] > 0 else ("↘" if mkt["pct_change"] < 0 else "-")
+        pos_txt = "50일선 위" if mkt["above_ma50"] else "50일선 아래"
+        pos_clr = "#0E7A56" if mkt["above_ma50"] else "#3182F6"
         ma50_dir = "상승 ↗" if mkt["slope_ma50"] else "하락 ↘"
         ma200_dir = "상승 ↗" if mkt["slope_ma200"] else "하락 ↘"
-        ftd_box_cls = "mkt-ftd-warn" if mkt["ftd_info"]["is_warning"] else "mkt-ftd"
+        ma50_clr = "#F04452" if mkt["slope_ma50"] else "#3182F6"
+        ma200_clr = "#F04452" if mkt["slope_ma200"] else "#3182F6"
+        ftd_cls = "warn" if mkt["ftd_info"]["is_warning"] else "ok"
         dist_sub = (
-            f"-0.2%↓ {mkt['dist_info']['drop_count']}회 · 정체 {mkt['dist_info']['stall_count']}회 포함"
+            f"하락 {mkt['dist_info']['drop_count']} · 정체 {mkt['dist_info']['stall_count']}"
             if include_stalling
-            else f"-0.2%↓ 기준 (참고: 정체일 {mkt['dist_info']['stall_count']}회 별도)"
+            else f"정체 {mkt['dist_info']['stall_count']}회 별도"
         )
+        dt_short = mkt["date"][5:].replace("-", "/") if len(mkt["date"]) >= 10 else mkt["date"]
 
         st.markdown(
-            f"""
-            <div class="mkt-card">
-              <div class="mkt-card-top">
-                <span class="mkt-name">{label}</span>
+            _clean_html(f"""
+            <div class="ec-mkt-card">
+              <div class="ec-mkt-top">
+                <div class="ec-mkt-name-wrap">
+                  <span class="ec-mkt-name">{label}</span>
+                  <span class="ec-mkt-date">{dt_short} · {mkt['source']}</span>
+                </div>
                 <span class="mkt-badge {mkt['badge_cls']}">{mkt['status']}</span>
               </div>
-              <div class="mkt-meta">기준일: <b>{mkt['date']}</b> ({mkt['source']}) &nbsp;|&nbsp; {mkt['action']}</div>
-              <div class="mkt-grid">
-                <div class="mkt-stat">
-                  <div class="mkt-stat-lbl">지수 종가</div>
-                  <div class="mkt-stat-val">{mkt['close']:,.2f}</div>
-                  <div class="mkt-stat-sub" style="color:{pct_color}">{mkt['pct_change']:+.2f}% · {pos_txt}</div>
+              <div class="ec-mkt-price-row">
+                <span class="ec-mkt-price">{mkt['close']:,.2f}</span>
+                <span class="{chg_cls}">{arrow} {mkt['pct_change']:+.2f}%</span>
+                <span style="font-size:0.78rem;font-weight:700;color:{pos_clr};background:#F2F4F6;padding:2px 7px;border-radius:6px;">{pos_txt}</span>
+              </div>
+              <div class="ec-tri-grid">
+                <div class="ec-tri-item">
+                  <div class="ec-tri-lbl">50일선 기울기</div>
+                  <div class="ec-tri-val" style="color:{ma50_clr}">{ma50_dir}</div>
+                  <div class="ec-tri-sub">{mkt['ma50']:,.1f}</div>
                 </div>
-                <div class="mkt-stat">
-                  <div class="mkt-stat-lbl">이평선 기울기</div>
-                  <div class="mkt-stat-val">50일선 {ma50_dir}</div>
-                  <div class="mkt-stat-sub">200일선 {ma200_dir}</div>
+                <div class="ec-tri-item center">
+                  <div class="ec-tri-lbl">200일선 기울기</div>
+                  <div class="ec-tri-val" style="color:{ma200_clr}">{ma200_dir}</div>
+                  <div class="ec-tri-sub">{mkt['ma200']:,.1f}</div>
                 </div>
-                <div class="mkt-stat">
-                  <div class="mkt-stat-lbl">최근 {dist_window}일 대량매도일</div>
-                  <div class="mkt-stat-val">{mkt['dist_days']}회</div>
-                  <div class="mkt-stat-sub">{dist_sub}</div>
+                <div class="ec-tri-item right">
+                  <div class="ec-tri-lbl">대량매도 ({dist_window}일)</div>
+                  <div class="ec-tri-val">{mkt['dist_days']}회</div>
+                  <div class="ec-tri-sub">{dist_sub}</div>
                 </div>
               </div>
-              <div class="{ftd_box_cls}">바닥 복귀(FTD) 상태: {mkt['ftd_info']['stage']}</div>
+              <div class="ec-mkt-foot {ftd_cls}">
+                <span>FTD · {mkt['ftd_info']['stage']}</span>
+              </div>
             </div>
-            """,
+            """),
             unsafe_allow_html=True,
         )
 
-with st.expander("📊 지수 일봉 차트 · 네이버 증권 수치 1:1 대조 · 대량매도일 / FTD 상세 내역", expanded=False):
-    m_period_label = st.radio("차트 기간 선택", ["3개월 (60일)", "6개월 (120일)", "1년 (240일)"], index=1, horizontal=True, key="mkt_period")
-    m_days = 60 if "3개월" in m_period_label else (120 if "6개월" in m_period_label else 240)
-
-    chart_tabs = st.tabs([f"📈 {lbl} 일봉 차트 & 상세 내역" for lbl in index_map.keys()])
+with st.expander("📊 지수 차트 · 일별 시세 1:1 대조 · 대량매도일 / FTD 상세 보기", expanded=False):
+    chart_tabs = st.tabs([f"{lbl} 차트 · 상세" for lbl in index_map.keys()])
     for t_obj, (lbl, idx_ticker) in zip(chart_tabs, index_map.items()):
         mkt = market_data_dict.get(lbl)
         with t_obj:
@@ -3497,79 +4602,92 @@ with st.expander("📊 지수 일봉 차트 · 네이버 증권 수치 1:1 대�
                 st.warning(f"{lbl} 데이터가 없습니다.")
                 continue
 
-            h1, h2 = st.columns([3, 1.2])
-            with h1:
-                st.markdown(f"#### 📈 {lbl} 일봉 차트 (출처: {mkt['source']})")
-            with h2:
-                if idx_ticker in ("KOSPI", "KOSDAQ"):
-                    st.link_button(
-                        f"🔗 네이버 증권 {lbl} 비교",
-                        f"https://finance.naver.com/sise/sise_index.naver?code={idx_ticker}",
-                        width="stretch",
-                    )
+            m_mode_key = f"mkt_mode_{lbl}"
+            m_period_key = f"mkt_period_{lbl}"
+            if m_mode_key not in st.session_state:
+                st.session_state[m_mode_key] = "가격"
+            if m_period_key not in st.session_state:
+                st.session_state[m_period_key] = "6M"
+
+            st.markdown('<span class="ec-seg-marker ec-seg-mode"></span>', unsafe_allow_html=True)
+            m_mode = st.radio(
+                "지수 차트 보기",
+                ["가격", "캔들", "수익률"],
+                horizontal=True,
+                key=m_mode_key,
+                label_visibility="collapsed",
+            )
+            m_period_cur = st.session_state[m_period_key]
 
             render_naver_chart_summary_bar(mkt["df"], currency="", is_kr_index=mkt["is_kr_index"])
-            st.plotly_chart(draw_market_chart(mkt, days=m_days), width="stretch")
+            st.plotly_chart(
+                draw_market_chart(mkt, period_code=m_period_cur, chart_mode=m_mode),
+                width="stretch",
+                config=PLOTLY_TOUCH_CONFIG,
+            )
 
-            st.markdown("**✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일)**")
+            st.markdown('<span class="ec-seg-marker ec-seg-period"></span>', unsafe_allow_html=True)
+            st.radio(
+                "지수 기간",
+                ["1M", "3M", "6M", "YTD", "1Y"],
+                horizontal=True,
+                key=m_period_key,
+                label_visibility="collapsed",
+            )
+
+            if idx_ticker in ("KOSPI", "KOSDAQ"):
+                st.link_button(
+                    f"🔗 네이버 증권 {lbl} 시세 바로가기",
+                    f"https://finance.naver.com/sise/sise_index.naver?code={idx_ticker}",
+                    width="stretch",
+                )
+
+            st.markdown("**일별 시세 1:1 대조표 (최근 5거래일)**")
             st.dataframe(build_recent_verify_table(mkt["df"], currency="", is_kr_index=mkt["is_kr_index"]), width="stretch", hide_index=True)
 
             d_col, f_col = st.columns(2)
             with d_col:
-                st.markdown(f"**🔴 최근 {dist_window}거래일 대량 매도일 내역 (-0.2% 기준)**")
+                st.markdown(f"**최근 {dist_window}거래일 대량 매도일 (-0.2% 기준)**")
                 if mkt["dist_info"]["records"]:
                     st.dataframe(pd.DataFrame(mkt["dist_info"]["records"]), width="stretch", hide_index=True)
                 else:
                     st.success(f"최근 {dist_window}거래일 내 대량 매도일이 없습니다.")
             with f_col:
-                st.markdown("**🟢 최근 45거래일 FTD (+1.7%↑ · 거래량↑) 탐지 내역**")
+                st.markdown("**최근 45거래일 FTD (+1.7%↑ · 거래량↑) 탐지 내역**")
                 if mkt["ftd_info"]["events"]:
                     ftd_df = pd.DataFrame(mkt["ftd_info"]["events"]).drop(columns=["dt", "is_valid", "post_dist_cnt"])
                     st.dataframe(ftd_df, width="stretch", hide_index=True)
                 else:
                     st.info("최근 45거래일 내 FTD 신호가 감지되지 않았습니다.")
 
-st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
 
 # =========================================================
-# 11. 메인 기능 4대 목차 네비게이션 (2 ~ 5번)
+# 11. ETF CHECK 스타일 메인 4탭 세그먼트 네비게이션 (모바일/PC 한 줄 유지)
 # =========================================================
+_NAV_ITEMS = ["강세 업종", "후보 추천", "종목 검증", "매도 점검"]
+_NAV_TO_NUM = {lbl: idx + 2 for idx, lbl in enumerate(_NAV_ITEMS)}
+_NUM_TO_NAV = {idx + 2: lbl for idx, lbl in enumerate(_NAV_ITEMS)}
+
 if "active_section" not in st.session_state:
     st.session_state["active_section"] = 2
+if "ec_main_nav" not in st.session_state:
+    st.session_state["ec_main_nav"] = _NUM_TO_NAV.get(st.session_state["active_section"], "강세 업종")
+if "_nav_jump" in st.session_state:
+    _jmp = st.session_state.pop("_nav_jump")
+    if _jmp in _NUM_TO_NAV:
+        st.session_state["ec_main_nav"] = _NUM_TO_NAV[_jmp]
+        st.session_state["active_section"] = _jmp
 
-nav1, nav2, nav3, nav4 = st.columns(4)
-with nav1:
-    if st.button(
-        "2️⃣  날짜별 강세 업종",
-        type="primary" if st.session_state["active_section"] == 2 else "secondary",
-        width="stretch",
-    ):
-        st.session_state["active_section"] = 2
-        st.rerun()
-with nav2:
-    if st.button(
-        "3️⃣  후보 종목 자동 추천",
-        type="primary" if st.session_state["active_section"] == 3 else "secondary",
-        width="stretch",
-    ):
-        st.session_state["active_section"] = 3
-        st.rerun()
-with nav3:
-    if st.button(
-        "4️⃣  종목 검증 · 보고서",
-        type="primary" if st.session_state["active_section"] == 4 else "secondary",
-        width="stretch",
-    ):
-        st.session_state["active_section"] = 4
-        st.rerun()
-with nav4:
-    if st.button(
-        "5️⃣  보유 종목 매도 점검",
-        type="primary" if st.session_state["active_section"] == 5 else "secondary",
-        width="stretch",
-    ):
-        st.session_state["active_section"] = 5
-        st.rerun()
+st.markdown('<span class="ec-seg-marker ec-seg-nav"></span>', unsafe_allow_html=True)
+_picked_nav = st.radio(
+    "메인 메뉴",
+    _NAV_ITEMS,
+    horizontal=True,
+    key="ec_main_nav",
+    label_visibility="collapsed",
+)
+st.session_state["active_section"] = _NAV_TO_NUM[_picked_nav]
 
 valid_markets = [m for m in market_data_dict.values() if m is not None]
 base_mkt = valid_markets[0] if valid_markets else None
@@ -3751,6 +4869,92 @@ def build_compact_scan_display(view_df: pd.DataFrame, is_kr: bool) -> tuple:
     return disp, col_cfg
 
 
+_PERIOD_OPTS = ["1M", "3M", "6M", "YTD", "1Y"]
+
+
+def render_etfcheck_stock_chart(
+    df: pd.DataFrame,
+    currency: str,
+    key_id: str,
+    buy_price: float = None,
+    stop_price: float = None,
+    target1_price: float = None,
+    target_code: str = "",
+    reuters_code: str = "",
+    pattern_hint: str = "",
+    show_refresh: bool = True,
+):
+    """
+    ETF CHECK 스타일 인터랙티브 차트 블록:
+    상단 [가격 | 캔들 | 수익률] 세그먼트 토글 + 기준일/이평 요약 + 차트 + 하단 [1M 3M 6M YTD 1Y] 필 바.
+    Returns plotly Figure (보고서 출력 공용).
+    """
+    mode_key = f"ec_cmode_{key_id}"
+    per_key = f"ec_cper_{key_id}"
+    if mode_key not in st.session_state:
+        st.session_state[mode_key] = "가격"
+    if per_key not in st.session_state:
+        st.session_state[per_key] = "6M"
+
+    st.markdown('<span class="ec-seg-marker ec-seg-mode"></span>', unsafe_allow_html=True)
+    chart_mode = st.radio(
+        "차트 모드",
+        ["가격", "캔들", "수익률"],
+        horizontal=True,
+        key=mode_key,
+        label_visibility="collapsed",
+    )
+
+    period_cur = st.session_state[per_key]
+    render_naver_chart_summary_bar(df, currency=currency, is_kr_index=False)
+
+    stock_fig = draw_stock_chart(
+        df,
+        currency=currency,
+        buy_price=buy_price,
+        stop_price=stop_price,
+        target1_price=target1_price,
+        period_code=period_cur,
+        chart_mode=chart_mode,
+    )
+    st.plotly_chart(stock_fig, width="stretch", config=PLOTLY_TOUCH_CONFIG)
+
+    st.markdown('<span class="ec-seg-marker ec-seg-period"></span>', unsafe_allow_html=True)
+    st.radio(
+        "차트 기간",
+        _PERIOD_OPTS,
+        horizontal=True,
+        key=per_key,
+        label_visibility="collapsed",
+    )
+
+    if pattern_hint:
+        st.caption(f"🔎 패턴 힌트: **{pattern_hint}**")
+
+    if show_refresh or re.match(r"^\d{6}$", str(target_code)) or reuters_code:
+        act_cols = st.columns(2)
+        with act_cols[0]:
+            if show_refresh and st.button("🔄 실시간 시세 갱신", key=f"ec_ref_{key_id}", width="stretch"):
+                fetch_kr_realtime_quote.clear()
+                fetch_kr_valuation_info.clear()
+                fetch_us_realtime_and_valuation.clear()
+                st.rerun()
+        with act_cols[1]:
+            if re.match(r"^\d{6}$", str(target_code)):
+                st.link_button(
+                    "🔗 네이버 증권 상세",
+                    f"https://finance.naver.com/item/main.naver?code={target_code}",
+                    width="stretch",
+                )
+            elif reuters_code:
+                st.link_button(
+                    "🔗 네이버 해외주식",
+                    f"https://m.stock.naver.com/worldstock/stock/{reuters_code}/total",
+                    width="stretch",
+                )
+    return stock_fig
+
+
 def render_stock_verification_workspace(
     target_code: str,
     stock_name: str,
@@ -3767,7 +4971,7 @@ def render_stock_verification_workspace(
 ):
     """
     [섹션 3 추천종목 클릭 즉시 검증] 및 [섹션 4 개별 종목 검증] 공용 정밀 검증 · 보고서 생성 워크스페이스.
-    실시간 시세·PER·시가배당률 · 일봉 차트 · 구 네이버 기업실적분석 · 13개 체크리스트 · 포지션 사이징 · PDF/HTML 보고서 출력.
+    ETF CHECK 스타일 종목 히어로 카드 · 3모드 차트 · 구 네이버 기업실적분석 · 13개 체크리스트 · 포지션 사이징 · PDF/HTML 보고서.
     """
     res = evaluate_stock(target_code, base_mkt["df"], market=stock_mkt)
     if res is None:
@@ -3785,59 +4989,31 @@ def render_stock_verification_workspace(
     final_shares = int(base_shares * peg_mult)
     final_invest = final_shares * buy_price
 
-    # 1) 실시간 시세 · PER · 시가배당률 · 핵심 투자지표 별도 패널
+    # 1) ETF CHECK 스타일 종목 히어로 카드 (시세 · 상태 뱃지 · 3열 RS/거래량/고점비 · 밸류에이션 · OHLCV)
     rt_info, val_info = render_realtime_valuation_panel(
         target_code, stock_name, currency, res["close"], res["pct_change"],
-        panel_key=key_prefix, df_fallback=res["df"]
+        panel_key=key_prefix, df_fallback=res["df"],
+        res_metrics=res, stock_mkt=stock_mkt,
     )
 
-    # 2) 추세추종 핵심 기술적 지표 4단 KPI
-    k1, k2, k3, k4 = st.columns(4)
-    k1.metric("일봉 기준 종가", f"{fmt_price(res['close'], currency)} {currency}", f"{res['pct_change']:+.2f}% ({res['date']})")
-    k2.metric("상대강도 RS (60일)", f"{res['rs_diff']:+.1f}%p", "강세 주도주 ✅" if res["rs_diff"] > 0 else "시장 대비 약세 ❌")
-    k3.metric(
-        "거래량 비율 (50일 평균比)",
-        f"{res['vol_ratio']*100:.0f}%",
-        "돌파 거래량 150%↑ 🔥" if res["breakout_vol"] else ("거래량 마름 💧" if res["vol_dry_up"] else "보통")
+    # 2) ETF CHECK 스타일 차트 (가격 | 캔들 | 수익률 + 1M 3M 6M YTD 1Y)
+    stock_fig = render_etfcheck_stock_chart(
+        res["df"],
+        currency=currency,
+        key_id=f"{key_prefix}_{target_code}",
+        buy_price=buy_price,
+        stop_price=stop_price,
+        target1_price=target1_price,
+        target_code=target_code,
+        reuters_code=val_info.get("reuters_code", ""),
+        pattern_hint=res["pattern_hint"],
+        show_refresh=True,
     )
-    k4.metric("12주 고점 대비", f"-{res['drawdown']:.1f}%", f"최대 베이스 깊이 {res['max_base_depth']:.1f}%")
 
-    ch_top1, ch_top2, ch_top3 = st.columns([2.2, 1.5, 1.1])
-    with ch_top1:
-        st.markdown(f"#### 📊 {stock_name} ({target_code}) 일봉 차트")
-    with ch_top2:
-        s_period_label = st.radio(
-            "기간", ["3개월", "6개월", "1년"], index=1, horizontal=True,
-            key=f"{key_prefix}_stk_period_{target_code}", label_visibility="collapsed"
-        )
-        s_days = 60 if s_period_label == "3개월" else (120 if s_period_label == "6개월" else 240)
-    with ch_top3:
-        if re.match(r"^\d{6}$", target_code):
-            st.link_button(
-                "🔗 네이버 증권 비교",
-                f"https://finance.naver.com/item/main.naver?code={target_code}",
-                width="stretch",
-            )
-        elif val_info.get("reuters_code"):
-            st.link_button(
-                "🔗 네이버 해외주식",
-                f"https://m.stock.naver.com/worldstock/stock/{val_info['reuters_code']}/total",
-                width="stretch",
-            )
-
-    render_naver_chart_summary_bar(res["df"], currency=currency, is_kr_index=False)
-    st.caption(f"🔎 **자동 패턴 보조 힌트:** {res['pattern_hint']} &nbsp;|&nbsp; **데이터 출처:** {res['source']} ({res['date']})")
-
-    stock_fig = draw_stock_chart(
-        res["df"], currency=currency, days=s_days,
-        buy_price=buy_price, stop_price=stop_price, target1_price=target1_price
-    )
-    st.plotly_chart(stock_fig, width="stretch")
-
-    with st.expander("✅ 네이버 증권 일별 시세 1:1 대조표 (최근 5거래일 원본 수치 보기)", expanded=False):
+    with st.expander("📋 일별 시세 1:1 대조표 (최근 5거래일 원본 수치)", expanded=False):
         st.dataframe(build_recent_verify_table(res["df"], currency=currency, is_kr_index=False), width="stretch", hide_index=True)
 
-    # 3) 예전 네이버금융 버전 기업실적분석 표 (연간 4개 + 분기 6개 · 16개 주요재무정보)
+    # 3) 구 네이버금융 버전 기업실적분석 표 (연간 4개 + 분기 6개 · 16개 주요재무정보)
     with st.spinner("기업실적분석(연간·분기 주요재무정보)을 불러오는 중..."):
         if re.match(r"^\d{6}$", target_code):
             fin_data = fetch_kr_classic_financials(target_code)
@@ -3849,13 +5025,14 @@ def render_stock_verification_workspace(
     else:
         st.info("ℹ️ 이 종목의 기업실적분석(재무제표) 데이터를 불러오지 못했습니다. (ETF·신규상장·일시적 통신 지연일 수 있습니다.)")
 
-    left_col, right_col = st.columns([1.25, 1])
+    left_col, right_col = st.columns([1.2, 1])
     with left_col:
-        st.subheader("✅ 매수 전 13개 필수 체크리스트")
-        m_sector = st.checkbox("4. [수동] 현재 돈이 몰리는 강세 업종(2번 목차 확인)에 속하는가?", value=True, key=f"{key_prefix}_m_sec_{target_code}")
-        m_watch = st.checkbox("6. [수동] 관심 종목 리스트에 미리 등록했고 등록 이유가 유효한가?", value=True, key=f"{key_prefix}_m_wat_{target_code}")
-        m_pattern = st.checkbox("9. [수동] 위 실제 차트에서 매수 패턴(CWH·VCP·DB·HTF·50일선 반등)이 완성됐는가?", value=False, key=f"{key_prefix}_m_pat_{target_code}")
-        m_reserve = st.checkbox("13. [수동] 증권 앱에 손절 예약 주문을 설정했는가(또는 설정할 예정인가)?", value=False, key=f"{key_prefix}_m_res_{target_code}")
+        st.markdown("#### ✅ 매수 전 13개 체크리스트")
+        with st.expander("수동 확인 항목 4개 체크하기", expanded=True):
+            m_sector = st.checkbox("4. 현재 돈이 몰리는 강세 업종에 속하는가?", value=True, key=f"{key_prefix}_m_sec_{target_code}")
+            m_watch = st.checkbox("6. 관심 종목 리스트에 등록했고 이유가 유효한가?", value=True, key=f"{key_prefix}_m_wat_{target_code}")
+            m_pattern = st.checkbox("9. 차트에서 매수 패턴(CWH·VCP·DB·HTF·50일선 반등)이 완성됐는가?", value=False, key=f"{key_prefix}_m_pat_{target_code}")
+            m_reserve = st.checkbox("13. 증권 앱에 손절 예약 주문을 설정했는가(예정 포함)?", value=False, key=f"{key_prefix}_m_res_{target_code}")
 
         peg_ok = (peg_val == 0.0) or (peg_val < 2.0)
         checklist_rows = [
@@ -3874,30 +5051,89 @@ def render_stock_verification_workspace(
             {"no": 13, "구분": "리스크 관리", "항목": "손절 예약 주문을 설정했는가?", "통과": m_reserve, "근거": "사용자 확인"},
         ]
 
-        chk_df = pd.DataFrame([
-            {"No": r["no"], "구분": r["구분"], "확인 항목": r["항목"], "판정": "✅" if r["통과"] else "❌", "근거": r["근거"]}
-            for r in checklist_rows
-        ])
-        st.dataframe(chk_df, width="stretch", hide_index=True, height=495)
+        pass_cnt = sum(1 for r in checklist_rows if r["통과"])
+        pass_pct = int(round(pass_cnt / len(checklist_rows) * 100))
+        all_ok = pass_cnt == len(checklist_rows)
+        verdict_pill = (
+            '<span class="ec-pass-pill">전 항목 통과 · 매수 가능</span>'
+            if all_ok
+            else f'<span class="ec-fail-pill">미충족 {len(checklist_rows) - pass_cnt}건 · 대기</span>'
+        )
+        chk_items_html = []
+        for r in checklist_rows:
+            p_badge = '<span class="ec-pass-pill">통과</span>' if r["통과"] else '<span class="ec-fail-pill">미달</span>'
+            chk_items_html.append(
+                f'<div class="ec-chk-row">'
+                f'<div class="ec-chk-info">'
+                f'<div class="ec-chk-q"><span class="ec-chk-cat">{r["no"]}. {r["구분"]}</span>{html_lib.escape(r["항목"])}</div>'
+                f'<div class="ec-chk-ev">{html_lib.escape(str(r["근거"]))}</div>'
+                f'</div>'
+                f'{p_badge}'
+                f'</div>'
+            )
+
+        st.markdown(
+            _clean_html(f"""
+            <div class="ec-chk-card">
+              <div class="ec-chk-head">
+                <span class="ec-chk-score">점검 결과 {pass_cnt} / {len(checklist_rows)}</span>
+                {verdict_pill}
+              </div>
+              <div class="ec-progress-track">
+                <div class="ec-progress-fill" style="width:{pass_pct}%;background:{'#1BB67C' if all_ok else '#F59E0B'}"></div>
+              </div>
+              {"".join(chk_items_html)}
+            </div>
+            """),
+            unsafe_allow_html=True,
+        )
 
     with right_col:
-        st.subheader("🛡️ 포지션 사이징 & 분할 매도")
-        st.info(f"""
-        * **기준 매수가:** {fmt_price(buy_price, currency)} {currency}
-        * **기계적 손절가 (-{stop_loss_pct}%):** **{fmt_price(stop_price, currency)} {currency}**
-        * **허용 손실액 ({risk_pct}%):** {max_risk_amt:,.0f} {currency}
-        * **PEG 비중 ({peg_val:.2f}):** {peg_desc}
-        * **최종 매수 수량:** **{final_shares:,}주** (투자금 {final_invest:,.0f} {currency})
-        ---
-        * **1차 매도 (+20–25%, 1/2):** **{fmt_price(buy_price*1.20, currency)} – {fmt_price(buy_price*1.25, currency)} {currency}** *(손절선 본전 상향)*
-        * **2차 매도 (1/4):** 추세 약화 신호 2–3개 출현 시
-        * **3차 매도 (잔여 전부):** 종가 **50일선({fmt_price(res['ma50'], currency)})** 이탈 시
-        """)
+        st.markdown("#### 🛡️ 포지션 사이징 & 분할 매도")
+        st.markdown(
+            _clean_html(f"""
+            <div class="ec-plan-card">
+              <div class="ec-plan-grid">
+                <div class="ec-plan-box">
+                  <div class="ec-plan-lbl">기준 매수가</div>
+                  <div class="ec-plan-val">{fmt_price(buy_price, currency)} {currency}</div>
+                </div>
+                <div class="ec-plan-box">
+                  <div class="ec-plan-lbl">기계적 손절가 (-{stop_loss_pct}%)</div>
+                  <div class="ec-plan-val" style="color:#F04452">{fmt_price(stop_price, currency)} {currency}</div>
+                </div>
+                <div class="ec-plan-box highlight">
+                  <div class="ec-plan-lbl">최종 매수 수량 ({peg_desc.split('(')[0].strip()})</div>
+                  <div class="ec-plan-val" style="color:#0D5C52">{final_shares:,}주</div>
+                </div>
+                <div class="ec-plan-box">
+                  <div class="ec-plan-lbl">투자금 (리스크 {max_risk_amt:,.0f}{currency})</div>
+                  <div class="ec-plan-val">{final_invest:,.0f} {currency}</div>
+                </div>
+              </div>
+              <div class="ec-step-list">
+                <div class="ec-step-item">
+                  <span class="ec-step-num">1</span>
+                  <div><b>1차 매도 (+20~25%, 물량 1/2):</b> {fmt_price(buy_price*1.20, currency)} – {fmt_price(buy_price*1.25, currency)} {currency} <i>(손절선 본전 상향)</i></div>
+                </div>
+                <div class="ec-step-item">
+                  <span class="ec-step-num">2</span>
+                  <div><b>2차 매도 (물량 1/4):</b> 추세 약화 신호 2~3개 동시 출현 시</div>
+                </div>
+                <div class="ec-step-item">
+                  <span class="ec-step-num">3</span>
+                  <div><b>3차 최종 매도 (잔여 전부):</b> 종가 기준 50일선({fmt_price(res['ma50'], currency)} {currency}) 이탈 시</div>
+                </div>
+              </div>
+            </div>
+            """),
+            unsafe_allow_html=True,
+        )
 
         user_memo = st.text_area(
-            "📝 분석 보고서에 넣을 메모 (선택)",
+            "📝 분석 보고서 메모 (선택)",
             placeholder="예: 업종 1등주, 50일선 지지 후 VCP 타이트 구간 형성 중",
-            height=85,
+            height=80,
             key=f"{key_prefix}_memo_{target_code}",
         )
 
@@ -3920,12 +5156,12 @@ def render_stock_verification_workspace(
             val_info=val_info, fin_data=fin_data
         )
 
-        st.subheader("📄 종목 분석 보고서 출력")
-        st.caption("HTML 보고서를 내려받아 브라우저에서 연 뒤 우측 상단 'PDF로 인쇄/저장'을 누르면 실제 차트+기업실적 포함 PDF가 저장됩니다.")
+        st.markdown("#### 📄 종목 분석 보고서 출력")
+        st.caption("HTML 보고서를 열어 'PDF로 인쇄/저장'을 누르면 차트·기업실적 포함 PDF가 저장됩니다.")
         b1, b2 = st.columns(2)
         with b1:
             st.download_button(
-                label="📥 차트 포함 보고서 (.html / PDF)",
+                label="📥 보고서 (.html / PDF)",
                 data=html_rep.encode("utf-8"),
                 file_name=f"report_{stock_name}_{res['date']}.html",
                 mime="text/html",
@@ -3935,7 +5171,7 @@ def render_stock_verification_workspace(
             )
         with b2:
             st.download_button(
-                label="📝 텍스트 보고서 (.md)",
+                label="📝 텍스트 (.md)",
                 data=md_rep.encode("utf-8"),
                 file_name=f"report_{stock_name}_{res['date']}.md",
                 mime="text/markdown",
@@ -3945,15 +5181,15 @@ def render_stock_verification_workspace(
 
 
 # =========================================================
-# [섹션 2] 날짜별 · 기간별 강세 업종 분석 (신규)
+# [섹션 2] 날짜별 · 기간별 강세 업종 분석
 # =========================================================
 if st.session_state["active_section"] == 2:
-    render_section_header(2, "날짜별 · 기간별 강세 업종 분석", "책 4장 기준 · 최근 10거래일 날짜별 강세 업종 + 1~3개월 주도 업종 순위")
+    render_section_header(2, "날짜별 · 기간별 강세 업종", "최근 10거래일 자금 유입 업종 + 1~3개월 주도 업종 순위")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 업종 분석을 진행할 수 없습니다.")
     else:
-        with st.spinner("주요 업종 대표 ETF 일봉 데이터를 불러와 날짜별 강세 업종을 계산하는 중..."):
+        with st.spinner("주요 업종 대표 ETF 일봉 데이터를 분석하는 중..."):
             sec_data = analyze_strong_sectors(
                 is_kr=is_korean_market,
                 mkt_ret_20=base_mkt["mkt_ret_20"],
@@ -3968,59 +5204,87 @@ if st.session_state["active_section"] == 2:
             daily_mat = sec_data["daily_matrix_df"]
             cum60_df = sec_data["cum60_df"]
 
-            # 상단 핵심 요약 카드 (3개월 1위, 1개월 1위, 당일 1위)
             top_3m = sum_df.sort_values("3개월(%)", ascending=False).iloc[0]
             top_1m = sum_df.sort_values("1개월(%)", ascending=False).iloc[0]
             top_1d = sum_df.sort_values("당일(%)", ascending=False).iloc[0]
             strong_cnt = int((sum_df["상태"] == "🔥 주도 강세").sum())
 
-            sc1, sc2, sc3, sc4 = st.columns(4)
-            sc1.metric("🏆 3개월 최강 업종", top_3m["업종"], f"{top_3m['3개월(%)']:+.1f}% (RS {top_3m['3개월 RS(%p)']:+.1f}%p)")
-            sc2.metric("🔥 1개월 최강 업종", top_1m["업종"], f"{top_1m['1개월(%)']:+.1f}%")
-            sc3.metric("⚡ 당일 최강 업종", top_1d["업종"], f"{top_1d['당일(%)']:+.2f}%")
-            sc4.metric("주도 강세 업종 수", f"{strong_cnt}개 / {len(sum_df)}개", "50일선 위 · 1M↑ · RS+")
+            render_kpi_grid([
+                {
+                    "label": "3개월 최강 업종",
+                    "value": str(top_3m["업종"]),
+                    "sub": f"{top_3m['3개월(%)']:+.1f}% (RS {top_3m['3개월 RS(%p)']:+.1f}%p)",
+                    "sub_color": "#F04452" if top_3m["3개월(%)"] >= 0 else "#3182F6",
+                },
+                {
+                    "label": "1개월 최강 업종",
+                    "value": str(top_1m["업종"]),
+                    "sub": f"{top_1m['1개월(%)']:+.1f}%",
+                    "sub_color": "#F04452" if top_1m["1개월(%)"] >= 0 else "#3182F6",
+                },
+                {
+                    "label": "당일 최강 업종",
+                    "value": str(top_1d["업종"]),
+                    "sub": f"{top_1d['당일(%)']:+.2f}%",
+                    "sub_color": "#F04452" if top_1d["당일(%)"] >= 0 else "#3182F6",
+                },
+                {
+                    "label": "주도 강세 업종",
+                    "value": f"{strong_cnt} / {len(sum_df)}개",
+                    "sub": "50일선 위 · 1M↑ · RS+",
+                    "color": "#0E7A56",
+                },
+            ])
 
             st.markdown("#### 📅 최근 10거래일 날짜별 강세 업종 TOP 3")
-            st.caption("매일 어떤 업종으로 자금이 쏠렸는지 날짜별로 한눈에 확인할 수 있습니다. (업종 대표 ETF 실제 종가 기준)")
-            st.dataframe(by_date_df, width="stretch", hide_index=True)
+            day_rows_html = []
+            for _, drow in by_date_df.iterrows():
+                dt_short = str(drow["날짜"])[5:].replace("-", "/") if len(str(drow["날짜"])) >= 10 else str(drow["날짜"])
+                r1 = html_lib.escape(str(drow.get("🥇 1위 강세 업종", "-")))
+                r2 = html_lib.escape(str(drow.get("🥈 2위 강세 업종", "-")))
+                r3 = html_lib.escape(str(drow.get("🥉 3위 강세 업종", "-")))
+                day_rows_html.append(
+                    f'<div class="ec-sec-day-row">'
+                    f'<span class="ec-sec-day-dt">{dt_short}</span>'
+                    f'<div class="ec-sec-day-pills">'
+                    f'<span class="ec-rank-pill r1">1위 {r1}</span>'
+                    f'<span class="ec-rank-pill">2위 {r2}</span>'
+                    f'<span class="ec-rank-pill">3위 {r3}</span>'
+                    f'</div></div>'
+                )
+            st.markdown(_clean_html(f'<div class="ec-sec-day-list">{"".join(day_rows_html)}</div>'), unsafe_allow_html=True)
 
             s_tab1, s_tab2, s_tab3 = st.tabs([
-                "🎨 날짜별 업종 등락률 히트맵 (최근 10일)",
-                "📊 1~3개월 주도 업종 전체 순위표",
-                "📈 최근 60거래일 상위 6개 업종 추이 차트",
+                "🎨 업종 히트맵 (10일)",
+                "📊 주도 업종 순위표",
+                "📈 상위 6개 업종 추이",
             ])
             with s_tab1:
-                st.caption("빨간색이 진할수록 해당 날짜에 강하게 오른 업종, 파란색이 진할수록 하락한 업종입니다. (3개월 강세순 정렬)")
-                st.plotly_chart(draw_sector_heatmap(daily_mat, sum_df["업종"].tolist()), width="stretch")
+                st.caption("빨간색일수록 강세, 파란색일수록 약세 업종입니다. (3개월 강세순 정렬)")
+                st.plotly_chart(draw_sector_heatmap(daily_mat, sum_df["업종"].tolist()), width="stretch", config=PLOTLY_TOUCH_CONFIG)
             with s_tab2:
-                st.caption("책 4장 원칙: 1~3개월 수익률 상위권이면서 50일선 위·지수 대비 RS 플러스인 업종에서 1등 종목을 찾으세요.")
-                st.dataframe(sum_df, width="stretch", hide_index=True, height=460)
+                st.caption("1~3개월 수익률 상위권 + 50일선 위 + RS 플러스 업종에서 1등 종목을 찾으세요.")
+                st.dataframe(sum_df, width="stretch", hide_index=True, height=440)
             with s_tab3:
                 top6 = sum_df["업종"].head(6).tolist()
-                st.caption(f"최근 3개월 누적 수익률 상위 6개 업종 비교: {', '.join(top6)}")
-                st.plotly_chart(draw_sector_trend_chart(cum60_df, top6), width="stretch")
+                st.caption(f"최근 3개월 상위 6개 업종: {', '.join(top6)}")
+                st.plotly_chart(draw_sector_trend_chart(cum60_df, top6), width="stretch", config=PLOTLY_TOUCH_CONFIG)
 
 
 # =========================================================
 # [섹션 3] 당일 종가 추세추종 후보 자동 추천 (KRX 전종목 시총·거래대금 연동)
 # =========================================================
 elif st.session_state["active_section"] == 3:
-    render_section_header(3, "당일 종가 추세추종 후보 자동 추천", "KRX 코스피·코스닥 전체 중 시가총액 · 거래대금 상위 자동 선별 → 추세추종 정밀 스캔")
+    render_section_header(3, "추세추종 후보 자동 추천", "시총·거래대금 상위 자동 선별 → 50·200일선 · RS · 돌파 거래량 정밀 스캔")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 스캔을 실행할 수 없습니다.")
     else:
-        st.info(
-            "💡 **KRX 전종목 연동 스캔 방식:** 코스피·코스닥 전체(약 2,500개)에서 ETF·스팩·우선주를 제외하고 "
-            "**최소 시가총액·최소 거래대금 기준을 통과한 종목 중 선택한 순위(거래대금/시총/복합) 상위 N개**를 뽑아 "
-            "50·200일선, 상대강도(RS), 베이스 깊이, 돌파 거래량을 정밀 검사합니다."
-        )
-
         if is_korean_market:
-            r1c1, r1c2, r1c3 = st.columns([2.1, 1.1, 1.2])
+            r1c1, r1c2 = st.columns([2, 1])
             with r1c1:
                 scan_mode = st.selectbox(
-                    "선별(정렬) 기준 선택",
+                    "선별(정렬) 기준",
                     [
                         "💰 거래대금 상위 (돈이 몰리는 종목 — 추천)",
                         "🏢 시가총액 상위 (대형·주도주)",
@@ -4032,43 +5296,40 @@ elif st.session_state["active_section"] == 3:
                 )
             with r1c2:
                 scope_label = st.selectbox(
-                    "대상 시장 범위",
+                    "시장 범위",
                     ["코스피 + 코스닥 전체", "코스피(KOSPI)만", "코스닥(KOSDAQ)만"],
                     key="kr_scope_select",
                     disabled=("직접 입력" in scan_mode),
                 )
                 market_scope = "ALL" if "전체" in scope_label else ("KOSPI" if "KOSPI" in scope_label else "KOSDAQ")
-            with r1c3:
-                max_scan_n = st.slider(
-                    "상위 검토 종목 수",
-                    min_value=20, max_value=150, value=50, step=10,
-                    disabled=("직접 입력" in scan_mode),
-                    help="KRX 필터 통과 종목 중 상위 N개를 추세추종 정밀 검사합니다. (50개 약 5~8초, 100개 약 12~15초)",
-                )
 
-            r2c1, r2c2, r2c3 = st.columns([1.4, 1.4, 1.6])
-            with r2c1:
-                min_mktcap_eok = st.number_input(
-                    "최소 시가총액 필터 (억원)",
-                    min_value=0, max_value=100000, value=3000, step=500,
-                    disabled=("직접 입력" in scan_mode),
-                    help="잡주 제외용. 예: 3,000억원 이상(중·대형주 중심), 1,000억원(중소형주 포함), 0(전체)",
-                )
-            with r2c2:
-                min_trdval_eok = st.number_input(
-                    "최소 당일 거래대금 필터 (억원)",
-                    min_value=0, max_value=5000, value=100, step=50,
-                    disabled=("직접 입력" in scan_mode),
-                    help="유동성 확보용. 예: 100억원 이상(기관·외국인 수급 종목)",
-                )
-            with r2c3:
-                st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-                run_scan_btn = st.button("🚀 KRX 시총·거래대금 상위 스캔 실행", type="primary", width="stretch")
+            with st.expander("⚙️ 상세 필터 설정 (종목 수 · 최소 시총 · 최소 거래대금)", expanded=False):
+                f1, f2, f3 = st.columns(3)
+                with f1:
+                    max_scan_n = st.slider(
+                        "상위 검토 종목 수",
+                        min_value=20, max_value=150, value=50, step=10,
+                        disabled=("직접 입력" in scan_mode),
+                        help="50개 약 5~8초, 100개 약 12~15초 소요",
+                    )
+                with f2:
+                    min_mktcap_eok = st.number_input(
+                        "최소 시가총액 (억원)",
+                        min_value=0, max_value=100000, value=3000, step=500,
+                        disabled=("직접 입력" in scan_mode),
+                    )
+                with f3:
+                    min_trdval_eok = st.number_input(
+                        "최소 거래대금 (억원)",
+                        min_value=0, max_value=5000, value=100, step=50,
+                        disabled=("직접 입력" in scan_mode),
+                    )
+            run_scan_btn = st.button("🚀 KRX 시총·거래대금 상위 스캔 실행", type="primary", width="stretch")
         else:
-            opt_c1, opt_c2, opt_c3 = st.columns([2.2, 1.2, 1.2])
+            opt_c1, opt_c2 = st.columns([2, 1])
             with opt_c1:
                 scan_mode = st.selectbox(
-                    "자동 스캔 대상 선택",
+                    "자동 스캔 대상",
                     [
                         "🔥 미국 S&P500·나스닥 대표 주도주 40개 자동 스캔",
                         "✏️ 내 관심 종목만 직접 입력해서 스캔",
@@ -4081,9 +5342,7 @@ elif st.session_state["active_section"] == 3:
                     min_value=20, max_value=40, value=40, step=10,
                     disabled=("직접 입력" in scan_mode),
                 )
-            with opt_c3:
-                st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-                run_scan_btn = st.button("🚀 자동 스캔 & 후보 추천 실행", type="primary", width="stretch")
+            run_scan_btn = st.button("🚀 미국 대표 주도주 스캔 실행", type="primary", width="stretch")
             market_scope, min_mktcap_eok, min_trdval_eok = "USA", 0, 0
 
         manual_input_str = ""
@@ -4167,11 +5426,11 @@ elif st.session_state["active_section"] == 3:
             relaxed_note = meta_info.get("relaxed_note", "")
 
             if tier == "KRX":
-                st.success(f"✅ **KRX 공식 전종목 데이터 연동 성공** (기준 영업일: {meta_info.get('trd_dd', base_mkt['date'])})")
+                st.caption(f"✅ KRX 공식 전종목 연동 · 기준일 {meta_info.get('trd_dd', base_mkt['date'])} · {meta_info.get('source_label', '')}")
             elif tier == "NAVER_MOBILE":
-                st.info(f"ℹ️ **2순위 네이버 모바일 시총·거래 상위 풀 사용:** {warn_reason}")
+                st.caption(f"ℹ️ 네이버 모바일 상위 풀 사용 · {warn_reason}")
             elif tier == "FALLBACK":
-                st.warning(f"⚠️ **자동 백업 풀로 스캔되었습니다:** {warn_reason}")
+                st.warning(f"⚠️ 자동 백업 풀로 스캔되었습니다: {warn_reason}")
 
             if relaxed_note:
                 st.caption(f"🔎 {relaxed_note}")
@@ -4180,102 +5439,139 @@ elif st.session_state["active_section"] == 3:
             c_watch = int((scan_df["판정"] == "2. 👀 관심 (돌파 임박)").sum())
             c_strong = int((scan_df["판정"] == "3. 📈 강세 추세 유지").sum())
 
-            st.caption(f"📌 스캔 출처: **{meta_info.get('source_label', '')}** (정밀 분석 완료: **{len(scan_df)}개 종목**)")
-            s1, s2, s3, s4 = st.columns(4)
-            s1.metric("🔥 돌파 매수 검토", f"{c_brk}개", "거래량 150%↑ · 고점 인접")
-            s2.metric("👀 돌파 임박 관심주", f"{c_watch}개", "50·200일선 위 · 좋은 베이스")
-            s3.metric("📈 강세 추세 유지", f"{c_strong}개", "50일선 위 · RS 플러스")
-            s4.metric("정밀 스캔 완료", f"{len(scan_df)}개", f"전체 모집단 {meta_info.get('total_universe', len(scan_df)):,}개")
+            render_kpi_grid([
+                {"label": "🔥 돌파 매수 검토", "value": f"{c_brk}개", "sub": "거래량 150%↑ · 고점 인접", "color": "#F04452"},
+                {"label": "👀 돌파 임박", "value": f"{c_watch}개", "sub": "50·200일선 위 · 좋은 베이스", "color": "#0E7A56"},
+                {"label": "📈 강세 추세 유지", "value": f"{c_strong}개", "sub": "50일선 위 · RS 플러스"},
+                {"label": "정밀 스캔 완료", "value": f"{len(scan_df)}개", "sub": f"모집단 {meta_info.get('total_universe', len(scan_df)):,}개"},
+            ])
 
-            flt_c1, flt_c2 = st.columns([1.8, 2.6])
-            with flt_c1:
-                only_top = st.checkbox("추천 후보(🔥 돌파 · 👀 돌파 임박 · 📈 강세)만 추려서 보기", value=True, key=f"only_top_{mkt_key}")
-            with flt_c2:
-                st.caption("👆 표에서 종목 **왼쪽 체크박스**를 누르거나 위 핵심 후보 버튼을 클릭하면 **아래에 정밀 검증 · 보고서가 바로 열립니다**.")
-
+            only_top = st.checkbox("추천 후보(돌파 · 임박 · 강세)만 추려서 보기", value=True, key=f"only_top_{mkt_key}")
             view_df = scan_df[scan_df["판정"] != "4. ⏸️ 조건 미달"] if only_top else scan_df
             if view_df.empty:
                 st.info("현재 선택한 필터에 해당하는 후보가 없어 전체 결과를 표시합니다.")
                 view_df = scan_df
             view_df = view_df.reset_index(drop=True)
 
-            # 핵심 우선 후보(🔥 돌파 · 👀 임박) 원클릭 바로가기 버튼 바 (최대 10개)
-            priority_df = view_df[view_df["판정"].str.startswith(("1.", "2."))].head(10)
             active_stock = st.session_state.get(f"scan_active_stock_{mkt_key}")
-            if not priority_df.empty:
-                st.caption("⚡ **핵심 우선 후보 원클릭 바로 검증** (🔥 돌파 · 👀 임박)")
-                p_cols = st.columns(min(len(priority_df), 5))
-                for idx_p, (_, prow) in enumerate(priority_df.iterrows()):
-                    icon_p = "🔥" if str(prow["판정"]).startswith("1.") else "👀"
-                    is_cur_p = bool(active_stock and active_stock.get("code") == prow["코드"])
-                    with p_cols[idx_p % 5]:
+            scan_run_id = st.session_state.get(f"scan_run_id_{mkt_key}", 0)
+            tbl_reset_id = st.session_state.get(f"scan_tbl_reset_{mkt_key}", 0)
+
+            res_tab_cards, res_tab_table = st.tabs(["📋 종목 카드 (모바일 최적)", "📊 상세 데이터 표 (PC 최적)"])
+
+            with res_tab_cards:
+                st.caption("종목을 선택하면 바로 아래에 실시간 시세 · 차트 · 기업실적 · 체크리스트가 열립니다.")
+                for idx_r, row in view_df.head(25).iterrows():
+                    sig_raw = str(row["판정"])
+                    if sig_raw.startswith("1."):
+                        s_cls, s_txt = "ec-tag-red", "돌파 매수"
+                    elif sig_raw.startswith("2."):
+                        s_cls, s_txt = "ec-tag-green", "돌파 임박"
+                    elif sig_raw.startswith("3."):
+                        s_cls, s_txt = "ec-tag-gold", "강세 유지"
+                    else:
+                        s_cls, s_txt = "ec-tag-soft", "조건 미달"
+
+                    fluc_v = float(row["등락률(%)"])
+                    fluc_clr = "#F04452" if fluc_v > 0 else ("#3182F6" if fluc_v < 0 else "#8B95A1")
+                    p_str = f"{fmt_price(float(row['당일종가']), currency)}{'원' if currency == '원' else ''}"
+                    if currency == "$":
+                        p_str = f"${p_str}"
+                    is_cur = bool(active_stock and active_stock.get("code") == row["코드"])
+                    pat_short = _short_pattern_hint(row["패턴 힌트"])
+                    mkt_short = _short_market_label(row["시장"])
+
+                    cc_left, cc_btn = st.columns([4.4, 1.1])
+                    with cc_left:
+                        st.markdown(
+                            _clean_html(f"""
+                            <div class="ec-cand-card {'active' if is_cur else ''}">
+                              <div class="ec-cand-left">
+                                <div class="ec-cand-top">
+                                  <span class="ec-cand-name">{html_lib.escape(str(row['종목명']))}</span>
+                                  <span class="ec-cand-code">{row['코드']} · {mkt_short}</span>
+                                  <span class="ec-tag {s_cls}">{s_txt}</span>
+                                </div>
+                                <div class="ec-cand-meta">
+                                  <span>RS <b>{row['상대강도RS(%p)']:+.1f}%p</b></span>
+                                  <span>거래량 <b>{row['거래량비율(%)']:.0f}%</b></span>
+                                  <span>고점比 <b>{row['고점대비(%)']:.1f}%</b></span>
+                                  <span>{pat_short}</span>
+                                </div>
+                              </div>
+                              <div class="ec-cand-right">
+                                <div class="ec-cand-price">{p_str}</div>
+                                <div class="ec-cand-chg" style="color:{fluc_clr}">{fluc_v:+.2f}%</div>
+                              </div>
+                            </div>
+                            """),
+                            unsafe_allow_html=True,
+                        )
+                    with cc_btn:
+                        st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
                         if st.button(
-                            f"{icon_p} {prow['종목명']}",
-                            key=f"qpick_{mkt_key}_{prow['코드']}",
-                            type="primary" if is_cur_p else "secondary",
+                            "분석중" if is_cur else "상세",
+                            key=f"card_pick_{mkt_key}_{scan_run_id}_{row['코드']}",
+                            type="primary" if is_cur else "secondary",
                             width="stretch",
                         ):
                             st.session_state[f"scan_active_stock_{mkt_key}"] = {
-                                "code": prow["코드"],
-                                "name": prow["종목명"],
-                                "market": prow["시장"],
+                                "code": row["코드"],
+                                "name": row["종목명"],
+                                "market": row["시장"],
                             }
                             st.rerun()
 
-            # 좌우 스크롤 없는 비율 최적화 추천 후보 테이블 + 행 클릭 즉시 검증
-            disp_df, col_cfg = build_compact_scan_display(view_df, is_kr=is_korean_market)
-            scan_run_id = st.session_state.get(f"scan_run_id_{mkt_key}", 0)
-            tbl_reset_id = st.session_state.get(f"scan_tbl_reset_{mkt_key}", 0)
-            tbl_key = f"scan_tbl_{mkt_key}_{scan_run_id}_{tbl_reset_id}_{int(only_top)}"
+            with res_tab_table:
+                st.caption("표에서 왼쪽 체크박스를 누르면 아래에 정밀 검증 화면이 바로 열립니다.")
+                disp_df, col_cfg = build_compact_scan_display(view_df, is_kr=is_korean_market)
+                tbl_key = f"scan_tbl_{mkt_key}_{scan_run_id}_{tbl_reset_id}_{int(only_top)}"
+                try:
+                    tbl_event = st.dataframe(
+                        disp_df,
+                        width="stretch",
+                        hide_index=True,
+                        height=430,
+                        on_select="rerun",
+                        selection_mode="single-row",
+                        column_config=col_cfg,
+                        key=tbl_key,
+                    )
+                    sel_rows = list(tbl_event.selection.rows) if (tbl_event and hasattr(tbl_event, "selection")) else []
+                except TypeError:
+                    st.dataframe(disp_df, width="stretch", hide_index=True, height=430, column_config=col_cfg)
+                    sel_rows = []
 
-            try:
-                tbl_event = st.dataframe(
-                    disp_df,
-                    width="stretch",
-                    hide_index=True,
-                    height=430,
-                    on_select="rerun",
-                    selection_mode="single-row",
-                    column_config=col_cfg,
-                    key=tbl_key,
-                )
-                sel_rows = list(tbl_event.selection.rows) if (tbl_event and hasattr(tbl_event, "selection")) else []
-            except TypeError:
-                # 구버전 Streamlit 폴백
-                st.dataframe(disp_df, width="stretch", hide_index=True, height=430, column_config=col_cfg)
-                sel_rows = []
+                prev_rows = st.session_state.get(f"scan_tbl_prev_{mkt_key}", [])
+                if sel_rows != prev_rows:
+                    st.session_state[f"scan_tbl_prev_{mkt_key}"] = list(sel_rows)
+                    if sel_rows and sel_rows[0] < len(view_df):
+                        chosen = view_df.iloc[sel_rows[0]]
+                        st.session_state[f"scan_active_stock_{mkt_key}"] = {
+                            "code": chosen["코드"],
+                            "name": chosen["종목명"],
+                            "market": chosen["시장"],
+                        }
+                    elif not sel_rows:
+                        st.session_state[f"scan_active_stock_{mkt_key}"] = None
 
-            prev_rows = st.session_state.get(f"scan_tbl_prev_{mkt_key}", [])
-            if sel_rows != prev_rows:
-                st.session_state[f"scan_tbl_prev_{mkt_key}"] = list(sel_rows)
-                if sel_rows and sel_rows[0] < len(view_df):
-                    chosen = view_df.iloc[sel_rows[0]]
-                    st.session_state[f"scan_active_stock_{mkt_key}"] = {
-                        "code": chosen["코드"],
-                        "name": chosen["종목명"],
-                        "market": chosen["시장"],
-                    }
-                elif not sel_rows:
-                    st.session_state[f"scan_active_stock_{mkt_key}"] = None
-
-            # 선택한 추천 종목이 있으면 표 바로 아래에 정밀 검증 · 기업실적 · 보고서 생성 즉시 표시!
             active_stock = st.session_state.get(f"scan_active_stock_{mkt_key}")
             if active_stock:
                 st.markdown(
-                    f"""
+                    _clean_html(f"""
                     <div class="inline-verify-banner">
                       <div>
-                        <div class="iv-title">🔍 선택 종목 즉시 정밀 검증 · 보고서 생성 — {active_stock['name']} ({active_stock['code']} · {active_stock['market']})</div>
-                        <div class="iv-sub">위 목록에서 다른 종목을 클릭하면 이 화면이 즉시 전환됩니다.</div>
+                        <div class="iv-title">🔍 선택 종목 즉시 정밀 검증 — {html_lib.escape(str(active_stock['name']))} ({active_stock['code']})</div>
+                        <div class="iv-sub">위 목록에서 다른 종목을 선택하면 즉시 전환됩니다.</div>
                       </div>
                     </div>
-                    """,
+                    """),
                     unsafe_allow_html=True,
                 )
                 ctrl1, ctrl2, ctrl3, ctrl4 = st.columns([1.3, 1.3, 1.1, 0.9])
                 with ctrl1:
                     inline_pivot = st.number_input(
-                        f"돌파 매수 기준가 (0=종가, {currency})",
+                        f"돌파 기준가 (0=종가, {currency})",
                         min_value=0.0, value=0.0,
                         key=f"inl_pivot_{mkt_key}_{active_stock['code']}",
                     )
@@ -4286,14 +5582,14 @@ elif st.session_state["active_section"] == 3:
                         key=f"inl_peg_{mkt_key}_{active_stock['code']}",
                     )
                 with ctrl3:
-                    st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
-                    if st.button("🔎 4번 화면으로 크게 보기", key=f"open_sec4_{mkt_key}_{active_stock['code']}", width="stretch"):
+                    st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                    if st.button("🔎 종목 검증 탭으로", key=f"open_sec4_{mkt_key}_{active_stock['code']}", width="stretch"):
                         st.session_state[f"selected_stock_{mkt_key}"] = active_stock["name"]
                         st.session_state[f"tab1_{mkt_key}_query"] = active_stock["name"]
-                        st.session_state["active_section"] = 4
+                        st.session_state["_nav_jump"] = 4
                         st.rerun()
                 with ctrl4:
-                    st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+                    st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
                     if st.button("✖️ 닫기", key=f"close_inl_{mkt_key}_{active_stock['code']}", width="stretch"):
                         st.session_state[f"scan_active_stock_{mkt_key}"] = None
                         st.session_state[f"scan_tbl_prev_{mkt_key}"] = []
@@ -4314,12 +5610,10 @@ elif st.session_state["active_section"] == 3:
                     peg_val=inline_peg,
                     key_prefix=f"inl_{mkt_key}",
                 )
-            else:
-                st.info("👆 위 추천 후보 표에서 종목의 **왼쪽 체크박스**를 클릭하면, 하단 검색 없이 이 자리에 **실시간 시세 · PER · 시가배당률 · 차트 · 기업실적분석 · 13개 체크리스트 · PDF 보고서**가 바로 열립니다.")
 
             preview_df = meta_info.get("preview_df", pd.DataFrame())
             if isinstance(preview_df, pd.DataFrame) and not preview_df.empty:
-                with st.expander(f"📋 1차 선별된 시총·거래대금 상위 {len(preview_df)}개 원본 목록 보기 ({meta_info.get('tier', '')})", expanded=False):
+                with st.expander(f"📋 1차 선별된 시총·거래대금 상위 {len(preview_df)}개 원본 목록 ({meta_info.get('tier', '')})", expanded=False):
                     disp_prev = preview_df[["code", "name", "market", "close", "fluc_rt", "mktcap_eok", "trdval_eok"]].rename(
                         columns={
                             "code": "코드", "name": "종목명", "market": "시장",
@@ -4329,26 +5623,27 @@ elif st.session_state["active_section"] == 3:
                     )
                     st.dataframe(disp_prev, width="stretch", hide_index=True)
         else:
-            st.info("👆 위 **[🚀 KRX 시총·거래대금 상위 스캔 실행]** 버튼을 누르시면 코스피·코스닥 전종목에서 시가총액·거래대금 상위 종목을 먼저 선별한 뒤 추세추종 후보를 자동으로 추천해 드립니다.")
+            st.info("👆 위 스캔 실행 버튼을 누르면 거래대금·시가총액 상위 종목 중 추세추종 조건을 충족하는 후보를 자동으로 찾아드립니다.")
 
 
 # =========================================================
 # [섹션 4] 종목명 검색 · 13개 조건 검증 · 보고서 출력
 # =========================================================
 elif st.session_state["active_section"] == 4:
-    render_section_header(4, "종목명 검색 · 실시간 · 기업실적분석 · 보고서", "실시간 시세 · PER · 시가배당률 · 구 네이버 기업실적분석 · PDF 보고서")
+    render_section_header(4, "종목 검증 · 기업실적 · 보고서", "실시간 시세 · ETF CHECK 차트 · 기업실적분석 · 13개 체크리스트")
 
     if base_mkt is None:
         st.error("시장 지수 데이터를 불러올 수 없어 종목 분석을 진행할 수 없습니다.")
     else:
         default_q = st.session_state.get(f"selected_stock_{mkt_key}", default_search)
-        c1, c2, c3 = st.columns([2.2, 1, 1])
-        with c1:
-            picked_stock = stock_search_widget("tab1", default_q)
-        with c2:
-            pivot_price = st.number_input(f"돌파 매수 기준가 (0=당일종가, {currency})", min_value=0.0, value=0.0)
-        with c3:
-            peg_val = st.number_input("PEG 수치 (Npay 증권 확인, 0=미입력)", min_value=0.0, max_value=10.0, value=0.0, step=0.1)
+        picked_stock = stock_search_widget("tab1", default_q)
+
+        with st.expander("⚙️ 돌파 매수 기준가 · PEG 비중 입력 (선택)", expanded=False):
+            p_c1, p_c2 = st.columns(2)
+            with p_c1:
+                pivot_price = st.number_input(f"돌파 매수 기준가 (0=당일종가, {currency})", min_value=0.0, value=0.0)
+            with p_c2:
+                peg_val = st.number_input("PEG 수치 (Npay 증권 확인, 0=미입력)", min_value=0.0, max_value=10.0, value=0.0, step=0.1)
 
         if picked_stock:
             render_stock_verification_workspace(
@@ -4371,14 +5666,13 @@ elif st.session_state["active_section"] == 4:
 # [섹션 5] 보유 종목 매도 · 추세 약화 · 천장 신호 점검
 # =========================================================
 elif st.session_state["active_section"] == 5:
-    render_section_header(5, "보유 종목 매도 · 추세 약화 · 천장 신호 점검", "손절선(-7–10%) · 20/50일선 · 5대 약화 신호 · 7대 천장 신호")
+    render_section_header(5, "보유 종목 매도 점검", "손절선(-7~10%) · 20/50일선 · 5대 약화 신호 · 7대 천장 신호")
 
-    hc1, hc2, hc3 = st.columns([2, 1, 1])
+    hold_picked = stock_search_widget("tab3", default_search)
+    hc1, hc2 = st.columns(2)
     with hc1:
-        hold_picked = stock_search_widget("tab3", default_search)
-    with hc2:
         entry_price = st.number_input(f"내 평균 매수가 ({currency})", min_value=0.0, value=0.0, key=f"hold_entry_{mkt_key}")
-    with hc3:
+    with hc2:
         hold_weeks = st.number_input("보유 기간 (주)", min_value=0, value=2, key=f"hold_weeks_{mkt_key}")
 
     if hold_picked and base_mkt is not None:
@@ -4386,19 +5680,43 @@ elif st.session_state["active_section"] == 5:
         if h_res:
             h_rt, h_val = render_realtime_valuation_panel(
                 hold_picked["code"], hold_picked["name"], currency, h_res["close"], h_res["pct_change"],
-                panel_key="sec5", df_fallback=h_res["df"]
+                panel_key="sec5", df_fallback=h_res["df"],
+                res_metrics=h_res, stock_mkt=hold_picked["market"],
             )
             cur_eval_price = h_rt["price"] if h_rt.get("ok") else h_res["close"]
             ref_entry = entry_price if entry_price > 0 else cur_eval_price
             profit_pct = (cur_eval_price - ref_entry) / ref_entry * 100
 
-            m1, m2, m3 = st.columns(3)
-            m1.metric("현재가 / 수익률", f"{fmt_price(cur_eval_price, currency)} {currency}", f"{profit_pct:+.2f}%" if entry_price > 0 else "평균 매수가 입력 시 계산")
-            m2.metric("20일선 / 50일선", fmt_price(h_res["ma20"], currency), f"50일선 {fmt_price(h_res['ma50'], currency)}")
-            m3.metric("감지된 경고 신호", f"약화 {len(h_res['weakness_signals'])}개", f"천장 {len(h_res['climax_signals'])}개")
+            p_clr = "#F04452" if profit_pct > 0 else ("#3182F6" if profit_pct < 0 else "#4E5968")
+            render_kpi_grid([
+                {
+                    "label": "평가 수익률",
+                    "value": f"{profit_pct:+.2f}%" if entry_price > 0 else "미입력",
+                    "sub": f"현재가 {fmt_price(cur_eval_price, currency)}{currency}",
+                    "color": p_clr if entry_price > 0 else "#8B95A1",
+                },
+                {
+                    "label": "20일 이동평균",
+                    "value": fmt_price(h_res["ma20"], currency),
+                    "sub": "위 유지" if h_res["close"] >= h_res["ma20"] else "이탈 주의",
+                    "sub_color": "#0E7A56" if h_res["close"] >= h_res["ma20"] else "#F04452",
+                },
+                {
+                    "label": "50일 이동평균",
+                    "value": fmt_price(h_res["ma50"], currency),
+                    "sub": "위 유지" if h_res["close"] >= h_res["ma50"] else "이탈 경고",
+                    "sub_color": "#0E7A56" if h_res["close"] >= h_res["ma50"] else "#F04452",
+                },
+                {
+                    "label": "감지된 경고 신호",
+                    "value": f"약화 {len(h_res['weakness_signals'])} / 천장 {len(h_res['climax_signals'])}",
+                    "sub": "자동 일봉 점검",
+                    "color": "#F04452" if (len(h_res["weakness_signals"]) >= 2 or len(h_res["climax_signals"]) >= 1) else "#0E7A56",
+                },
+            ])
 
             if entry_price > 0 and profit_pct <= -7.0:
-                st.error("🚨 [즉시 손절] 손절선(-7–-10%)에 도달했습니다. 감정 배제 후 기계적으로 매도하세요.")
+                st.error("🚨 [즉시 손절] 손절선(-7~-10%)에 도달했습니다. 감정 배제 후 기계적으로 매도하세요.")
             elif len(h_res["climax_signals"]) >= 2:
                 st.error("🚨 [천장 신호 2개 이상] 단계 무시, 보유 물량 즉시 정리 또는 전량 매도를 검토하세요.")
             elif h_res["close"] < h_res["ma50"]:
@@ -4406,38 +5724,48 @@ elif st.session_state["active_section"] == 5:
             elif len(h_res["weakness_signals"]) >= 4:
                 st.error("🚨 [추세 종료 임박] 추세 약화 신호가 4개 이상 동시 출현했습니다. 전량 정리를 검토하세요.")
             elif len(h_res["weakness_signals"]) >= 2:
-                st.warning("⚠️ [2차 매도 검토] 추세 약화 신호가 2–3개 동시 출현했습니다. 잔여 물량 1/2(초기 1/4) 매도를 실행하세요.")
+                st.warning("⚠️ [2차 매도 검토] 추세 약화 신호가 2~3개 동시 출현했습니다. 잔여 물량 1/2(초기 1/4) 매도를 실행하세요.")
             elif entry_price > 0 and profit_pct >= 20.0:
-                st.success("💰 [1차 수익 확정] +20–25% 구간 도달! 보유 물량의 1/2을 매도하고 나머지 손절선을 본전 이상으로 올리세요.")
+                st.success("💰 [1차 수익 확정] +20~25% 구간 도달! 보유 물량의 1/2을 매도하고 나머지 손절선을 본전 이상으로 올리세요.")
             elif hold_weeks <= 3 and profit_pct < 20.0 and h_res["close"] < h_res["ma20"]:
-                st.warning("⚠️ [초반 보유 기준선 이탈] 보유 1–3주·수익 20% 미만 상태에서 종가가 20일선을 이탈했습니다.")
+                st.warning("⚠️ [초반 보유 기준선 이탈] 보유 1~3주·수익 20% 미만 상태에서 종가가 20일선을 이탈했습니다.")
             else:
-                st.info("✅ 추세 유지 중입니다. '불안해서' 또는 '충분히 벌었으니까'라는 감정으로 미리 팔지 마세요.")
+                st.success("✅ 추세 유지 중입니다. 감정으로 미리 매도하지 말고 기준선을 지켜보세요.")
 
             w_col, c_col = st.columns(2)
             with w_col:
-                st.markdown("**📉 자동 점검: 추세 약화 신호 (5대 기준)**")
-                if h_res["weakness_signals"]:
-                    for sig in h_res["weakness_signals"]:
-                        st.write(f"- {sig}")
-                else:
-                    st.write("- 감지된 약화 신호 없음")
+                w_items = (
+                    "".join(f'<div class="ec-sig-item">• {html_lib.escape(str(sig))}</div>' for sig in h_res["weakness_signals"])
+                    if h_res["weakness_signals"]
+                    else '<div class="ec-sig-empty">감지된 약화 신호가 없습니다.</div>'
+                )
+                st.markdown(
+                    _clean_html(f'<div class="ec-sig-card"><div class="ec-sig-title">📉 추세 약화 신호 (5대 기준)</div>{w_items}</div>'),
+                    unsafe_allow_html=True,
+                )
             with c_col:
-                st.markdown("**🏔️ 자동 점검: 천장 신호 (7대 기준)**")
-                if h_res["climax_signals"]:
-                    for sig in h_res["climax_signals"]:
-                        st.write(f"- {sig}")
-                else:
-                    st.write("- 감지된 천장 신호 없음")
+                c_items = (
+                    "".join(f'<div class="ec-sig-item">• {html_lib.escape(str(sig))}</div>' for sig in h_res["climax_signals"])
+                    if h_res["climax_signals"]
+                    else '<div class="ec-sig-empty">감지된 천장 신호가 없습니다.</div>'
+                )
+                st.markdown(
+                    _clean_html(f'<div class="ec-sig-card"><div class="ec-sig-title">🏔️ 천장 신호 (7대 기준)</div>{c_items}</div>'),
+                    unsafe_allow_html=True,
+                )
 
-            st.markdown(f"#### 📊 {hold_picked['name']} ({hold_picked['code']}) 보유 종목 추세 점검 차트")
-            render_naver_chart_summary_bar(h_res["df"], currency=currency, is_kr_index=False)
-            st.plotly_chart(
-                draw_stock_chart(h_res["df"], currency=currency, days=120, buy_price=entry_price if entry_price > 0 else None),
-                width="stretch"
+            render_etfcheck_stock_chart(
+                h_res["df"],
+                currency=currency,
+                key_id=f"sec5_{hold_picked['code']}",
+                buy_price=entry_price if entry_price > 0 else None,
+                target_code=hold_picked["code"],
+                reuters_code=h_val.get("reuters_code", ""),
+                pattern_hint=h_res["pattern_hint"],
+                show_refresh=True,
             )
 
-            with st.expander("📊 보유 종목 기업실적분석 (구 네이버금융 버전) 펼쳐보기", expanded=False):
+            with st.expander("📊 보유 종목 기업실적분석 (구 네이버금융 버전)", expanded=False):
                 h_fin = (
                     fetch_kr_classic_financials(hold_picked["code"])
                     if re.match(r"^\d{6}$", hold_picked["code"])
