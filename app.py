@@ -26,29 +26,29 @@ st.markdown("""
   @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
 
   :root {
-    --ec-bg: #F7F8FA;
+    --ec-bg: #F6F7F9;
     --ec-surface: #FFFFFF;
-    --ec-surface-soft: #F2F4F6;
-    --ec-border: #ECEFF3;
-    --ec-border-strong: #DCE1E8;
+    --ec-surface-soft: #EFF2F5;
+    --ec-border: #E8ECEF;
+    --ec-border-strong: #D5DCE4;
     --ec-text: #191F28;
     --ec-text-sec: #4E5968;
-    --ec-text-muted: #8B95A1;
-    --ec-brand-dark: #0D5C52;
-    --ec-brand: #1BB67C;
-    --ec-brand-hover: #159E6A;
-    --ec-brand-soft: #E9F8F1;
-    --ec-up: #F04452;
-    --ec-up-soft: #FFF0F1;
-    --ec-dn: #3182F6;
+    --ec-text-muted: #7B8594;
+    --ec-brand-dark: #0E6F56;
+    --ec-brand: #129A74;
+    --ec-brand-hover: #0E8262;
+    --ec-brand-soft: #EDF9F4;
+    --ec-up: #E03E4E;
+    --ec-up-soft: #FFF1F2;
+    --ec-dn: #2B72E6;
     --ec-dn-soft: #EFF6FF;
-    --ec-gold: #F5C242;
+    --ec-gold: #E5A91F;
     --ec-gold-text: #8A5A00;
-    --ec-gold-soft: #FFF8E1;
+    --ec-gold-soft: #FFFBEB;
     --ec-radius-lg: 16px;
     --ec-radius-md: 12px;
     --ec-radius-sm: 8px;
-    --ec-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    --ec-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
   }
 
   html, body, [class*="css"], .stApp {
@@ -62,9 +62,33 @@ st.markdown("""
     overflow-x: clip;
   }
 
+  /* 전체 페이지 통일된 헤딩 스케일 (Streamlit 기본 과대 폰트 차단) */
+  [data-testid="stMarkdownContainer"] h2 {
+    font-size: 1.08rem !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--ec-text) !important;
+    margin: 0.4rem 0 0.25rem 0 !important;
+  }
+  [data-testid="stMarkdownContainer"] h3 {
+    font-size: 1.0rem !important;
+    font-weight: 800 !important;
+    line-height: 1.35 !important;
+    color: var(--ec-text) !important;
+    margin: 0.5rem 0 0.3rem 0 !important;
+  }
+  [data-testid="stMarkdownContainer"] h4 {
+    font-size: 0.94rem !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    color: var(--ec-text) !important;
+    margin: 0.6rem 0 0.35rem 0 !important;
+  }
+
   /* Streamlit 기본 상단 헤더 최소화 (사이드바 토글 유지) */
   header[data-testid="stHeader"] {
-    background: rgba(247, 248, 250, 0.85) !important;
+    background: rgba(246, 247, 249, 0.88) !important;
     backdrop-filter: blur(8px);
     height: 2.6rem !important;
   }
@@ -87,8 +111,8 @@ st.markdown("""
     background: var(--ec-surface);
     border: 1px solid var(--ec-border);
     border-radius: var(--ec-radius-lg);
-    padding: 16px 20px 14px 20px;
-    margin-bottom: 12px;
+    padding: 15px 20px 13px 20px;
+    margin-bottom: 10px;
     box-shadow: var(--ec-shadow);
     text-align: center;
   }
@@ -96,17 +120,17 @@ st.markdown("""
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     line-height: 1.1;
   }
   .ec-wordmark-a {
-    font-size: 1.55rem;
+    font-size: 1.44rem;
     font-weight: 900;
     letter-spacing: -0.04em;
     color: var(--ec-brand-dark);
   }
   .ec-wordmark-b {
-    font-size: 1.55rem;
+    font-size: 1.44rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--ec-brand);
@@ -116,14 +140,14 @@ st.markdown("""
     align-items: center;
     justify-content: center;
     gap: 6px;
-    margin-top: 5px;
-    font-size: 0.82rem;
+    margin-top: 4px;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--ec-text-muted);
   }
   .ec-live-dot {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: var(--ec-brand);
     display: inline-block;
@@ -133,7 +157,7 @@ st.markdown("""
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
   }
   .ec-chip-soft {
     display: inline-flex;
@@ -141,7 +165,7 @@ st.markdown("""
     gap: 4px;
     background: var(--ec-surface-soft);
     color: var(--ec-text-sec);
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     font-weight: 600;
     padding: 3px 9px;
     border-radius: 999px;
@@ -183,7 +207,14 @@ st.markdown("""
     margin: 0 !important;
   }
 
-  /* 1) 메인 4탭 네비게이션 필 바 */
+  /* 1) 메인 4탭 네비게이션 필 바 (선명하고 또렷한 핵심 목차) */
+  .ec-nav-caption {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ec-text-muted);
+    letter-spacing: 0.02em;
+    margin: 10px 0 4px 2px;
+  }
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"],
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] > div,
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] [data-testid="stRadio"],
@@ -195,10 +226,12 @@ st.markdown("""
   .element-container:has(.ec-seg-nav) + .element-container div[role="radiogroup"] {
     display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
-    gap: 4px !important;
-    background: var(--ec-surface-soft) !important;
-    padding: 4px !important;
-    border-radius: 13px !important;
+    gap: 5px !important;
+    background: var(--ec-surface) !important;
+    border: 1.5px solid var(--ec-border-strong) !important;
+    padding: 5px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.05) !important;
     width: 100% !important;
   }
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
@@ -206,7 +239,7 @@ st.markdown("""
   .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"],
   .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"] {
     margin: 0 !important;
-    padding: 10px 4px !important;
+    padding: 11px 4px !important;
     border-radius: 10px !important;
     display: flex !important;
     justify-content: center !important;
@@ -218,9 +251,9 @@ st.markdown("""
   }
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label p,
   .element-container:has(.ec-seg-nav) + .element-container label p {
-    font-size: 0.9rem !important;
+    font-size: 0.92rem !important;
     font-weight: 700 !important;
-    color: var(--ec-text-sec) !important;
+    color: #333D4B !important;
     text-align: center !important;
     margin: 0 !important;
     white-space: nowrap !important;
@@ -229,14 +262,14 @@ st.markdown("""
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"],
   .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"]:has(input:checked),
   .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"][data-selected="true"] {
-    background: var(--ec-surface) !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+    background: var(--ec-brand) !important;
+    box-shadow: 0 2px 8px rgba(18, 154, 116, 0.28) !important;
   }
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"]:has(input:checked) p,
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"][data-selected="true"] p,
   .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"]:has(input:checked) p,
   .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"][data-selected="true"] p {
-    color: var(--ec-brand-dark) !important;
+    color: #FFFFFF !important;
     font-weight: 800 !important;
   }
 
@@ -403,20 +436,21 @@ st.markdown("""
     font-weight: 800 !important;
   }
 
-  /* ── 미니멀 섹션 헤더 ── */
+  /* ── 미니멀 섹션 헤더 (통일된 정갈한 크기) ── */
   .ec-sec-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 4px 12px;
-    margin: 18px 0 10px 0;
+    gap: 4px 10px;
+    margin: 14px 0 9px 0;
     padding: 0 2px;
   }
   .ec-sec-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
+    min-width: 0;
   }
   .ec-sec-pill {
     display: inline-flex;
@@ -424,88 +458,107 @@ st.markdown("""
     justify-content: center;
     background: var(--ec-brand-soft);
     color: var(--ec-brand-dark);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 800;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 6px;
     flex-shrink: 0;
+    letter-spacing: 0.02em;
   }
   .ec-sec-title {
-    font-size: 1.14rem;
-    font-weight: 800;
-    color: var(--ec-text);
-    letter-spacing: -0.02em;
-    margin: 0;
+    font-size: 1.04rem !important;
+    font-weight: 800 !important;
+    color: var(--ec-text) !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
   }
   .ec-sec-sub {
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     color: var(--ec-text-muted);
     font-weight: 500;
+    line-height: 1.35;
   }
 
-  /* ── 시장 지수 카드 (ETF CHECK 클린 화이트 스타일) ── */
+  /* ── 시장 지수 카드 (차분하고 가독성 높은 ETF CHECK 스타일) ── */
   .ec-mkt-card {
     background: var(--ec-surface);
     border: 1px solid var(--ec-border);
     border-radius: var(--ec-radius-lg);
-    padding: 16px 18px;
+    padding: 15px 16px;
     margin-bottom: 10px;
     box-shadow: var(--ec-shadow);
+    overflow: hidden;
   }
   .ec-mkt-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 6px 8px;
     margin-bottom: 6px;
   }
   .ec-mkt-name-wrap {
     display: flex;
     align-items: baseline;
-    gap: 7px;
+    gap: 6px;
+    min-width: 0;
   }
   .ec-mkt-name {
-    font-size: 1.08rem;
+    font-size: 1.04rem;
     font-weight: 800;
     color: var(--ec-text);
     letter-spacing: -0.02em;
   }
   .ec-mkt-date {
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     color: var(--ec-text-muted);
     font-weight: 500;
+    white-space: nowrap;
   }
   .mkt-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
+    gap: 5px;
+    padding: 4px 9px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 700;
     white-space: nowrap;
+    max-width: 100%;
   }
-  .badge-green  { background: #E9F8F1; color: #0E7A56; }
-  .badge-yellow { background: #FFF8E1; color: #9A6700; }
-  .badge-orange { background: #FFF1E6; color: #C2410C; }
-  .badge-red    { background: #FFF0F1; color: #D92D3A; }
+  .mkt-badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .badge-green  { background: #EDF9F4; color: #0E6F56; }
+  .badge-green  .mkt-badge-dot { background: #129A74; }
+  .badge-yellow { background: #FEF9E7; color: #8A5A00; }
+  .badge-yellow .mkt-badge-dot { background: #D99B00; }
+  .badge-orange { background: #FFF4ED; color: #9A3412; }
+  .badge-orange .mkt-badge-dot { background: #EA580C; }
+  .badge-red    { background: #F5F6F8; color: #333D4B; border: 1px solid #E2E6EC; }
+  .badge-red    .mkt-badge-dot { background: #E03E4E; }
 
   .ec-mkt-price-row {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 7px;
+    margin-bottom: 11px;
   }
   .ec-mkt-price {
-    font-size: 1.62rem;
+    font-size: 1.54rem;
     font-weight: 800;
     color: var(--ec-text);
     letter-spacing: -0.03em;
     line-height: 1.15;
   }
-  .ec-chg-up { color: var(--ec-up); font-weight: 700; font-size: 0.94rem; }
-  .ec-chg-dn { color: var(--ec-dn); font-weight: 700; font-size: 0.94rem; }
-  .ec-chg-flat { color: var(--ec-text-muted); font-weight: 700; font-size: 0.94rem; }
+  .ec-chg-up { color: var(--ec-up); font-weight: 700; font-size: 0.9rem; }
+  .ec-chg-dn { color: var(--ec-dn); font-weight: 700; font-size: 0.9rem; }
+  .ec-chg-flat { color: var(--ec-text-muted); font-weight: 700; font-size: 0.9rem; }
 
   /* 3컬럼 수평 메트릭 스트립 (모바일에서도 3열 유지!) */
   .ec-tri-grid {
@@ -523,20 +576,20 @@ st.markdown("""
   .ec-tri-item.center { text-align: center; }
   .ec-tri-item.right { text-align: right; }
   .ec-tri-lbl {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--ec-text-muted);
     font-weight: 600;
     margin-bottom: 3px;
     white-space: nowrap;
   }
   .ec-tri-val {
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 800;
     color: var(--ec-text);
     line-height: 1.25;
   }
   .ec-tri-sub {
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--ec-text-sec);
     margin-top: 2px;
     font-weight: 500;
@@ -544,22 +597,155 @@ st.markdown("""
 
   .ec-mkt-foot {
     display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.45;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #F6F7F9;
+    border: 1px solid #ECEFF3;
+    color: #333D4B;
+  }
+  .ec-ftd-pill {
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-top: 1px;
+  }
+  .ec-ftd-pill.ok {
+    background: #EDF9F4;
+    color: #0E6F56;
+  }
+  .ec-ftd-pill.warn {
+    background: #FFF1F2;
+    color: #B42334;
+  }
+
+  /* ── 차트 상단 매매 기준가 요약 칩 (차트 내부 겹침 완전 방지) ── */
+  .ec-ref-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 4px 0 8px 0;
+  }
+  .ec-ref-chip {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 10px;
+    padding: 7px 9px;
+    text-align: center;
+  }
+  .ec-ref-lbl {
+    font-size: 0.69rem;
+    font-weight: 600;
+    color: var(--ec-text-muted);
+    margin-bottom: 2px;
+  }
+  .ec-ref-val {
+    font-size: 0.84rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ec-text);
+  }
+
+  /* ── 날짜별 업종 히트맵 (한글 날짜 · 파스텔 고가독성 · 좌측 업종 고정) ── */
+  .ec-hm-wrap {
+    background: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: var(--ec-radius-lg);
+    padding: 13px 14px;
+    box-shadow: var(--ec-shadow);
+    margin: 6px 0 12px 0;
+  }
+  .ec-hm-legend {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 0.8rem;
+    margin-bottom: 9px;
+    font-size: 0.74rem;
+    color: var(--ec-text-muted);
+  }
+  .ec-hm-scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     font-weight: 600;
-    padding: 8px 11px;
+  }
+  .ec-hm-sw {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .ec-hm-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--ec-border);
     border-radius: 10px;
+    background: #FFFFFF;
   }
-  .ec-mkt-foot.ok {
-    background: #F4F9F7;
-    color: var(--ec-brand-dark);
+  table.ec-hm-tbl {
+    width: 100%;
+    min-width: 580px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
   }
-  .ec-mkt-foot.warn {
-    background: var(--ec-up-soft);
-    color: #C81E2B;
+  table.ec-hm-tbl thead th {
+    background: #F6F7F9;
+    color: #4E5968;
+    font-weight: 700;
+    text-align: center;
+    padding: 7px 4px;
+    border-bottom: 1px solid #E2E7EE;
+    white-space: nowrap;
+  }
+  table.ec-hm-tbl th.hm-sticky-h {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    background: #F6F7F9 !important;
+    text-align: left;
+    padding-left: 10px;
+    min-width: 92px;
+    width: 92px;
+    border-right: 1.5px solid #DCE1E8;
+  }
+  table.ec-hm-tbl tbody th.hm-sec {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #FFFFFF !important;
+    color: #191F28;
+    font-weight: 700;
+    text-align: left;
+    padding: 6px 8px 6px 10px;
+    min-width: 92px;
+    width: 92px;
+    border-right: 1.5px solid #DCE1E8;
+    border-bottom: 1px solid #F1F3F6;
+    white-space: nowrap;
+  }
+  table.ec-hm-tbl tbody td {
+    text-align: center;
+    padding: 6px 3px;
+    min-width: 48px;
+    border-bottom: 1px solid #FFFFFF;
+    border-right: 1px solid #FFFFFF;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  table.ec-hm-tbl tbody tr:last-child th,
+  table.ec-hm-tbl tbody tr:last-child td {
+    border-bottom: none;
   }
 
   /* ── ETF CHECK 종목 히어로 카드 (실시간 시세 · 뱃지 · 3단 핵심지표 · 밸류에이션) ── */
@@ -1985,7 +2171,7 @@ def render_section_header(num: int, title: str, subtitle: str = ""):
         <div class="ec-sec-head">
           <div class="ec-sec-left">
             <span class="ec-sec-pill">STEP {num}</span>
-            <h2 class="ec-sec-title">{title}</h2>
+            <div class="ec-sec-title">{title}</div>
           </div>
           {sub_html}
         </div>
@@ -3506,14 +3692,14 @@ def analyze_strong_sectors(is_kr: bool, mkt_ret_20: float, mkt_ret_60: float):
 
 def draw_sector_trend_chart(cum60_df: pd.DataFrame, top_sectors: list):
     fig = go.Figure()
-    palette = ["#1BB67C", "#F04452", "#3182F6", "#F59E0B", "#0D5C52", "#8B95A1"]
+    palette = ["#129A74", "#E03E4E", "#2B72E6", "#E5A91F", "#0E6F56", "#7B8594"]
     for i, sec in enumerate(top_sectors[:6]):
         if sec not in cum60_df.columns:
             continue
         s = cum60_df[sec].dropna()
         fig.add_trace(go.Scatter(
             x=s.index, y=s.values, name=sec, mode="lines",
-            line=dict(width=2.2, color=palette[i % len(palette)]),
+            line=dict(width=2.1, color=palette[i % len(palette)]),
             hovertemplate=f"<b>{sec}</b>: %{{y:+.2f}}%<extra></extra>",
         ))
     fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1)
@@ -3523,45 +3709,84 @@ def draw_sector_trend_chart(cum60_df: pd.DataFrame, top_sectors: list):
         plot_bgcolor="#FFFFFF",
         paper_bgcolor="#FFFFFF",
         font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
-        margin=dict(l=6, r=8, t=42, b=24),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5, font=dict(size=11)),
+        margin=dict(l=6, r=50, t=44, b=34),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0.0, font=dict(size=10.5)),
         hovermode="x unified",
+        hoverlabel=dict(bgcolor="rgba(255,255,255,0.96)", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11)),
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%m/%d", showgrid=False, linecolor="#ECEFF3")
-    fig.update_yaxes(side="right", ticksuffix="%", showgrid=True, gridcolor="#EEF1F5", griddash="dot", automargin=True)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%m/%d", nticks=5, automargin=False, showgrid=False, linecolor="#ECEFF3")
+    fig.update_yaxes(side="right", ticksuffix="%", automargin=False, showgrid=True, gridcolor="#EEF1F5", griddash="dot")
     return fig
 
 
-def draw_sector_heatmap(daily_matrix_df: pd.DataFrame, ordered_sectors: list):
-    """날짜별(가로) × 업종별(세로) 강세/약세 등락률 히트맵"""
+def _hm_cell_style(val) -> tuple:
+    """파스텔 톤 + 고가독성 텍스트 색상 반환 (배경색, 글자색)"""
+    if pd.isna(val):
+        return "#F9FAFB", "#9AA3B0"
+    v = float(val)
+    if v >= 3.0:
+        return "#FECDD3", "#9F1239"
+    if v >= 1.5:
+        return "#FFE4E6", "#BE123C"
+    if v > 0.2:
+        return "#FFF1F2", "#C81E3A"
+    if v <= -3.0:
+        return "#BFDBFE", "#1E3A8A"
+    if v <= -1.5:
+        return "#DBEAFE", "#1E40AF"
+    if v < -0.2:
+        return "#EFF6FF", "#2563EB"
+    return "#F8F9FA", "#6B7684"
+
+
+def build_sector_heatmap_html(daily_matrix_df: pd.DataFrame, ordered_sectors: list) -> str:
+    """날짜별(가로·한글 MM/DD) × 업종별(세로·좌측고정) 파스텔 고가독성 히트맵 HTML 표"""
     cols = [c for c in ordered_sectors if c in daily_matrix_df.columns]
+    # 최신 날짜가 오른쪽에 오도록 시간순 정렬
     mat = daily_matrix_df[cols].iloc[::-1].T
-    z_vals = mat.values
-    text_vals = [[f"{v:+.1f}%" if pd.notna(v) else "-" for v in row] for row in z_vals]
+    # 날짜 라벨: 12월 23일 -> 12/23 (영문 월 표기 완전 배제)
+    date_labels = []
+    for d in mat.columns:
+        ds = str(d)
+        if len(ds) >= 10 and "-" in ds:
+            mm, dd = ds[5:7], ds[8:10]
+            date_labels.append(f"{int(mm)}/{int(dd)}")
+        else:
+            date_labels.append(ds)
 
-    fig = go.Figure(data=go.Heatmap(
-        z=z_vals,
-        x=[d[5:] for d in mat.columns],
-        y=mat.index.tolist(),
-        text=text_vals,
-        texttemplate="%{text}",
-        textfont=dict(size=10.5),
-        colorscale=[[0.0, "#3182F6"], [0.5, "#F7F8FA"], [1.0, "#F04452"]],
-        zmid=0, zmin=-4.0, zmax=4.0,
-        colorbar=dict(title="", ticksuffix="%", thickness=10, len=0.75),
-        hovertemplate="업종: <b>%{y}</b><br>날짜: %{x}<br>등락률: <b>%{text}</b><extra></extra>",
-    ))
-    fig.update_layout(
-        height=max(390, len(cols) * 27 + 80),
-        dragmode=False,
-        plot_bgcolor="#FFFFFF",
-        paper_bgcolor="#FFFFFF",
-        font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#191F28"),
-        margin=dict(l=4, r=4, t=26, b=16),
-        yaxis=dict(autorange="reversed", automargin=True),
-        xaxis=dict(side="top", tickfont=dict(size=10.5)),
-    )
-    return fig
+    head_ths = ['<th class="hm-sticky-h">업종 (3M순)</th>'] + [f"<th>{dl}</th>" for dl in date_labels]
+    body_trs = []
+    for sec_name, row in mat.iterrows():
+        cells = [f'<th class="hm-sec">{html_lib.escape(str(sec_name))}</th>']
+        for val in row.values:
+            bg, fg = _hm_cell_style(val)
+            txt = f"{float(val):+.1f}%" if pd.notna(val) else "-"
+            cells.append(f'<td style="background:{bg};color:{fg}">{txt}</td>')
+        body_trs.append(f"<tr>{''.join(cells)}</tr>")
+
+    raw_html = f"""
+    <div class="ec-hm-wrap">
+      <div class="ec-hm-legend">
+        <span>최근 10거래일 등락률 (좌우 스크롤 가능)</span>
+        <span class="ec-hm-scale">
+          하락
+          <span class="ec-hm-sw" style="background:#BFDBFE"></span>
+          <span class="ec-hm-sw" style="background:#EFF6FF"></span>
+          <span class="ec-hm-sw" style="background:#F8F9FA;border:1px solid #E5E8EB"></span>
+          <span class="ec-hm-sw" style="background:#FFF1F2"></span>
+          <span class="ec-hm-sw" style="background:#FECDD3"></span>
+          상승
+        </span>
+      </div>
+      <div class="ec-hm-scroll">
+        <table class="ec-hm-tbl">
+          <thead><tr>{''.join(head_ths)}</tr></thead>
+          <tbody>{''.join(body_trs)}</tbody>
+        </table>
+      </div>
+    </div>
+    """
+    return _clean_html(raw_html)
 
 
 # =========================================================
@@ -3727,19 +3952,19 @@ def analyze_market(index_ticker: str, dist_window: int = 25, include_stalling: b
     passed = sum([above_ma50, slope_ma50, slope_ma200])
 
     if passed == 3 and dist_days <= 2:
-        status, badge_cls = "🟢 건강한 시장 (정상 매수 가능)", "badge-green"
+        status, badge_cls = "강세 · 정상 매수", "badge-green"
         action = "3대 조건 충족 · 대량 매도일 2회 이하 → 정상 매수 진행"
     elif dist_days >= 6 or passed <= 1:
-        status, badge_cls = "🔴 위험 / 휴식 구간 (매수 중단)", "badge-red"
+        status, badge_cls = "휴식 · 매수 중단", "badge-red"
         action = "신규 매수 중단 · 보유 물량 축소 후 새 FTD 복귀 대기"
     elif dist_days >= 4:
-        status, badge_cls = "🟠 경고 (기관 매도 누적)", "badge-orange"
+        status, badge_cls = "경고 · 비중 축소", "badge-orange"
         action = "신규 매수 중단 · 약한 종목 선별 축소 및 현금 확대"
     elif passed == 2 or dist_days == 3:
-        status, badge_cls = "🟡 주의 / 신중 접근 (소액)", "badge-yellow"
+        status, badge_cls = "주의 · 소액 대응", "badge-yellow"
         action = "신규 매수 자제(소액 대응) · 보유 종목 약화 여부 점검"
     else:
-        status, badge_cls = "🟡 보수적 접근 필요", "badge-yellow"
+        status, badge_cls = "관망 · 보수 접근", "badge-yellow"
         action = "방향성 확인 전까지 보수적 대응"
 
     mkt_ret_20 = (float(latest["Close"]) / float(df["Close"].iloc[-21]) - 1) * 100
@@ -3913,7 +4138,6 @@ def build_kr_hover_texts(sub_df: pd.DataFrame, currency: str, is_kr_index: bool 
     candle_hover = []
     vol_hover = []
     for dt, r in sub_df.iterrows():
-        d_str = dt.strftime("%Y-%m-%d")
         pct = float(r["PctChange"] * 100) if pd.notna(r["PctChange"]) else 0.0
         if is_kr_index:
             o, h, l, c = f"{r['Open']:,.2f}", f"{r['High']:,.2f}", f"{r['Low']:,.2f}", f"{r['Close']:,.2f}"
@@ -3923,21 +4147,18 @@ def build_kr_hover_texts(sub_df: pd.DataFrame, currency: str, is_kr_index: bool 
             l = fmt_price(r["Low"], currency)
             c = fmt_price(r["Close"], currency)
         v_kr = fmt_kr_vol(r["Volume"], is_kr_index=is_kr_index)
-        v_raw = int(r["Volume"] * 1000) if is_kr_index else int(r["Volume"])
         candle_hover.append(
-            f"<b>{d_str}</b><br>"
-            f"시가: {o} | 고가: {h}<br>"
-            f"저가: {l} | <b>종가: {c} ({pct:+.2f}%)</b><br>"
-            f"거래량: {v_kr}주 ({v_raw:,}주)"
+            f"종가 <b>{c}</b> ({pct:+.2f}%) · 거래 {v_kr}주<br>"
+            f"시 {o} · 고 {h} · 저 {l}"
         )
-        vol_hover.append(f"<b>{d_str}</b><br>거래량: <b>{v_kr}주</b> ({v_raw:,}주)")
+        vol_hover.append(f"거래량 <b>{v_kr}주</b>")
     return candle_hover, vol_hover
 
 
 def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart_mode: str = "가격"):
     sub_df = slice_df_by_period(mkt["df"], period_code, fallback_days=days) if period_code else mkt["df"].iloc[-days:]
     is_kr_idx = mkt.get("is_kr_index", False)
-    candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency="", is_kr_index=is_kr_idx)
+    candle_hover, _ = build_kr_hover_texts(sub_df, currency="", is_kr_index=is_kr_idx)
 
     fig = make_subplots(
         rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.035, row_heights=[0.80, 0.20]
@@ -3947,17 +4168,17 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
         base_c = float(sub_df["Close"].iloc[0]) if len(sub_df) > 0 and float(sub_df["Close"].iloc[0]) != 0 else 1.0
         ret_s = ((sub_df["Close"] / base_c) - 1.0) * 100.0
         is_pos = float(ret_s.iloc[-1]) >= 0
-        line_clr = "#16A34A" if is_pos else "#3182F6"
-        fill_clr = "rgba(27, 182, 124, 0.16)" if is_pos else "rgba(49, 130, 246, 0.14)"
+        line_clr = "#129A74" if is_pos else "#2B72E6"
+        fill_clr = "rgba(18, 154, 116, 0.14)" if is_pos else "rgba(43, 114, 230, 0.12)"
         y_lo = float(ret_s.min())
         y_hi = float(ret_s.max())
         pad = max(1.0, (y_hi - y_lo) * 0.12)
         y_floor = y_lo - pad
         fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
-            x=sub_df.index, y=ret_s, mode="lines", name="누적 수익률",
-            line=dict(color=line_clr, width=2.2), fill="tonexty", fillcolor=fill_clr,
-            hovertemplate="<b>%{x|%Y/%m/%d}</b><br>기간 수익률: <b>%{y:+.2f}%</b><extra></extra>",
+            x=sub_df.index, y=ret_s, mode="lines", name="기간 수익률",
+            line=dict(color=line_clr, width=2.1), fill="tonexty", fillcolor=fill_clr,
+            hovertemplate="기간 수익률 <b>%{y:+.2f}%</b><extra></extra>",
         ), row=1, col=1)
         fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1, row=1, col=1)
         y_fmt = "+.1f"
@@ -3966,19 +4187,18 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
     elif chart_mode == "캔들":
         fig.add_trace(go.Candlestick(
             x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
-            low=sub_df["Low"], close=sub_df["Close"], name="지수 일봉",
-            increasing_line_color="#F04452", increasing_fillcolor="#F04452",
-            decreasing_line_color="#3182F6", decreasing_fillcolor="#3182F6",
+            low=sub_df["Low"], close=sub_df["Close"], name="일봉",
+            increasing_line_color="#E03E4E", increasing_fillcolor="#E03E4E",
+            decreasing_line_color="#2B72E6", decreasing_fillcolor="#2B72E6",
             hoverinfo="text", text=candle_hover,
         ), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#1BB67C", width=1.3), name="20일선", hovertemplate="20일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.8), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B95A1", width=1.6, dash="dot"), name="200일선", hovertemplate="200일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#129A74", width=1.2), name="20일선", hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#E5A91F", width=1.6), name="50일선", hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#94A3B8", width=1.4, dash="dot"), name="200일선", hoverinfo="skip"), row=1, col=1)
         y_fmt = ",.2f"
         y_suffix = ""
         y_range = None
     else:
-        # ETF CHECK 시그니처 가격 라인 + 에메랄드 그라데이션 면적
         y_lo = float(sub_df["Close"].min())
         y_hi = float(sub_df["Close"].max())
         pad = max(1.0, (y_hi - y_lo) * 0.12)
@@ -3986,11 +4206,11 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
         fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
             x=sub_df.index, y=sub_df["Close"], mode="lines", name="종가",
-            line=dict(color="#16A34A", width=2.1),
-            fill="tonexty", fillcolor="rgba(27, 182, 124, 0.16)",
-            hoverinfo="text", text=candle_hover,
+            line=dict(color="#129A74", width=2.1),
+            fill="tonexty", fillcolor="rgba(18, 154, 116, 0.14)",
+            hovertemplate="%{text}<extra></extra>", text=candle_hover,
         ), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.3, dash="dash"), name="50일선", hovertemplate="50일선: %{y:,.2f}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#E5A91F", width=1.2, dash="dash"), name="50일선", hoverinfo="skip"), row=1, col=1)
         y_fmt = ",.2f"
         y_suffix = ""
         y_range = [y_floor, y_hi + pad]
@@ -4003,9 +4223,9 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
             fig.add_trace(go.Scatter(
                 x=dist_dates, y=sub_df.loc[dist_dates, "High"] + offset,
                 mode="markers",
-                marker=dict(symbol="triangle-down", size=10, color="#F04452", line=dict(width=1, color="#FFFFFF")),
+                marker=dict(symbol="triangle-down", size=9, color="#E03E4E", line=dict(width=1, color="#FFFFFF")),
                 name="대량매도일",
-                hovertemplate="<b>대량매도일</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
+                hovertemplate="대량매도일 (%{customdata[1]:+.2f}%)<extra></extra>",
                 customdata=np.column_stack([sub_df.loc[dist_dates, "Close"], sub_df.loc[dist_dates, "PctChange"] * 100]),
             ), row=1, col=1)
 
@@ -4017,37 +4237,37 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
             fig.add_trace(go.Scatter(
                 x=ftd_dates, y=sub_df.loc[ftd_dates, "Low"] - offset,
                 mode="markers+text", text=texts, textposition="bottom center",
-                textfont=dict(size=10, color="#0E7A56", family="Pretendard, Apple SD Gothic Neo, sans-serif"),
-                marker=dict(symbol="triangle-up", size=11, color="#1BB67C", line=dict(width=1, color="#FFFFFF")),
+                textfont=dict(size=10, color="#0E6F56", family="Pretendard, Apple SD Gothic Neo, sans-serif"),
+                marker=dict(symbol="triangle-up", size=10, color="#129A74", line=dict(width=1, color="#FFFFFF")),
                 name="유효 FTD",
-                hovertemplate="<b>유효 FTD</b><br>날짜: %{x|%Y-%m-%d}<br>종가: %{customdata[0]:,.2f} (%{customdata[1]:+.2f}%)<extra></extra>",
+                hovertemplate="유효 FTD (%{customdata[1]:+.2f}%)<extra></extra>",
                 customdata=np.column_stack([sub_df.loc[ftd_dates, "Close"], sub_df.loc[ftd_dates, "PctChange"] * 100]),
             ), row=1, col=1)
 
     if chart_mode == "캔들":
-        vol_colors = ["#F04452" if c >= o else "#3182F6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-        vol_opacity = 0.65
+        vol_colors = ["#E03E4E" if c >= o else "#2B72E6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+        vol_opacity = 0.6
     else:
         vol_colors = "#CBD2DB"
-        vol_opacity = 0.85
+        vol_opacity = 0.8
 
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="text", text=vol_hover), row=2, col=1)
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="skip"), row=2, col=1)
     if chart_mode == "캔들":
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.2, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.1, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
 
     vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=is_kr_idx)
 
     fig.update_layout(
-        title=None, xaxis_rangeslider_visible=False, height=370,
+        title=None, xaxis_rangeslider_visible=False, height=365,
         dragmode=False,
         plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
         font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
         margin=dict(l=6, r=62, t=28, b=36),
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(size=10.5)),
-        hovermode="x",
-        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11.5)),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="rgba(255,255,255,0.97)", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11)),
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", nticks=4, automargin=False, showgrid=False, linecolor="#ECEFF3", showline=False)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", hoverformat="%Y.%m.%d", nticks=4, automargin=False, showgrid=False, linecolor="#ECEFF3", showline=False)
     fig.update_xaxes(showline=True, linecolor="#D5DCE4", row=2, col=1)
     fig.update_yaxes(side="right", tickformat=y_fmt, ticksuffix=y_suffix, range=y_range, automargin=False, showgrid=True, gridcolor="#EEF1F5", griddash="dot", showline=False, row=1, col=1)
     fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=False, showgrid=False, showline=False, showticklabels=(chart_mode == "캔들"), row=2, col=1)
@@ -4057,10 +4277,10 @@ def draw_market_chart(mkt: dict, days: int = 120, period_code: str = None, chart
 def draw_stock_chart(
     df: pd.DataFrame, currency: str = "원", days: int = 120,
     buy_price: float = None, stop_price: float = None, target1_price: float = None,
-    period_code: str = None, chart_mode: str = "가격",
+    period_code: str = None, chart_mode: str = "가격", show_guides: bool = False,
 ):
     sub_df = slice_df_by_period(df, period_code, fallback_days=days) if period_code else df.iloc[-days:]
-    candle_hover, vol_hover = build_kr_hover_texts(sub_df, currency=currency, is_kr_index=False)
+    candle_hover, _ = build_kr_hover_texts(sub_df, currency=currency, is_kr_index=False)
 
     fig = make_subplots(
         rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.035, row_heights=[0.81, 0.19]
@@ -4072,8 +4292,8 @@ def draw_stock_chart(
         base_c = float(sub_df["Close"].iloc[0]) if len(sub_df) > 0 and float(sub_df["Close"].iloc[0]) != 0 else 1.0
         ret_s = ((sub_df["Close"] / base_c) - 1.0) * 100.0
         is_pos = float(ret_s.iloc[-1]) >= 0
-        line_clr = "#16A34A" if is_pos else "#3182F6"
-        fill_clr = "rgba(27, 182, 124, 0.16)" if is_pos else "rgba(49, 130, 246, 0.14)"
+        line_clr = "#129A74" if is_pos else "#2B72E6"
+        fill_clr = "rgba(18, 154, 116, 0.14)" if is_pos else "rgba(43, 114, 230, 0.12)"
         y_lo = float(ret_s.min())
         y_hi = float(ret_s.max())
         pad = max(1.5, (y_hi - y_lo) * 0.14)
@@ -4081,9 +4301,9 @@ def draw_stock_chart(
         fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
             x=sub_df.index, y=ret_s, mode="lines", name="기간 수익률",
-            line=dict(color=line_clr, width=2.2),
+            line=dict(color=line_clr, width=2.1),
             fill="tonexty", fillcolor=fill_clr,
-            hovertemplate="<b>%{x|%Y/%m/%d}</b><br>기간 수익률: <b>%{y:+.2f}%</b><extra></extra>",
+            hovertemplate="기간 수익률 <b>%{y:+.2f}%</b><extra></extra>",
         ), row=1, col=1)
         fig.add_hline(y=0, line_dash="dot", line_color="#CBD5E1", line_width=1, row=1, col=1)
         y_fmt = "+.1f"
@@ -4093,25 +4313,26 @@ def draw_stock_chart(
         fig.add_trace(go.Candlestick(
             x=sub_df.index, open=sub_df["Open"], high=sub_df["High"],
             low=sub_df["Low"], close=sub_df["Close"], name="일봉",
-            increasing_line_color="#F04452", increasing_fillcolor="#F04452",
-            decreasing_line_color="#3182F6", decreasing_fillcolor="#3182F6",
+            increasing_line_color="#E03E4E", increasing_fillcolor="#E03E4E",
+            decreasing_line_color="#2B72E6", decreasing_fillcolor="#2B72E6",
             hoverinfo="text", text=candle_hover,
         ), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#1BB67C", width=1.3), name="20일선", hovertemplate=f"20일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.8), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#8B95A1", width=1.6, dash="dot"), name="200일선", hovertemplate=f"200일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA20"], line=dict(color="#129A74", width=1.2), name="20일선", hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#E5A91F", width=1.6), name="50일선", hoverinfo="skip"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA200"], line=dict(color="#94A3B8", width=1.4, dash="dot"), name="200일선", hoverinfo="skip"), row=1, col=1)
         y_fmt = price_fmt
         y_suffix = ""
         y_range = None
     else:
-        # ETF CHECK 시그니처: 깔끔한 그린 라인 + 부드러운 면적 채우기 + 50일선 점선 가이드
+        # ETF CHECK 시그니처: 군더더기 없는 에메랄드 라인 + 부드러운 면적 + 50일선 가이드
         vals_check = [float(sub_df["Close"].min()), float(sub_df["Close"].max())]
-        if buy_price and buy_price > 0:
-            vals_check.append(float(buy_price))
-        if stop_price and stop_price > 0:
-            vals_check.append(float(stop_price))
-        if target1_price and target1_price > 0:
-            vals_check.append(float(target1_price))
+        if show_guides:
+            if buy_price and buy_price > 0:
+                vals_check.append(float(buy_price))
+            if stop_price and stop_price > 0:
+                vals_check.append(float(stop_price))
+            if target1_price and target1_price > 0:
+                vals_check.append(float(target1_price))
         y_lo = min(vals_check)
         y_hi = max(vals_check)
         pad = max((y_hi - y_lo) * 0.12, y_lo * 0.02)
@@ -4120,47 +4341,48 @@ def draw_stock_chart(
         fig.add_trace(go.Scatter(x=sub_df.index, y=[y_floor] * len(sub_df), mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"), row=1, col=1)
         fig.add_trace(go.Scatter(
             x=sub_df.index, y=sub_df["Close"], mode="lines", name="종가",
-            line=dict(color="#16A34A", width=2.2),
-            fill="tonexty", fillcolor="rgba(27, 182, 124, 0.16)",
-            hoverinfo="text", text=candle_hover,
+            line=dict(color="#129A74", width=2.1),
+            fill="tonexty", fillcolor="rgba(18, 154, 116, 0.14)",
+            hovertemplate="%{text}<extra></extra>", text=candle_hover,
         ), row=1, col=1)
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#F59E0B", width=1.3, dash="dash"), name="50일선", hovertemplate=f"50일선: %{{y:{price_fmt}}}<extra></extra>"), row=1, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["MA50"], line=dict(color="#E5A91F", width=1.2, dash="dash"), name="50일선", hoverinfo="skip"), row=1, col=1)
         y_fmt = price_fmt
         y_suffix = ""
         y_range = [y_floor, y_hi + pad]
 
-    if chart_mode != "수익률":
+    # 매매 기준선은 사용자가 켰을 때만 깔끔한 점선으로 표시 (차트 위 텍스트 박스 겹침 완전 제거)
+    if show_guides and chart_mode != "수익률":
         if target1_price and target1_price > 0:
-            fig.add_hline(y=target1_price, line_dash="dashdot", line_color="#1BB67C", line_width=1.2, annotation_text=f" +20% {fmt_price(target1_price, currency)} ", annotation_position="top left", annotation_bgcolor="rgba(233,248,241,0.92)", annotation_font_color="#0E7A56", annotation_font_size=10.5, row=1, col=1)
+            fig.add_hline(y=target1_price, line_dash="dashdot", line_color="rgba(18, 154, 116, 0.72)", line_width=1.2, row=1, col=1)
         if buy_price and buy_price > 0:
-            fig.add_hline(y=buy_price, line_dash="dash", line_color="#F04452", line_width=1.3, annotation_text=f" 기준가 {fmt_price(buy_price, currency)} ", annotation_position="top right", annotation_bgcolor="rgba(255,240,241,0.92)", annotation_font_color="#C81E2B", annotation_font_size=10.5, row=1, col=1)
+            fig.add_hline(y=buy_price, line_dash="dash", line_color="rgba(224, 62, 78, 0.72)", line_width=1.2, row=1, col=1)
         if stop_price and stop_price > 0:
-            fig.add_hline(y=stop_price, line_dash="dot", line_color="#64748B", line_width=1.3, annotation_text=f" 손절 {fmt_price(stop_price, currency)} ", annotation_position="bottom right", annotation_bgcolor="rgba(242,244,246,0.94)", annotation_font_color="#4E5968", annotation_font_size=10.5, row=1, col=1)
+            fig.add_hline(y=stop_price, line_dash="dot", line_color="rgba(100, 116, 139, 0.78)", line_width=1.2, row=1, col=1)
 
     if chart_mode == "캔들":
-        vol_colors = ["#F04452" if c >= o else "#3182F6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
-        vol_opacity = 0.65
+        vol_colors = ["#E03E4E" if c >= o else "#2B72E6" for c, o in zip(sub_df["Close"], sub_df["Open"])]
+        vol_opacity = 0.6
     else:
         vol_colors = "#CBD2DB"
-        vol_opacity = 0.85
+        vol_opacity = 0.8
 
-    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="text", text=vol_hover), row=2, col=1)
+    fig.add_trace(go.Bar(x=sub_df.index, y=sub_df["Volume"], marker_color=vol_colors, name="거래량", opacity=vol_opacity, showlegend=False, hoverinfo="skip"), row=2, col=1)
     if chart_mode == "캔들":
-        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.2, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
+        fig.add_trace(go.Scatter(x=sub_df.index, y=sub_df["Vol50"], line=dict(color="#64748B", width=1.1, dash="dot"), name="50일 평균거래량", showlegend=False, hoverinfo="skip"), row=2, col=1)
 
     vol_tickvals, vol_ticktext = make_kr_vol_ticks(float(sub_df["Volume"].max()), is_kr_index=False)
 
     fig.update_layout(
-        title=None, xaxis_rangeslider_visible=False, height=390,
+        title=None, xaxis_rangeslider_visible=False, height=380,
         dragmode=False,
         plot_bgcolor="#FFFFFF", paper_bgcolor="#FFFFFF",
         font=dict(family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif", size=11, color="#4E5968"),
         margin=dict(l=6, r=62, t=26, b=36),
         legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0.0, bgcolor="rgba(255,255,255,0)", font=dict(size=10.5)),
-        hovermode="x",
-        hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11.5)),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="rgba(255,255,255,0.97)", bordercolor="#DCE1E8", font=dict(color="#191F28", size=11)),
     )
-    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", nticks=4, automargin=False, showgrid=False, showline=False)
+    fig.update_xaxes(rangebreaks=[dict(bounds=["sat", "mon"])], tickformat="%Y/%m/%d", hoverformat="%Y.%m.%d", nticks=4, automargin=False, showgrid=False, showline=False)
     fig.update_xaxes(showline=True, linecolor="#D5DCE4", row=2, col=1)
     fig.update_yaxes(side="right", tickformat=y_fmt, ticksuffix=y_suffix, range=y_range, automargin=False, showgrid=True, gridcolor="#EEF1F5", griddash="dot", showline=False, row=1, col=1)
     fig.update_yaxes(side="right", tickvals=vol_tickvals, ticktext=vol_ticktext, automargin=False, showgrid=False, showline=False, showticklabels=(chart_mode == "캔들"), row=2, col=1)
@@ -4540,12 +4762,15 @@ for idx, (label, idx_ticker) in enumerate(index_map.items()):
         chg_cls = "ec-chg-up" if mkt["pct_change"] > 0 else ("ec-chg-dn" if mkt["pct_change"] < 0 else "ec-chg-flat")
         arrow = "↗" if mkt["pct_change"] > 0 else ("↘" if mkt["pct_change"] < 0 else "-")
         pos_txt = "50일선 위" if mkt["above_ma50"] else "50일선 아래"
-        pos_clr = "#0E7A56" if mkt["above_ma50"] else "#3182F6"
+        pos_clr = "#0E6F56" if mkt["above_ma50"] else "#2B72E6"
+        pos_bg = "#EDF9F4" if mkt["above_ma50"] else "#EFF6FF"
         ma50_dir = "상승 ↗" if mkt["slope_ma50"] else "하락 ↘"
         ma200_dir = "상승 ↗" if mkt["slope_ma200"] else "하락 ↘"
-        ma50_clr = "#F04452" if mkt["slope_ma50"] else "#3182F6"
-        ma200_clr = "#F04452" if mkt["slope_ma200"] else "#3182F6"
+        ma50_clr = "#E03E4E" if mkt["slope_ma50"] else "#2B72E6"
+        ma200_clr = "#E03E4E" if mkt["slope_ma200"] else "#2B72E6"
         ftd_cls = "warn" if mkt["ftd_info"]["is_warning"] else "ok"
+        ftd_tag = "FTD 관망" if mkt["ftd_info"]["is_warning"] else "FTD 상태"
+        ftd_clean = re.sub(r"^[⚠️🚨✅🟢🟡🔴🟠\s]+", "", str(mkt["ftd_info"]["stage"])).strip()
         dist_sub = (
             f"하락 {mkt['dist_info']['drop_count']} · 정체 {mkt['dist_info']['stall_count']}"
             if include_stalling
@@ -4561,12 +4786,12 @@ for idx, (label, idx_ticker) in enumerate(index_map.items()):
                   <span class="ec-mkt-name">{label}</span>
                   <span class="ec-mkt-date">{dt_short} · {mkt['source']}</span>
                 </div>
-                <span class="mkt-badge {mkt['badge_cls']}">{mkt['status']}</span>
+                <span class="mkt-badge {mkt['badge_cls']}"><span class="mkt-badge-dot"></span>{mkt['status']}</span>
               </div>
               <div class="ec-mkt-price-row">
                 <span class="ec-mkt-price">{mkt['close']:,.2f}</span>
                 <span class="{chg_cls}">{arrow} {mkt['pct_change']:+.2f}%</span>
-                <span style="font-size:0.78rem;font-weight:700;color:{pos_clr};background:#F2F4F6;padding:2px 7px;border-radius:6px;">{pos_txt}</span>
+                <span style="font-size:0.75rem;font-weight:700;color:{pos_clr};background:{pos_bg};padding:2px 8px;border-radius:6px;">{pos_txt}</span>
               </div>
               <div class="ec-tri-grid">
                 <div class="ec-tri-item">
@@ -4585,8 +4810,9 @@ for idx, (label, idx_ticker) in enumerate(index_map.items()):
                   <div class="ec-tri-sub">{dist_sub}</div>
                 </div>
               </div>
-              <div class="ec-mkt-foot {ftd_cls}">
-                <span>FTD · {mkt['ftd_info']['stage']}</span>
+              <div class="ec-mkt-foot">
+                <span class="ec-ftd-pill {ftd_cls}">{ftd_tag}</span>
+                <span>{html_lib.escape(ftd_clean)}</span>
               </div>
             </div>
             """),
@@ -4679,6 +4905,7 @@ if "_nav_jump" in st.session_state:
         st.session_state["ec_main_nav"] = _NUM_TO_NAV[_jmp]
         st.session_state["active_section"] = _jmp
 
+st.markdown('<div class="ec-nav-caption">메뉴 선택</div>', unsafe_allow_html=True)
 st.markdown('<span class="ec-seg-marker ec-seg-nav"></span>', unsafe_allow_html=True)
 _picked_nav = st.radio(
     "메인 메뉴",
@@ -4886,15 +5113,18 @@ def render_etfcheck_stock_chart(
 ):
     """
     ETF CHECK 스타일 인터랙티브 차트 블록:
-    상단 [가격 | 캔들 | 수익률] 세그먼트 토글 + 기준일/이평 요약 + 차트 + 하단 [1M 3M 6M YTD 1Y] 필 바.
+    상단 [가격 | 캔들 | 수익률] 세그먼트 토글 + 기준일/이평 요약 + 매매 기준가 3단 칩 + 깔끔한 차트 + 하단 [1M 3M 6M YTD 1Y] 필 바.
     Returns plotly Figure (보고서 출력 공용).
     """
     mode_key = f"ec_cmode_{key_id}"
     per_key = f"ec_cper_{key_id}"
+    guide_key = f"ec_cguide_{key_id}"
     if mode_key not in st.session_state:
         st.session_state[mode_key] = "가격"
     if per_key not in st.session_state:
         st.session_state[per_key] = "6M"
+    if guide_key not in st.session_state:
+        st.session_state[guide_key] = False
 
     st.markdown('<span class="ec-seg-marker ec-seg-mode"></span>', unsafe_allow_html=True)
     chart_mode = st.radio(
@@ -4906,7 +5136,36 @@ def render_etfcheck_stock_chart(
     )
 
     period_cur = st.session_state[per_key]
+    show_guides = st.session_state[guide_key]
     render_naver_chart_summary_bar(df, currency=currency, is_kr_index=False)
+
+    # 기준가 · 손절선 · +20% 목표가는 차트 밖 깔끔한 3단 칩으로 분리 (차트 위 글자 겹침 차단)
+    has_ref = any(p and p > 0 for p in (buy_price, stop_price, target1_price))
+    if has_ref and chart_mode != "수익률":
+        def _fp(v):
+            if not v or v <= 0:
+                return "-"
+            return f"${fmt_price(v, currency)}" if currency == "$" else f"{fmt_price(v, currency)}원"
+
+        st.markdown(
+            _clean_html(f"""
+            <div class="ec-ref-strip">
+              <div class="ec-ref-chip">
+                <div class="ec-ref-lbl">매수 기준가</div>
+                <div class="ec-ref-val" style="color:#E03E4E">{_fp(buy_price)}</div>
+              </div>
+              <div class="ec-ref-chip">
+                <div class="ec-ref-lbl">손절 기준선</div>
+                <div class="ec-ref-val" style="color:#4E5968">{_fp(stop_price)}</div>
+              </div>
+              <div class="ec-ref-chip">
+                <div class="ec-ref-lbl">1차 목표 (+20%)</div>
+                <div class="ec-ref-val" style="color:#0E6F56">{_fp(target1_price)}</div>
+              </div>
+            </div>
+            """),
+            unsafe_allow_html=True,
+        )
 
     stock_fig = draw_stock_chart(
         df,
@@ -4916,6 +5175,7 @@ def render_etfcheck_stock_chart(
         target1_price=target1_price,
         period_code=period_cur,
         chart_mode=chart_mode,
+        show_guides=show_guides,
     )
     st.plotly_chart(stock_fig, width="stretch", config=PLOTLY_TOUCH_CONFIG)
 
@@ -4927,6 +5187,9 @@ def render_etfcheck_stock_chart(
         key=per_key,
         label_visibility="collapsed",
     )
+
+    if has_ref and chart_mode != "수익률":
+        st.checkbox("차트에 매매 기준선(점선) 함께 표시", key=guide_key)
 
     if pattern_hint:
         st.caption(f"🔎 패턴 힌트: **{pattern_hint}**")
@@ -5260,8 +5523,7 @@ if st.session_state["active_section"] == 2:
                 "📈 상위 6개 업종 추이",
             ])
             with s_tab1:
-                st.caption("빨간색일수록 강세, 파란색일수록 약세 업종입니다. (3개월 강세순 정렬)")
-                st.plotly_chart(draw_sector_heatmap(daily_mat, sum_df["업종"].tolist()), width="stretch", config=PLOTLY_TOUCH_CONFIG)
+                st.markdown(build_sector_heatmap_html(daily_mat, sum_df["업종"].tolist()), unsafe_allow_html=True)
             with s_tab2:
                 st.caption("1~3개월 수익률 상위권 + 50일선 위 + RS 플러스 업종에서 1등 종목을 찾으세요.")
                 st.dataframe(sum_df, width="stretch", hide_index=True, height=440)
