@@ -1,8 +1,9 @@
+import ast
 import html as html_lib
 import io
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import requests
 import streamlit as st
 import yfinance as yf
@@ -207,7 +208,7 @@ st.markdown("""
     margin: 0 !important;
   }
 
-  /* 1) 메인 4탭 네비게이션 필 바 (선명하고 또렷한 핵심 목차) */
+  /* 1) 메인 5탭 네비게이션 필 바 (선명하고 또렷한 핵심 목차) */
   .ec-nav-caption {
     font-size: 0.74rem;
     font-weight: 700;
@@ -225,7 +226,7 @@ st.markdown("""
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] div[role="radiogroup"],
   .element-container:has(.ec-seg-nav) + .element-container div[role="radiogroup"] {
     display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
+    grid-template-columns: repeat(5, 1fr) !important;
     gap: 5px !important;
     background: var(--ec-surface) !important;
     border: 1.5px solid var(--ec-border-strong) !important;
@@ -239,7 +240,7 @@ st.markdown("""
   .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"],
   .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"] {
     margin: 0 !important;
-    padding: 11px 4px !important;
+    padding: 10px 4px !important;
     border-radius: 10px !important;
     display: flex !important;
     justify-content: center !important;
@@ -251,7 +252,7 @@ st.markdown("""
   }
   [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label p,
   .element-container:has(.ec-seg-nav) + .element-container label p {
-    font-size: 0.92rem !important;
+    font-size: 0.88rem !important;
     font-weight: 700 !important;
     color: #333D4B !important;
     text-align: center !important;
@@ -1535,15 +1536,21 @@ st.markdown("""
   }
 
   @media (max-width: 640px) {
+    [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] div[role="radiogroup"],
+    .element-container:has(.ec-seg-nav) + .element-container div[role="radiogroup"] {
+      gap: 3px !important;
+      padding: 4px !important;
+    }
     [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label p,
     .element-container:has(.ec-seg-nav) + .element-container label p {
-      font-size: 0.8rem !important;
+      font-size: 0.68rem !important;
+      letter-spacing: -0.04em !important;
     }
     [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-baseweb="radio"],
     [data-testid="stElementContainer"]:has(.ec-seg-nav) + [data-testid="stElementContainer"] label[data-testid="stRadioOption"],
     .element-container:has(.ec-seg-nav) + .element-container label[data-baseweb="radio"],
     .element-container:has(.ec-seg-nav) + .element-container label[data-testid="stRadioOption"] {
-      padding: 9px 2px !important;
+      padding: 8px 1px !important;
     }
     .ec-tri-val {
       font-size: 0.88rem;
@@ -4612,6 +4619,1063 @@ def build_reports(
 
 
 # =========================================================
+# 8-B. 장기 데이터 수집 (네이버 fchart 5000 우선 / yfinance 백업) + 포트폴리오 백테스트 엔진
+# =========================================================
+def _parse_naver_sise_json_text(text: str) -> pd.DataFrame:
+    """네이버 api.finance.naver.com/siseJson.naver 응답을 일봉 OHLCV DataFrame으로 파싱."""
+    if not text:
+        return pd.DataFrame()
+    rows = []
+    try:
+        parsed = ast.literal_eval(text.strip())
+        for item in parsed[1:]:
+            if not isinstance(item, (list, tuple)) or len(item) < 6:
+                continue
+            dt = pd.to_datetime(str(item[0]).strip(), format="%Y%m%d", errors="coerce")
+            if pd.isna(dt):
+                continue
+            o, h, l, c, v = float(item[1]), float(item[2]), float(item[3]), float(item[4]), float(item[5])
+            if c > 0:
+                rows.append((dt, o, h, l, c, v))
+    except Exception:
+        for m in re.finditer(
+            r'\["(\d{8})"\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)\s*,\s*([0-9.]+)',
+            text,
+        ):
+            try:
+                dt = pd.to_datetime(m.group(1), format="%Y%m%d")
+                o, h, l, c, v = float(m.group(2)), float(m.group(3)), float(m.group(4)), float(m.group(5)), float(m.group(6))
+                if c > 0:
+                    rows.append((dt, o, h, l, c, v))
+            except ValueError:
+                continue
+    if not rows:
+        return pd.DataFrame()
+    df = pd.DataFrame(rows, columns=["Date", "Open", "High", "Low", "Close", "Volume"]).set_index("Date")
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+
+def _fetch_naver_ohlcv_long(
+    symbol: str,
+    count: int = 5000,
+    start_yyyymmdd: str = "20090101",
+    end_yyyymmdd: str = "",
+) -> pd.DataFrame:
+    """
+    네이버 fchart(count=5000) 우선 수집.
+    fchart 서버 상한(약 3,000봉)보다 이른 시작일이 필요하면 네이버 siseJson으로 과거 구간을 자동 보완 병합.
+    """
+    url = "https://fchart.stock.naver.com/sise.nhn"
+    params = {"symbol": symbol, "timeframe": "day", "count": count, "requestType": 0}
+    resp = requests.get(url, params=params, headers=HTTP_HEADERS, timeout=12)
+    resp.raise_for_status()
+    df_fc = _parse_naver_fchart_bytes(resp.content)
+
+    need_start = pd.to_datetime(start_yyyymmdd, format="%Y%m%d", errors="coerce")
+    hit_fchart_cap = len(df_fc) >= 2950
+    need_older = df_fc.empty or (hit_fchart_cap and pd.notna(need_start) and df_fc.index.min() > need_start + pd.Timedelta(days=20))
+    if need_older:
+        if not df_fc.empty:
+            end_s = (df_fc.index.min() - pd.Timedelta(days=1)).strftime("%Y%m%d")
+        else:
+            end_s = end_yyyymmdd or datetime.now().strftime("%Y%m%d")
+        try:
+            r_json = requests.get(
+                "https://api.finance.naver.com/siseJson.naver",
+                params={
+                    "symbol": symbol,
+                    "requestType": 1,
+                    "startTime": start_yyyymmdd,
+                    "endTime": end_s,
+                    "timeframe": "day",
+                },
+                headers=HTTP_HEADERS,
+                timeout=12,
+            )
+            r_json.raise_for_status()
+            df_old = _parse_naver_sise_json_text(r_json.text)
+            if not df_old.empty:
+                if df_fc.empty:
+                    df_merged = df_old
+                else:
+                    cols = ["Open", "High", "Low", "Close", "Volume"]
+                    df_merged = pd.concat([df_old[cols], df_fc[cols]])
+                    df_merged = df_merged[~df_merged.index.duplicated(keep="last")].sort_index()
+                return _add_indicators(df_merged)
+        except Exception:
+            pass
+
+    return df_fc
+
+
+def _fetch_yfinance_ohlcv_long(
+    ticker: str,
+    start_date_str: str = "2009-01-01",
+    end_date_str: str = "",
+) -> pd.DataFrame:
+    """장기 일봉 yfinance 백업 수집 (yf.download 실패 시 Yahoo v8 JSON API 보조)."""
+    end_s = end_date_str or (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+    try:
+        df = yf.download(ticker, start=start_date_str, end=end_s, interval="1d", progress=False, auto_adjust=False)
+        if df is not None and not df.empty:
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            if df.index.tz is not None:
+                df.index = df.index.tz_localize(None)
+            return _add_indicators(df)
+    except Exception:
+        pass
+
+    try:
+        p1 = int(pd.Timestamp(start_date_str).timestamp())
+        p2 = int(pd.Timestamp(end_s).timestamp())
+        resp = requests.get(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}",
+            params={"period1": p1, "period2": p2, "interval": "1d"},
+            headers=HTTP_HEADERS,
+            timeout=12,
+        )
+        resp.raise_for_status()
+        res = resp.json()["chart"]["result"][0]
+        ts = res["timestamp"]
+        tz_offset = res["meta"].get("gmtoffset", 0)
+        q = res["indicators"]["quote"][0]
+        dates = pd.to_datetime(np.array(ts) + tz_offset, unit="s").normalize()
+        df = pd.DataFrame(
+            {"Open": q["open"], "High": q["high"], "Low": q["low"], "Close": q["close"], "Volume": q["volume"]},
+            index=dates,
+        )
+        df.index.name = "Date"
+        return _add_indicators(df)
+    except Exception:
+        return pd.DataFrame()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_long_term_price_data(
+    symbol: str,
+    market: str = "KOSPI",
+    start_date_str: str = "2009-01-01",
+    end_date_str: str = "2026-12-31",
+) -> tuple:
+    """
+    백테스터 전용 장기 일봉 데이터 수집.
+    국내(KOSPI/KOSDAQ/6자리 코드): 네이버 fchart(count=5000) 우선 → 실패 시 yfinance 백업.
+    """
+    sym = str(symbol).strip().upper()
+    start_ymd = start_date_str.replace("-", "")
+    end_ymd = end_date_str.replace("-", "")
+
+    naver_index_map = {"^KS11": "KOSPI", "KOSPI": "KOSPI", "^KQ11": "KOSDAQ", "KOSDAQ": "KOSDAQ"}
+    if sym in naver_index_map:
+        naver_sym = naver_index_map[sym]
+        try:
+            df = _fetch_naver_ohlcv_long(naver_sym, count=5000, start_yyyymmdd=start_ymd, end_yyyymmdd=end_ymd)
+            if len(df) >= 210:
+                return df, "네이버 증권"
+        except Exception:
+            pass
+        yf_sym = "^KS11" if naver_sym == "KOSPI" else "^KQ11"
+        df = _fetch_yfinance_ohlcv_long(yf_sym, start_date_str=start_date_str, end_date_str=end_date_str)
+        return df, ("Yahoo Finance (백업)" if not df.empty else "없음")
+
+    m_kr = re.match(r"^(\d{6})(?:\.(KS|KQ))?$", sym)
+    if m_kr:
+        code6 = m_kr.group(1)
+        try:
+            df = _fetch_naver_ohlcv_long(code6, count=5000, start_yyyymmdd=start_ymd, end_yyyymmdd=end_ymd)
+            if len(df) >= 65:
+                return df, "네이버 증권"
+        except Exception:
+            pass
+        suffixes = [".KQ", ".KS"] if (m_kr.group(2) == "KQ" or market == "KOSDAQ") else [".KS", ".KQ"]
+        for sfx in suffixes:
+            df = _fetch_yfinance_ohlcv_long(code6 + sfx, start_date_str=start_date_str, end_date_str=end_date_str)
+            if len(df) >= 65:
+                return df, "Yahoo Finance (백업)"
+        return pd.DataFrame(), "없음"
+
+    df = _fetch_yfinance_ohlcv_long(sym, start_date_str=start_date_str, end_date_str=end_date_str)
+    return df, ("Yahoo Finance" if not df.empty else "없음")
+
+
+def _compute_daily_ftd_valid_flags(mkt_df: pd.DataFrame, lookback: int = 45, dist_window: int = 25) -> np.ndarray:
+    """
+    Look-Ahead Bias 없는 일별 유효 FTD 상태 계산 (당일 t까지의 데이터만 사용).
+    detect_ftd 로직과 동일: 최근 45거래일 내 저점 대비 4~7거래일째 +1.7%↑ & 거래량↑,
+    당일 t까지 피벗 저점 유지 & FTD 이후 대량매도 < 4회 & 최근 25일 대량매도 < 4회.
+    """
+    n = len(mkt_df)
+    valid_flags = np.zeros(n, dtype=bool)
+    if n < 20:
+        return valid_flags
+
+    lows = mkt_df["Low"].to_numpy(dtype=float)
+    pcts = mkt_df["PctChange"].to_numpy(dtype=float)
+    vols = mkt_df["Volume"].to_numpy(dtype=float)
+    prev_vols = mkt_df["PrevVol"].to_numpy(dtype=float)
+    is_dist = ((pcts <= -0.002) & (vols > prev_vols)).astype(np.int32)
+    dist_csum = np.concatenate(([0], np.cumsum(is_dist)))
+
+    # 1) 모든 시점의 원시 FTD 후보 이벤트(ftd_idx, pivot_low) 사전 탐지 (인과적: ftd_idx 시점까지만 참조)
+    ftd_events_at = {}  # ftd_idx -> list of pivot_low
+    for i in range(10, n - 3):
+        win_min = float(np.min(lows[i - 10 : i + 1]))
+        if lows[i] <= win_min:
+            day1 = i if (not np.isnan(pcts[i]) and pcts[i] > 0) else i + 1
+            if day1 >= n:
+                continue
+            pivot_low = min(lows[i], lows[day1])
+            for d in range(day1 + 1, min(day1 + 7, n)):
+                if lows[d] < pivot_low:
+                    break
+                rally_day = (d - day1) + 1
+                if 4 <= rally_day <= 7:
+                    if (not np.isnan(pcts[d])) and pcts[d] >= 0.017 and vols[d] > prev_vols[d]:
+                        ftd_events_at.setdefault(d, []).append(pivot_low)
+                        break
+
+    # 2) 각 거래일 t 시점에서 최근 lookback일 내 유효 FTD 존재 여부 판정
+    active = []  # list of [ftd_idx, pivot_low]
+    for t in range(n):
+        if t in ftd_events_at:
+            for pl in ftd_events_at[t]:
+                active.append((t, pl))
+        if not active:
+            continue
+        # 만료(45거래일 초과) 또는 당일 저점이 피벗 저점 이탈한 이벤트 제거
+        still_active = []
+        cur_low = lows[t]
+        dist_25 = int(dist_csum[t + 1] - dist_csum[max(0, t + 1 - dist_window)])
+        has_valid = False
+        for ftd_idx, pl in active:
+            if (t - ftd_idx) >= lookback:
+                continue
+            if cur_low < pl:
+                continue
+            still_active.append((ftd_idx, pl))
+            post_dist = int(dist_csum[t + 1] - dist_csum[ftd_idx + 1])
+            if post_dist < 4 and dist_25 < 4:
+                has_valid = True
+        active = still_active
+        valid_flags[t] = has_valid
+
+    return valid_flags
+
+
+def _prepare_bt_stock_arrays(
+    df: pd.DataFrame,
+    mkt_ret60_map: dict,
+    min_base_depth: float = 8.0,
+    max_base_depth: float = 40.0,
+    max_drawdown_pivot: float = 10.0,
+    min_breakout_pct: float = 1.5,
+    min_vol_ratio: float = 1.5,
+) -> dict:
+    """개별 종목의 지표·매수신호·RS를 numpy 배열로 사전 계산 (Look-Ahead 없음)."""
+    s = df.copy()
+    s["High60"] = s["High"].rolling(60).max()
+    s["Low60"] = s["Low"].rolling(60).min()
+    s["High20"] = s["High"].rolling(20).max()
+    s["StockRet60"] = (s["Close"] / s["Close"].shift(59) - 1.0) * 100.0
+
+    dates = s.index
+    n = len(s)
+    date_to_idx = {dt: idx for idx, dt in enumerate(dates)}
+
+    o = s["Open"].to_numpy(dtype=float)
+    h = s["High"].to_numpy(dtype=float)
+    l = s["Low"].to_numpy(dtype=float)
+    c = s["Close"].to_numpy(dtype=float)
+    v = s["Volume"].to_numpy(dtype=float)
+    ma20 = s["MA20"].to_numpy(dtype=float)
+    ma50 = s["MA50"].to_numpy(dtype=float)
+    ma200 = s["MA200"].to_numpy(dtype=float)
+    pct = s["PctChange"].to_numpy(dtype=float)
+    vol_ratio = s["VolRatio"].to_numpy(dtype=float)
+    high60 = s["High60"].to_numpy(dtype=float)
+    low60 = s["Low60"].to_numpy(dtype=float)
+    high20 = s["High20"].to_numpy(dtype=float)
+    stock_ret60 = s["StockRet60"].to_numpy(dtype=float)
+    intraday_rng = (h - l) / np.where(c > 0, c, np.nan)
+
+    mkt_ret60_aligned = np.array([mkt_ret60_map.get(dt, np.nan) for dt in dates], dtype=float)
+    rs_diff = stock_ret60 - mkt_ret60_aligned
+
+    base_depth = np.where(high60 > 0, (high60 - low60) / high60 * 100.0, np.nan)
+    drawdown = np.where(high60 > 0, (high60 - c) / high60 * 100.0, np.nan)
+
+    buy_signal = (
+        (c > ma50)
+        & (c > ma200)
+        & (rs_diff > 0.0)
+        & (base_depth >= min_base_depth)
+        & (base_depth <= max_base_depth)
+        & (drawdown <= max_drawdown_pivot)
+        & (pct > (min_breakout_pct / 100.0))
+        & (vol_ratio >= min_vol_ratio)
+    )
+    # 200일선 워밍업 이전 무효화
+    buy_signal[:200] = False
+
+    return {
+        "n": n,
+        "dates": dates,
+        "date_to_idx": date_to_idx,
+        "Open": o,
+        "High": h,
+        "Low": l,
+        "Close": c,
+        "Volume": v,
+        "MA20": ma20,
+        "MA50": ma50,
+        "MA200": ma200,
+        "PctChange": pct,
+        "VolRatio": vol_ratio,
+        "High20": high20,
+        "IntradayRange": intraday_rng,
+        "RS": rs_diff,
+        "BuySignal": buy_signal,
+    }
+
+
+def _bt_weakness_and_climax_at(s_arr: dict, idx: int) -> tuple:
+    """detect_weakness_and_climax(df.iloc[:idx+1])의 100% 동일 numpy 구현."""
+    weakness = []
+    climax = []
+    if idx + 1 < 60:
+        return weakness, climax
+
+    c = s_arr["Close"][idx]
+    h = s_arr["High"][idx]
+    l = s_arr["Low"][idx]
+    v = s_arr["Volume"][idx]
+    ma20 = s_arr["MA20"][idx]
+    ma50 = s_arr["MA50"][idx]
+    pct = s_arr["PctChange"][idx]
+    vol_ratio = s_arr["VolRatio"][idx]
+
+    prev_c = s_arr["Close"][idx - 1]
+    prev_o = s_arr["Open"][idx - 1]
+    prev_pct = s_arr["PctChange"][idx - 1]
+    prev2_h = s_arr["High"][idx - 2]
+
+    # 5대 추세 약화 신호
+    if (not np.isnan(ma20)) and c < ma20:
+        weakness.append("① 20일선 이탈")
+
+    pct10 = s_arr["PctChange"][idx - 9 : idx + 1]
+    vol10 = s_arr["Volume"][idx - 9 : idx + 1]
+    up_mask = pct10 > 0
+    dn_mask = pct10 < 0
+    if up_mask.any() and dn_mask.any():
+        if vol10[dn_mask].mean() > vol10[up_mask].mean() * 1.15:
+            weakness.append("② 하락 거래량 역전")
+
+    ma20_m5 = s_arr["MA20"][idx - 5]
+    ma20_m10 = s_arr["MA20"][idx - 10]
+    slope_now = (ma20 / ma20_m5 - 1.0) if (not np.isnan(ma20_m5) and ma20_m5 > 0) else 0.0
+    slope_prev = (ma20_m5 / ma20_m10 - 1.0) if (not np.isnan(ma20_m10) and ma20_m10 > 0) else 0.0
+    if slope_now < slope_prev * 0.5 and slope_now < 0.01:
+        weakness.append("③ 20일선 기울기 둔화")
+
+    high_20 = s_arr["High20"][idx]
+    if (not np.isnan(high_20)) and high_20 > 0 and (high_20 - c) / high_20 >= 0.12:
+        weakness.append("④ 20일 고점대비 -12%↓")
+
+    if (not np.isnan(high_20)) and high_20 > 0:
+        h10 = s_arr["High"][idx - 9 : idx + 1]
+        c10 = s_arr["Close"][idx - 9 : idx + 1]
+        if int(((h10 >= high_20 * 0.985) & (c10 < high_20 * 0.96)).sum()) >= 2:
+            weakness.append("⑤ 전고점 돌파 실패(2회↑)")
+
+    # 7대 천장 신호
+    day_range = h - l
+    if day_range > 0 and prev_c > 0:
+        close_pos = (c - l) / day_range
+        intraday_gain = (h / prev_c - 1.0)
+        if intraday_gain >= 0.04 and close_pos <= 0.30 and pct < 0.01:
+            climax.append("① 급등 후 저가권 반전")
+    if v >= s_arr["Volume"][idx - 59 : idx + 1].max() * 0.95 and abs(pct) < 0.015:
+        climax.append("② 60일 최대급 거래량+정체")
+    if prev_o > prev2_h * 1.015 and c < prev2_h:
+        climax.append("③ 갭상승 후 갭 메워짐")
+    max_daily_up = np.nanmax(s_arr["PctChange"][idx - 59 : idx + 1])
+    if (not np.isnan(max_daily_up)) and pct >= max_daily_up * 0.98 and pct >= 0.07:
+        climax.append("④ 최대 일일 급등(+7%↑)")
+    atr_5 = np.nanmean(s_arr["IntradayRange"][idx - 4 : idx + 1])
+    atr_30 = np.nanmean(s_arr["IntradayRange"][idx - 34 : idx - 4])
+    if (not np.isnan(atr_30)) and atr_30 > 0 and atr_5 > atr_30 * 1.6:
+        climax.append("⑤ 변동성 1.6배 급확대")
+    if prev_pct >= 0.04 and pct <= -0.04:
+        climax.append("⑥ 대양봉 직후 대음봉")
+    if (not np.isnan(ma50)) and c < ma50 and (not np.isnan(vol_ratio)) and vol_ratio >= 1.2:
+        climax.append("⑦ 거래량 동반 50일선 이탈")
+
+    return weakness, climax
+
+
+def run_portfolio_backtest(
+    mkt_df: pd.DataFrame,
+    stock_data_map: dict,
+    start_date: pd.Timestamp,
+    end_date: pd.Timestamp,
+    initial_capital: float = 50_000_000.0,
+    market_filter_mode: str = "표준",
+    allow_ftd_exception: bool = True,
+    max_positions: int = 8,
+    risk_pct: float = 2.0,
+    max_pos_pct: float = 25.0,
+    stop_loss_pct: float = 8.0,
+    target1_pct: float = 20.0,
+    max_gap_pct: float = 7.0,
+    roundtrip_cost_pct: float = 0.35,
+    enable_early_drop_stop: bool = True,
+) -> dict:
+    """
+    Look-Ahead Bias 완전 차단 포트폴리오 추세추종 백테스트 엔진.
+    - 당일 종가 신호 → 익일 시가 체결 (갭상승 +max_gap_pct% 초과 진입 금지)
+    - 왕복 거래비용(기본 0.35%) 반영 (매수 25% 배분 + 매도 75% 배분 = 국내 거래세·수수료·슬리피지 근사)
+    - 장중 손절(-8% / 1차익절 후 본전) 및 장중 1차 익절(+20%, 1/2)
+    - 종가 기준 매도(1~3일 급락이탈, 약화 2개↑ 2차 잔여 1/2, 50일선 이탈/천장 2개↑/약화 4개↑ 전량) → 익일 시가 체결
+    """
+    if mkt_df is None or mkt_df.empty:
+        return {"error": "KOSPI 시장 지수 데이터를 불러오지 못했습니다."}
+
+    mdf = mkt_df.sort_index().copy()
+    mdf["MA50_5"] = mdf["MA50"].shift(5)
+    mdf["MA200_10"] = mdf["MA200"].shift(10)
+    is_dist = (mdf["PctChange"] <= -0.002) & (mdf["Volume"] > mdf["PrevVol"])
+    mdf["DistDays25"] = is_dist.rolling(25).sum()
+    mdf["MktRet60"] = (mdf["Close"] / mdf["Close"].shift(59) - 1.0) * 100.0
+
+    ftd_valid_arr = _compute_daily_ftd_valid_flags(mdf, lookback=45, dist_window=25)
+    above_ma50 = (mdf["Close"] > mdf["MA50"]).to_numpy(dtype=bool)
+    slope_ma50 = (mdf["MA50"] > mdf["MA50_5"]).to_numpy(dtype=bool)
+    slope_ma200 = (mdf["MA200"] > mdf["MA200_10"]).to_numpy(dtype=bool)
+    dist25 = mdf["DistDays25"].fillna(99).to_numpy(dtype=float)
+
+    if market_filter_mode == "엄격":
+        base_mkt_ok = above_ma50 & slope_ma50 & slope_ma200 & (dist25 <= 2)
+    elif market_filter_mode == "표준":
+        base_mkt_ok = above_ma50 & (slope_ma50 | slope_ma200) & (dist25 <= 4)
+    else:
+        base_mkt_ok = np.ones(len(mdf), dtype=bool)
+
+    if allow_ftd_exception and market_filter_mode != "미적용":
+        mkt_ok_arr = base_mkt_ok | (ftd_valid_arr & (dist25 <= 3))
+    else:
+        mkt_ok_arr = base_mkt_ok
+
+    mkt_dates = mdf.index
+    mkt_close_arr = mdf["Close"].to_numpy(dtype=float)
+    mkt_ret60_map = dict(zip(mkt_dates, mdf["MktRet60"].to_numpy(dtype=float)))
+
+    # 백테스트 기간 인덱스 범위
+    valid_indices = [idx for idx, dt in enumerate(mkt_dates) if start_date <= dt <= end_date]
+    if len(valid_indices) < 20:
+        return {"error": "선택한 기간의 거래일 데이터가 부족합니다."}
+
+    # 종목 배열 사전 계산
+    prepared = {}
+    for code, meta in stock_data_map.items():
+        sdf = meta.get("df")
+        if sdf is None or len(sdf) < 205:
+            continue
+        prepared[code] = {
+            "name": meta["name"],
+            "market": meta.get("market", "KOSPI"),
+            "arr": _prepare_bt_stock_arrays(sdf, mkt_ret60_map),
+        }
+
+    if not prepared:
+        return {"error": "분석 가능한 장기 일봉 데이터가 확보된 종목이 없습니다."}
+
+    # 왕복 거래비용 배분 (매수 25% / 매도 75% → 예: 0.35% = 매수 0.0875% + 매도 0.2625%)
+    rt_rate = max(0.0, float(roundtrip_cost_pct)) / 100.0
+    buy_fee_rate = rt_rate * 0.25
+    sell_fee_rate = rt_rate * 0.75
+
+    cash = float(initial_capital)
+    positions = {}       # code -> position dict
+    pending_entries = [] # [(rs_diff, code, signal_close, signal_date_str)]
+    pending_exits = {}   # code -> {"sell_all": bool, "reason": str, "mark_t2": bool}
+    trades = []
+    equity_records = []
+
+    gap_skipped_cnt = 0
+    total_buy_signals = 0
+    mkt_allowed_days = 0
+
+    def _finalize_trade(code: str, pos: dict, status_str: str = "청산완료"):
+        total_sell_net = sum(e["net_proceeds"] for e in pos["exits"])
+        total_sell_gross = sum(e["gross_proceeds"] for e in pos["exits"])
+        buy_cost_total = pos["buy_cost_total"]
+        pnl = total_sell_net - buy_cost_total
+        ret_pct = (total_sell_net / buy_cost_total - 1.0) * 100.0 if buy_cost_total > 0 else 0.0
+        avg_exit_px = total_sell_gross / pos["init_shares"] if pos["init_shares"] > 0 else pos["entry_price"]
+        last_exit_dt = pos["exits"][-1]["date"]
+        hold_cal_days = (pd.Timestamp(last_exit_dt) - pd.Timestamp(pos["entry_date"])).days
+        trades.append({
+            "trade_no": len(trades) + 1,
+            "code": code,
+            "name": pos["name"],
+            "market": pos["market"],
+            "entry_date": pos["entry_date"],
+            "exit_date": last_exit_dt if status_str == "청산완료" else f"{last_exit_dt} (보유중)",
+            "hold_days": hold_cal_days,
+            "init_shares": pos["init_shares"],
+            "entry_price": pos["entry_price"],
+            "avg_exit_price": avg_exit_px,
+            "buy_amt": buy_cost_total,
+            "sell_amt": total_sell_net,
+            "pnl": pnl,
+            "ret_pct": ret_pct,
+            "rs_at_entry": pos["rs_at_entry"],
+            "status": status_str,
+            "exit_summary": " / ".join(
+                f"{e['date']}({e['shares']:,}주@{e['price']:,.0f}, {e['reason']})" for e in pos["exits"]
+            ),
+            "exits": pos["exits"],
+        })
+
+    for m_idx in valid_indices:
+        dt = mkt_dates[m_idx]
+        dt_str = dt.strftime("%Y-%m-%d")
+
+        # -----------------------------------------------------
+        # [1단계] 장 시작(Open[t]) — 전일 종가 예약 매도 체결
+        # -----------------------------------------------------
+        for code in list(pending_exits.keys()):
+            if code not in positions:
+                pending_exits.pop(code, None)
+                continue
+            s_arr = prepared[code]["arr"]
+            s_idx = s_arr["date_to_idx"].get(dt)
+            if s_idx is None:
+                continue  # 거래정지/휴장 시 다음 거래일로 이월
+            o_px = float(s_arr["Open"][s_idx])
+            vol_d = float(s_arr["Volume"][s_idx])
+            if o_px <= 0 or vol_d <= 0:
+                continue
+
+            order = pending_exits.pop(code)
+            pos = positions[code]
+            if order["sell_all"] or pos["rem_shares"] <= 1:
+                sell_sh = pos["rem_shares"]
+            else:
+                # 2차 분할 매도: 잔여 물량의 1/2
+                sell_sh = max(1, pos["rem_shares"] // 2)
+
+            gross = sell_sh * o_px
+            net = gross * (1.0 - sell_fee_rate)
+            cash += net
+            pos["rem_shares"] -= sell_sh
+            pos["last_close"] = o_px
+            if order.get("mark_t2"):
+                pos["t2_done"] = True
+            pos["exits"].append({
+                "date": dt_str,
+                "price": o_px,
+                "shares": sell_sh,
+                "gross_proceeds": gross,
+                "net_proceeds": net,
+                "reason": order["reason"],
+            })
+            if pos["rem_shares"] <= 0:
+                _finalize_trade(code, pos, status_str="청산완료")
+                del positions[code]
+
+        # -----------------------------------------------------
+        # [2단계] 장 시작(Open[t]) — 전일 종가 매수 신호 RS 상위 순 체결
+        # -----------------------------------------------------
+        entered_today = set()
+        if pending_entries and len(positions) < max_positions:
+            # 체결 시점 계좌 총자산 계산 (보유 종목은 당일 시가, 거래정지면 직전 종가 평가)
+            held_val_open = 0.0
+            for h_code, h_pos in positions.items():
+                h_arr = prepared[h_code]["arr"]
+                h_idx = h_arr["date_to_idx"].get(dt)
+                ref_px = float(h_arr["Open"][h_idx]) if (h_idx is not None and h_arr["Open"][h_idx] > 0) else h_pos["last_close"]
+                held_val_open += h_pos["rem_shares"] * ref_px
+            eq_open = cash + held_val_open
+
+            for rs_val, code, sig_close, _sig_dt in pending_entries:
+                if len(positions) >= max_positions:
+                    break
+                if code in positions:
+                    continue
+                s_arr = prepared[code]["arr"]
+                s_idx = s_arr["date_to_idx"].get(dt)
+                if s_idx is None:
+                    continue
+                o_px = float(s_arr["Open"][s_idx])
+                vol_d = float(s_arr["Volume"][s_idx])
+                if o_px <= 0 or vol_d <= 0:
+                    continue
+
+                # 갭상승 +7% 초과 진입 금지
+                if sig_close > 0 and o_px > sig_close * (1.0 + max_gap_pct / 100.0):
+                    gap_skipped_cnt += 1
+                    continue
+
+                # 포지션 사이징: 1회 리스크 2% 이내 & 단일 종목 최대 25% 이내 & 가용 현금 이내
+                max_risk_amt = eq_open * (risk_pct / 100.0)
+                risk_alloc = max_risk_amt / (stop_loss_pct / 100.0) if stop_loss_pct > 0 else eq_open * (max_pos_pct / 100.0)
+                single_cap = eq_open * (max_pos_pct / 100.0)
+                avail_for_gross = cash / (1.0 + buy_fee_rate)
+                target_gross = min(risk_alloc, single_cap, avail_for_gross)
+                shares = int(target_gross // o_px)
+                if shares <= 0:
+                    continue
+
+                gross_buy = shares * o_px
+                total_buy_cost = gross_buy * (1.0 + buy_fee_rate)
+                if total_buy_cost > cash + 1e-6:
+                    shares = int((cash / (1.0 + buy_fee_rate)) // o_px)
+                    if shares <= 0:
+                        continue
+                    gross_buy = shares * o_px
+                    total_buy_cost = gross_buy * (1.0 + buy_fee_rate)
+
+                cash -= total_buy_cost
+                positions[code] = {
+                    "name": prepared[code]["name"],
+                    "market": prepared[code]["market"],
+                    "entry_date": dt_str,
+                    "entry_price": o_px,
+                    "init_shares": shares,
+                    "rem_shares": shares,
+                    "buy_cost_total": total_buy_cost,
+                    "stop_price": o_px * (1.0 - stop_loss_pct / 100.0),
+                    "t1_done": False,
+                    "t2_done": False,
+                    "hold_trading_days": 0,
+                    "last_close": o_px,
+                    "rs_at_entry": float(rs_val),
+                    "exits": [],
+                }
+                entered_today.add(code)
+
+        pending_entries = []
+
+        # -----------------------------------------------------
+        # [3단계] 장중(Intraday) — 기계적 손절(-8% / 본전) & 1차 익절(+20%, 1/2)
+        # -----------------------------------------------------
+        for code in list(positions.keys()):
+            pos = positions[code]
+            s_arr = prepared[code]["arr"]
+            s_idx = s_arr["date_to_idx"].get(dt)
+            if s_idx is None:
+                continue
+
+            o_px = float(s_arr["Open"][s_idx])
+            h_px = float(s_arr["High"][s_idx])
+            l_px = float(s_arr["Low"][s_idx])
+            c_px = float(s_arr["Close"][s_idx])
+            vol_d = float(s_arr["Volume"][s_idx])
+            pos["last_close"] = c_px
+            if vol_d <= 0:
+                continue
+
+            is_new = code in entered_today
+            stop_px = pos["stop_price"]
+
+            # 3-A. 장중 기계적 손절 (보수적 우선 처리)
+            if l_px <= stop_px:
+                exec_px = stop_px if is_new else min(o_px, stop_px)
+                sell_sh = pos["rem_shares"]
+                gross = sell_sh * exec_px
+                net = gross * (1.0 - sell_fee_rate)
+                cash += net
+                pos["rem_shares"] = 0
+                reason = "본전 손절(1차익절 후)" if pos["t1_done"] else f"장중 손절(-{stop_loss_pct:.0f}%)"
+                pos["exits"].append({
+                    "date": dt_str,
+                    "price": exec_px,
+                    "shares": sell_sh,
+                    "gross_proceeds": gross,
+                    "net_proceeds": net,
+                    "reason": reason,
+                })
+                _finalize_trade(code, pos, status_str="청산완료")
+                del positions[code]
+                pending_exits.pop(code, None)
+                continue
+
+            # 3-B. 장중 +20% 1차 절반(1/2) 익절 → 잔여 손절선 본전 상향
+            t1_px = pos["entry_price"] * (1.0 + target1_pct / 100.0)
+            if (not pos["t1_done"]) and (h_px >= t1_px):
+                exec_px = t1_px if is_new else max(o_px, t1_px)
+                sell_sh = max(1, min(pos["init_shares"] // 2, pos["rem_shares"]))
+                gross = sell_sh * exec_px
+                net = gross * (1.0 - sell_fee_rate)
+                cash += net
+                pos["rem_shares"] -= sell_sh
+                pos["t1_done"] = True
+                pos["stop_price"] = pos["entry_price"]  # 본전 상향
+                pos["exits"].append({
+                    "date": dt_str,
+                    "price": exec_px,
+                    "shares": sell_sh,
+                    "gross_proceeds": gross,
+                    "net_proceeds": net,
+                    "reason": f"1차 익절(+{target1_pct:.0f}%, 1/2)",
+                })
+                if pos["rem_shares"] <= 0:
+                    _finalize_trade(code, pos, status_str="청산완료")
+                    del positions[code]
+                    pending_exits.pop(code, None)
+                    continue
+
+            # -------------------------------------------------
+            # [4단계] 장 마감(Close[t]) — 종가 신호 판정 → 익일 시가 매도 예약
+            # -------------------------------------------------
+            pos["hold_trading_days"] += 1
+            ma20 = float(s_arr["MA20"][s_idx])
+            ma50 = float(s_arr["MA50"][s_idx])
+            weakness, climax = _bt_weakness_and_climax_at(s_arr, s_idx)
+
+            # 4-A. 매수 후 1~3거래일 급락 이탈 손절
+            early_drop_hit = (
+                enable_early_drop_stop
+                and (1 <= pos["hold_trading_days"] <= 3)
+                and (not pos["t1_done"])
+                and (
+                    (c_px <= pos["entry_price"] * 0.95)
+                    or ((not np.isnan(ma20)) and c_px < ma20 and c_px < pos["entry_price"] * 0.97)
+                )
+            )
+            if early_drop_hit:
+                pending_exits[code] = {
+                    "sell_all": True,
+                    "reason": f"초반 급락이탈 손절({pos['hold_trading_days']}일차)",
+                    "mark_t2": False,
+                }
+            elif len(climax) >= 2:
+                pending_exits[code] = {
+                    "sell_all": True,
+                    "reason": f"천장신호 {len(climax)}개({', '.join(climax[:2])})",
+                    "mark_t2": False,
+                }
+            elif (not np.isnan(ma50)) and c_px < ma50:
+                pending_exits[code] = {
+                    "sell_all": True,
+                    "reason": "3차 최종매도(50일선 이탈)",
+                    "mark_t2": False,
+                }
+            elif len(weakness) >= 4:
+                pending_exits[code] = {
+                    "sell_all": True,
+                    "reason": f"추세약화 {len(weakness)}개(전량)",
+                    "mark_t2": False,
+                }
+            elif len(weakness) >= 2 and (not pos["t2_done"]):
+                pending_exits[code] = {
+                    "sell_all": False,
+                    "reason": f"2차 분할매도(약화 {len(weakness)}개, 잔여 1/2)",
+                    "mark_t2": True,
+                }
+
+        # -----------------------------------------------------
+        # [5단계] 장 마감(Close[t]) — 익일 시가 진입용 신규 매수 신호 스캔 (RS 상위 순)
+        # -----------------------------------------------------
+        if bool(mkt_ok_arr[m_idx]):
+            mkt_allowed_days += 1
+            cands = []
+            for code, p_meta in prepared.items():
+                if code in positions:
+                    continue
+                s_arr = p_meta["arr"]
+                s_idx = s_arr["date_to_idx"].get(dt)
+                if s_idx is None:
+                    continue
+                if bool(s_arr["BuySignal"][s_idx]):
+                    cands.append((float(s_arr["RS"][s_idx]), code, float(s_arr["Close"][s_idx]), dt_str))
+            if cands:
+                total_buy_signals += len(cands)
+                cands.sort(key=lambda x: x[0], reverse=True)
+                pending_entries = cands
+
+        # -----------------------------------------------------
+        # [6단계] 일별 평가 자산 기록
+        # -----------------------------------------------------
+        pos_val_close = sum(pos["rem_shares"] * pos["last_close"] for pos in positions.values())
+        total_eq = cash + pos_val_close
+        equity_records.append({
+            "Date": dt,
+            "Equity": total_eq,
+            "Cash": cash,
+            "Positions": len(positions),
+            "CashRatio": (cash / total_eq * 100.0) if total_eq > 0 else 100.0,
+            "KOSPI": float(mkt_close_arr[m_idx]),
+            "MktAllowed": bool(mkt_ok_arr[m_idx]),
+        })
+
+    # 기간 종료 시 잔여 보유 종목 평가(미청산 기록)
+    last_dt_str = mkt_dates[valid_indices[-1]].strftime("%Y-%m-%d")
+    for code, pos in list(positions.items()):
+        eval_px = pos["last_close"]
+        gross = pos["rem_shares"] * eval_px
+        net = gross * (1.0 - sell_fee_rate)
+        pos["exits"].append({
+            "date": last_dt_str,
+            "price": eval_px,
+            "shares": pos["rem_shares"],
+            "gross_proceeds": gross,
+            "net_proceeds": net,
+            "reason": "기간종료 보유평가",
+        })
+        _finalize_trade(code, pos, status_str="보유중")
+
+    eq_df = pd.DataFrame(equity_records).set_index("Date")
+    eq_df["StratRetPct"] = (eq_df["Equity"] / initial_capital - 1.0) * 100.0
+    kospi_base = float(eq_df["KOSPI"].iloc[0])
+    eq_df["KospiRetPct"] = (eq_df["KOSPI"] / kospi_base - 1.0) * 100.0
+    eq_df["Peak"] = eq_df["Equity"].cummax()
+    eq_df["DrawdownPct"] = (eq_df["Equity"] / eq_df["Peak"] - 1.0) * 100.0
+    kospi_peak = eq_df["KOSPI"].cummax()
+    eq_df["KospiDDPct"] = (eq_df["KOSPI"] / kospi_peak - 1.0) * 100.0
+
+    final_equity = float(eq_df["Equity"].iloc[-1])
+    total_pnl = final_equity - initial_capital
+    total_ret_pct = (final_equity / initial_capital - 1.0) * 100.0
+    kospi_total_ret = float(eq_df["KospiRetPct"].iloc[-1])
+    mdd_pct = float(eq_df["DrawdownPct"].min())
+    kospi_mdd_pct = float(eq_df["KospiDDPct"].min())
+
+    days_span = max((eq_df.index[-1] - eq_df.index[0]).days, 1)
+    years = max(days_span / 365.25, 0.1)
+    cagr_pct = ((final_equity / initial_capital) ** (1.0 / years) - 1.0) * 100.0 if final_equity > 0 else -100.0
+    kospi_cagr_pct = ((float(eq_df["KOSPI"].iloc[-1]) / kospi_base) ** (1.0 / years) - 1.0) * 100.0
+
+    trades_df = pd.DataFrame(trades)
+    num_trades = len(trades_df)
+    if num_trades > 0:
+        wins = trades_df[trades_df["pnl"] > 0]
+        losses = trades_df[trades_df["pnl"] <= 0]
+        win_cnt = len(wins)
+        loss_cnt = len(losses)
+        win_rate = win_cnt / num_trades * 100.0
+        avg_win_pct = float(wins["ret_pct"].mean()) if win_cnt > 0 else 0.0
+        avg_loss_pct = float(losses["ret_pct"].mean()) if loss_cnt > 0 else 0.0
+        gross_profit = float(wins["pnl"].sum()) if win_cnt > 0 else 0.0
+        gross_loss = abs(float(losses["pnl"].sum())) if loss_cnt > 0 else 0.0
+        profit_factor = (gross_profit / gross_loss) if gross_loss > 0 else (99.9 if gross_profit > 0 else 0.0)
+        avg_hold_days = float(trades_df["hold_days"].mean())
+        payoff_ratio = (avg_win_pct / abs(avg_loss_pct)) if avg_loss_pct < 0 else (99.9 if avg_win_pct > 0 else 0.0)
+    else:
+        win_cnt = loss_cnt = 0
+        win_rate = avg_win_pct = avg_loss_pct = profit_factor = avg_hold_days = payoff_ratio = 0.0
+
+    # 연도별 성과 집계
+    yearly_rows = []
+    prev_eq = initial_capital
+    prev_k = kospi_base
+    for yr, grp in eq_df.groupby(eq_df.index.year):
+        yr_end_eq = float(grp["Equity"].iloc[-1])
+        yr_end_k = float(grp["KOSPI"].iloc[-1])
+        yr_ret = (yr_end_eq / prev_eq - 1.0) * 100.0 if prev_eq > 0 else 0.0
+        yr_k_ret = (yr_end_k / prev_k - 1.0) * 100.0 if prev_k > 0 else 0.0
+        yr_peak = grp["Equity"].cummax()
+        yr_mdd = float(((grp["Equity"] / yr_peak) - 1.0).min() * 100.0)
+        if num_trades > 0:
+            yr_tr = trades_df[trades_df["entry_date"].str.startswith(str(yr))]
+            yr_t_cnt = len(yr_tr)
+            yr_win_rt = (float((yr_tr["pnl"] > 0).sum()) / yr_t_cnt * 100.0) if yr_t_cnt > 0 else 0.0
+        else:
+            yr_t_cnt = 0
+            yr_win_rt = 0.0
+        yearly_rows.append({
+            "연도": str(yr),
+            "전략 수익률(%)": round(yr_ret, 2),
+            "KOSPI(%)": round(yr_k_ret, 2),
+            "초과수익(%p)": round(yr_ret - yr_k_ret, 2),
+            "연중 MDD(%)": round(yr_mdd, 2),
+            "진입 거래수": yr_t_cnt,
+            "승률(%)": round(yr_win_rt, 1),
+            "연말 자산(원)": round(yr_end_eq, 0),
+        })
+        prev_eq = yr_end_eq
+        prev_k = yr_end_k
+    yearly_df = pd.DataFrame(yearly_rows)
+
+    # 종목별 성과 집계
+    if num_trades > 0:
+        stock_perf_df = (
+            trades_df.groupby(["code", "name", "market"], as_index=False)
+            .agg(
+                거래수=("trade_no", "count"),
+                승수=("pnl", lambda s: int((s > 0).sum())),
+                누적손익=("pnl", "sum"),
+                평균수익률=("ret_pct", "mean"),
+                최대수익률=("ret_pct", "max"),
+                최소수익률=("ret_pct", "min"),
+                평균보유일=("hold_days", "mean"),
+            )
+            .sort_values("누적손익", ascending=False)
+            .reset_index(drop=True)
+        )
+        stock_perf_df["승률(%)"] = (stock_perf_df["승수"] / stock_perf_df["거래수"] * 100.0).round(1)
+        stock_perf_df["평균수익률"] = stock_perf_df["평균수익률"].round(2)
+        stock_perf_df["최대수익률"] = stock_perf_df["최대수익률"].round(2)
+        stock_perf_df["최소수익률"] = stock_perf_df["최소수익률"].round(2)
+        stock_perf_df["평균보유일"] = stock_perf_df["평균보유일"].round(1)
+        stock_perf_df["누적손익"] = stock_perf_df["누적손익"].round(0)
+    else:
+        stock_perf_df = pd.DataFrame()
+
+    return {
+        "error": None,
+        "bt_start": eq_df.index[0].strftime("%Y-%m-%d"),
+        "bt_end": eq_df.index[-1].strftime("%Y-%m-%d"),
+        "trading_days": len(eq_df),
+        "mkt_allowed_days": mkt_allowed_days,
+        "mkt_allowed_pct": (mkt_allowed_days / len(eq_df) * 100.0) if len(eq_df) > 0 else 0.0,
+        "universe_count": len(prepared),
+        "initial_capital": initial_capital,
+        "final_equity": final_equity,
+        "total_pnl": total_pnl,
+        "total_ret_pct": total_ret_pct,
+        "cagr_pct": cagr_pct,
+        "mdd_pct": mdd_pct,
+        "kospi_total_ret": kospi_total_ret,
+        "kospi_cagr_pct": kospi_cagr_pct,
+        "kospi_mdd_pct": kospi_mdd_pct,
+        "alpha_pct": total_ret_pct - kospi_total_ret,
+        "num_trades": num_trades,
+        "win_cnt": win_cnt,
+        "loss_cnt": loss_cnt,
+        "win_rate": win_rate,
+        "avg_win_pct": avg_win_pct,
+        "avg_loss_pct": avg_loss_pct,
+        "payoff_ratio": payoff_ratio,
+        "profit_factor": profit_factor,
+        "avg_hold_days": avg_hold_days,
+        "avg_cash_ratio": float(eq_df["CashRatio"].mean()),
+        "avg_positions": float(eq_df["Positions"].mean()),
+        "gap_skipped_cnt": gap_skipped_cnt,
+        "total_buy_signals": total_buy_signals,
+        "eq_df": eq_df,
+        "trades_df": trades_df,
+        "yearly_df": yearly_df,
+        "stock_perf_df": stock_perf_df,
+    }
+
+
+def draw_backtest_equity_chart(eq_df: pd.DataFrame) -> go.Figure:
+    """ETF CHECK 스타일 누적 수익률 곡선 (전략 vs KOSPI) + Drawdown + 보유 종목수 차트."""
+    fig = make_subplots(
+        rows=2,
+        cols=1,
+        shared_xaxes=True,
+        vertical_spacing=0.06,
+        row_heights=[0.68, 0.32],
+        subplot_titles=("누적 수익률 비교 (추세추종 전략 vs KOSPI)", "최대 낙폭 추이 (Drawdown %)"),
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            x=eq_df.index,
+            y=eq_df["StratRetPct"],
+            name="추세추종 전략",
+            line=dict(color="#129A74", width=2.4),
+            fill="tozeroy",
+            fillcolor="rgba(18, 154, 116, 0.08)",
+            hovertemplate="<b>%{x|%Y-%m-%d}</b><br>전략 수익률: %{y:+.2f}%<extra></extra>",
+        ),
+        row=1,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=eq_df.index,
+            y=eq_df["KospiRetPct"],
+            name="KOSPI (단순보유)",
+            line=dict(color="#94A3B8", width=1.6, dash="dot"),
+            hovertemplate="<b>%{x|%Y-%m-%d}</b><br>KOSPI: %{y:+.2f}%<extra></extra>",
+        ),
+        row=1,
+        col=1,
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            x=eq_df.index,
+            y=eq_df["DrawdownPct"],
+            name="전략 낙폭(DD)",
+            line=dict(color="#E03E4E", width=1.6),
+            fill="tozeroy",
+            fillcolor="rgba(224, 62, 78, 0.14)",
+            hovertemplate="<b>%{x|%Y-%m-%d}</b><br>전략 DD: %{y:.2f}%<extra></extra>",
+        ),
+        row=2,
+        col=1,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=eq_df.index,
+            y=eq_df["KospiDDPct"],
+            name="KOSPI 낙폭",
+            line=dict(color="#94A3B8", width=1.1, dash="dot"),
+            hovertemplate="<b>%{x|%Y-%m-%d}</b><br>KOSPI DD: %{y:.2f}%<extra></extra>",
+        ),
+        row=2,
+        col=1,
+    )
+
+    fig.update_layout(
+        height=520,
+        margin=dict(l=12, r=18, t=38, b=16),
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        hovermode="x unified",
+        dragmode=False,
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="right", x=1.0, font=dict(size=11)),
+        font=dict(family="Pretendard, sans-serif", size=11, color="#333D4B"),
+    )
+    fig.update_yaxes(ticksuffix="%", gridcolor="#F1F5F9", zerolinecolor="#CBD5E1", row=1, col=1)
+    fig.update_yaxes(ticksuffix="%", gridcolor="#F1F5F9", zerolinecolor="#CBD5E1", row=2, col=1)
+    fig.update_xaxes(gridcolor="#F8FAFC")
+    return fig
+
+
+def draw_backtest_yearly_chart(yearly_df: pd.DataFrame) -> go.Figure:
+    """연도별 전략 수익률 vs KOSPI 수익률 비교 막대 차트."""
+    fig = go.Figure()
+    fig.add_trace(
+        go.Bar(
+            x=yearly_df["연도"],
+            y=yearly_df["전략 수익률(%)"],
+            name="추세추종 전략",
+            marker_color=["#129A74" if v >= 0 else "#E03E4E" for v in yearly_df["전략 수익률(%)"]],
+            hovertemplate="<b>%{x}년</b><br>전략: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            x=yearly_df["연도"],
+            y=yearly_df["KOSPI(%)"],
+            name="KOSPI",
+            marker_color="rgba(148, 163, 184, 0.55)",
+            hovertemplate="<b>%{x}년</b><br>KOSPI: %{y:+.2f}%<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        barmode="group",
+        height=340,
+        margin=dict(l=12, r=14, t=28, b=20),
+        plot_bgcolor="#FFFFFF",
+        paper_bgcolor="#FFFFFF",
+        dragmode=False,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(size=11)),
+        yaxis=dict(ticksuffix="%", gridcolor="#F1F5F9", zerolinecolor="#CBD5E1"),
+        font=dict(family="Pretendard, sans-serif", size=11, color="#333D4B"),
+    )
+    return fig
+
+
+# =========================================================
 # 9. 계좌 · 시장 · 대량매도일 기준 설정 (모바일/PC 통합 접근)
 # =========================================================
 if "ec_market_choice" not in st.session_state:
@@ -4889,16 +5953,16 @@ with st.expander("📊 지수 차트 · 일별 시세 1:1 대조 · 대량매도
 st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
 
 # =========================================================
-# 11. ETF CHECK 스타일 메인 4탭 세그먼트 네비게이션 (모바일/PC 한 줄 유지)
+# 11. ETF CHECK 스타일 메인 5탭 세그먼트 네비게이션 (모바일/PC 한 줄 유지)
 # =========================================================
-_NAV_ITEMS = ["강세 업종", "후보 추천", "종목 검증", "매도 점검"]
+_NAV_ITEMS = ["2️⃣ 강세 업종", "3️⃣ 후보 추천", "4️⃣ 종목 검증", "5️⃣ 매도 점검", "6️⃣ 백테스터"]
 _NAV_TO_NUM = {lbl: idx + 2 for idx, lbl in enumerate(_NAV_ITEMS)}
 _NUM_TO_NAV = {idx + 2: lbl for idx, lbl in enumerate(_NAV_ITEMS)}
 
 if "active_section" not in st.session_state:
     st.session_state["active_section"] = 2
-if "ec_main_nav" not in st.session_state:
-    st.session_state["ec_main_nav"] = _NUM_TO_NAV.get(st.session_state["active_section"], "강세 업종")
+if "ec_main_nav" not in st.session_state or st.session_state["ec_main_nav"] not in _NAV_TO_NUM:
+    st.session_state["ec_main_nav"] = _NUM_TO_NAV.get(st.session_state["active_section"], _NAV_ITEMS[0])
 if "_nav_jump" in st.session_state:
     _jmp = st.session_state.pop("_nav_jump")
     if _jmp in _NUM_TO_NAV:
@@ -6037,3 +7101,427 @@ elif st.session_state["active_section"] == 5:
                     st.markdown(build_classic_naver_financials_html(h_fin, target_code=hold_picked["code"], show_header=True), unsafe_allow_html=True)
                 else:
                     st.info("기업실적분석 데이터를 불러오지 못했습니다.")
+
+
+# =========================================================
+# [섹션 6] 추세추종 장기 포트폴리오 백테스터 (국내주식 · Look-Ahead 방지)
+# =========================================================
+elif st.session_state["active_section"] == 6:
+    render_section_header(
+        6,
+        "추세추종 장기 백테스터",
+        "2010~2026 국내주식 포트폴리오 · 익일 시가 체결(Look-Ahead 차단) · 3단계 분할 매도",
+    )
+
+    bt_r1c1, bt_r1c2, bt_r1c3 = st.columns([1.0, 1.0, 1.4])
+    with bt_r1c1:
+        bt_start_date = st.date_input(
+            "백테스트 시작일",
+            value=date(2010, 1, 1),
+            min_value=date(2009, 6, 1),
+            max_value=date(2026, 12, 20),
+            key="bt_start_date",
+        )
+    with bt_r1c2:
+        bt_end_date = st.date_input(
+            "백테스트 종료일",
+            value=date(2026, 12, 20),
+            min_value=date(2010, 1, 2),
+            max_value=date(2026, 12, 31),
+            key="bt_end_date",
+        )
+    with bt_r1c3:
+        bt_universe_mode = st.selectbox(
+            "백테스트 대상 (국내주식)",
+            [
+                "🔥 국내 대표 주도주 80종목 (KR_FALLBACK_POOL 전체 · 기본)",
+                "⚡ 국내 대표 주도주 40종목 (KR_FALLBACK_POOL 상위 40 · 빠른 실행)",
+                "🏢 KRX 시총·거래대금 상위 자동 선별",
+                "✏️ 직접 입력 (종목명 또는 6자리 코드)",
+            ],
+            key="bt_universe_mode",
+        )
+
+    bt_krx_cnt = 60
+    bt_manual_str = ""
+    if "KRX" in bt_universe_mode:
+        bt_krx_c1, bt_krx_c2 = st.columns([1.2, 1.0])
+        with bt_krx_c1:
+            bt_krx_sort = st.selectbox(
+                "KRX 선별 기준",
+                ["시총+거래대금복합", "시가총액상위", "거래대금상위"],
+                key="bt_krx_sort",
+            )
+        with bt_krx_c2:
+            bt_krx_cnt = st.slider("선별 종목 수", min_value=20, max_value=80, value=60, step=10, key="bt_krx_cnt")
+    elif "직접 입력" in bt_universe_mode:
+        bt_manual_str = st.text_area(
+            "백테스트할 국내 종목명 또는 코드 (쉼표로 구분)",
+            value="삼성전자, SK하이닉스, NAVER, 현대차, 기아, 한화에어로스페이스, HD현대일렉트릭, 두산에너빌리티, 한미반도체, 알테오젠, 삼양식품, 효성중공업",
+            height=72,
+            key="bt_manual_str",
+        )
+
+    bt_r2c1, bt_r2c2, bt_r2c3, bt_r2c4 = st.columns([1.15, 1.0, 0.95, 1.05])
+    with bt_r2c1:
+        bt_mkt_filter = st.selectbox(
+            "시장 필터 (KOSPI)",
+            ["표준", "엄격", "미적용"],
+            index=0,
+            key="bt_mkt_filter",
+            help=(
+                "• 표준: KOSPI 50일선 위 & (50·200일선 중 상향) & 25일 대량매도일 4회 이하\n"
+                "• 엄격: 50일선 위 & 50·200일선 모두 상향 & 25일 대량매도일 2회 이하\n"
+                "• 미적용: 시장 필터 없이 종목 조건만 적용"
+            ),
+        )
+    with bt_r2c2:
+        bt_allow_ftd = st.checkbox(
+            "FTD 복귀 예외 허용",
+            value=True,
+            key="bt_allow_ftd",
+            disabled=(bt_mkt_filter == "미적용"),
+            help="시장 필터 미달 시에도 최근 45일 내 유효 FTD 유지 & 대량매도 3회 이하이면 진입 허용",
+        )
+    with bt_r2c3:
+        bt_max_pos = st.slider(
+            "최대 동시 보유",
+            min_value=1,
+            max_value=15,
+            value=8,
+            step=1,
+            key="bt_max_pos",
+        )
+    with bt_r2c4:
+        bt_init_cap = st.number_input(
+            "초기 투자금 (원)",
+            min_value=1_000_000,
+            max_value=10_000_000_000,
+            value=int(st.session_state.get("ec_capital_kr", 50_000_000)),
+            step=5_000_000,
+            key="bt_init_cap",
+        )
+
+    with st.expander("⚙️ 세부 매매 규칙 설정 (리스크 · 손절 · 갭상승 제한 · 거래비용)", expanded=False):
+        adv_c1, adv_c2, adv_c3 = st.columns(3)
+        with adv_c1:
+            bt_risk_pct = st.slider("1회 최대 손실 허용 (%)", 0.5, 4.0, 2.0, step=0.5, key="bt_risk_pct")
+            bt_max_pos_pct = st.slider("단일 종목 최대 비중 (%)", 10.0, 50.0, 25.0, step=5.0, key="bt_max_pos_pct")
+        with adv_c2:
+            bt_stop_pct = st.slider("장중 기계적 손절폭 (%)", 5.0, 12.0, 8.0, step=0.5, key="bt_stop_pct")
+            bt_t1_pct = st.slider("1차 절반(1/2) 익절 목표 (%)", 15.0, 35.0, 20.0, step=5.0, key="bt_t1_pct")
+        with adv_c3:
+            bt_max_gap_pct = st.slider("익일 시가 갭상승 진입 제한 (%)", 3.0, 15.0, 7.0, step=1.0, key="bt_max_gap_pct")
+            bt_cost_pct = st.slider("왕복 거래비용 (수수료·세금·슬리피지, %)", 0.0, 1.0, 0.35, step=0.05, key="bt_cost_pct")
+        bt_early_drop = st.checkbox(
+            "매수 후 1~3거래일 급락 이탈 조기 손절 적용 (종가 -5%↓ 또는 20일선 이탈·-3%↓ 시 익일 시가 청산)",
+            value=True,
+            key="bt_early_drop",
+        )
+
+    run_bt_btn = st.button("🚀 추세추종 장기 백테스트 실행", type="primary", width="stretch", key="run_bt_btn")
+
+    if run_bt_btn:
+        if bt_start_date >= bt_end_date:
+            st.error("시작일은 종료일보다 이전 날짜여야 합니다.")
+        else:
+            # 1) 대상 종목 풀 결정
+            target_stocks = []
+            pool_label = ""
+            if "80종목" in bt_universe_mode:
+                target_stocks = list(KR_FALLBACK_POOL)
+                pool_label = f"KR_FALLBACK_POOL 전체 ({len(target_stocks)}종목)"
+            elif "40종목" in bt_universe_mode:
+                target_stocks = list(KR_FALLBACK_POOL[:40])
+                pool_label = f"KR_FALLBACK_POOL 상위 {len(target_stocks)}종목"
+            elif "KRX" in bt_universe_mode:
+                with st.spinner("KRX 시가총액·거래대금 상위 종목 목록을 불러오는 중..."):
+                    krx_items, krx_meta = fetch_kr_auto_universe(
+                        mode=st.session_state.get("bt_krx_sort", "시총+거래대금복합"),
+                        market_scope="ALL",
+                        min_mktcap_eok=3000,
+                        min_trdval_eok=100,
+                        max_count=int(bt_krx_cnt),
+                        target_date=bt_end_date.strftime("%Y-%m-%d"),
+                    )
+                target_stocks = [(it[0], it[1], it[2]) for it in krx_items]
+                pool_label = f"KRX 상위 선별 ({len(target_stocks)}종목 · {krx_meta.get('tier', '')})"
+            else:
+                raw_q = [q.strip() for q in bt_manual_str.split(",") if q.strip()]
+                seen_codes = set()
+                for q in raw_q:
+                    cands = search_stock_candidates(q, prefer_korean=True)
+                    if cands:
+                        c0 = cands[0]
+                        if re.match(r"^\d{6}$", c0["code"]) and c0["code"] not in seen_codes:
+                            seen_codes.add(c0["code"])
+                            target_stocks.append((c0["code"], c0["name"], c0["market"]))
+                pool_label = f"직접 입력 ({len(target_stocks)}종목)"
+
+            if not target_stocks:
+                st.warning("백테스트할 국내 종목을 찾지 못했습니다. 종목명 또는 6자리 코드를 확인해 주세요.")
+            else:
+                # MA200·RS60 워밍업 확보를 위해 시작일 420일 전부터 수집
+                warmup_start = (pd.Timestamp(bt_start_date) - pd.Timedelta(days=420)).strftime("%Y-%m-%d")
+                fetch_end = (pd.Timestamp(bt_end_date) + pd.Timedelta(days=5)).strftime("%Y-%m-%d")
+
+                prog = st.progress(0, text="KOSPI 장기 지수 데이터 수집 중 (네이버 fchart 5000 우선)...")
+                kospi_df, kospi_src = get_long_term_price_data("KOSPI", "KOSPI", warmup_start, fetch_end)
+
+                if kospi_df.empty:
+                    prog.empty()
+                    st.error("KOSPI 장기 일봉 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.")
+                else:
+                    stock_data_map = {}
+                    src_counts = {"네이버 증권": 0, "Yahoo Finance (백업)": 0, "실패": 0}
+                    total_n = len(target_stocks)
+
+                    def _fetch_one_bt(item):
+                        c_code, c_name, c_mkt = item
+                        sdf, s_src = get_long_term_price_data(c_code, c_mkt, warmup_start, fetch_end)
+                        return c_code, c_name, c_mkt, sdf, s_src
+
+                    done_n = 0
+                    with ThreadPoolExecutor(max_workers=12) as ex:
+                        futs = {ex.submit(_fetch_one_bt, item): item for item in target_stocks}
+                        for fut in as_completed(futs):
+                            done_n += 1
+                            try:
+                                c_code, c_name, c_mkt, sdf, s_src = fut.result()
+                                if not sdf.empty and len(sdf) >= 205:
+                                    stock_data_map[c_code] = {"name": c_name, "market": c_mkt, "df": sdf, "source": s_src}
+                                    src_counts[s_src] = src_counts.get(s_src, 0) + 1
+                                else:
+                                    src_counts["실패"] += 1
+                            except Exception:
+                                src_counts["실패"] += 1
+                            prog.progress(
+                                min(0.92, done_n / max(total_n, 1) * 0.92),
+                                text=f"장기 일봉 데이터 수집 중... ({done_n}/{total_n}종목 완료)",
+                            )
+
+                    prog.progress(0.96, text="추세추종 포트폴리오 시뮬레이션 실행 중...")
+                    bt_res = run_portfolio_backtest(
+                        mkt_df=kospi_df,
+                        stock_data_map=stock_data_map,
+                        start_date=pd.Timestamp(bt_start_date),
+                        end_date=pd.Timestamp(bt_end_date),
+                        initial_capital=float(bt_init_cap),
+                        market_filter_mode=bt_mkt_filter,
+                        allow_ftd_exception=bool(bt_allow_ftd),
+                        max_positions=int(bt_max_pos),
+                        risk_pct=float(bt_risk_pct),
+                        max_pos_pct=float(bt_max_pos_pct),
+                        stop_loss_pct=float(bt_stop_pct),
+                        target1_pct=float(bt_t1_pct),
+                        max_gap_pct=float(bt_max_gap_pct),
+                        roundtrip_cost_pct=float(bt_cost_pct),
+                        enable_early_drop_stop=bool(bt_early_drop),
+                    )
+                    prog.empty()
+
+                    if bt_res.get("error"):
+                        st.error(bt_res["error"])
+                    else:
+                        bt_res["meta"] = {
+                            "pool_label": pool_label,
+                            "requested_count": total_n,
+                            "kospi_source": kospi_src,
+                            "src_counts": src_counts,
+                            "market_filter_mode": bt_mkt_filter,
+                            "allow_ftd_exception": bool(bt_allow_ftd),
+                            "max_positions": int(bt_max_pos),
+                            "risk_pct": float(bt_risk_pct),
+                            "max_pos_pct": float(bt_max_pos_pct),
+                            "stop_loss_pct": float(bt_stop_pct),
+                            "target1_pct": float(bt_t1_pct),
+                            "max_gap_pct": float(bt_max_gap_pct),
+                            "roundtrip_cost_pct": float(bt_cost_pct),
+                            "enable_early_drop_stop": bool(bt_early_drop),
+                        }
+                        st.session_state["bt_last_result"] = bt_res
+
+    bt_res = st.session_state.get("bt_last_result")
+    if bt_res:
+        m = bt_res["meta"]
+        st.caption(
+            f"📅 기간 {bt_res['bt_start']} ~ {bt_res['bt_end']} ({bt_res['trading_days']:,}거래일) · "
+            f"대상: {m['pool_label']} (유효 {bt_res['universe_count']}종목 · 네이버 {m['src_counts'].get('네이버 증권', 0)} / Yahoo {m['src_counts'].get('Yahoo Finance (백업)', 0)}) · "
+            f"시장필터: {m['market_filter_mode']}{'+FTD' if (m['allow_ftd_exception'] and m['market_filter_mode'] != '미적용') else ''} "
+            f"(진입허용일 {bt_res['mkt_allowed_pct']:.1f}%)"
+        )
+
+        # KPI 1행: 자산 · 누적수익률 · CAGR · MDD
+        ret_clr = "#E03E4E" if bt_res["total_ret_pct"] >= 0 else "#2B72E6"
+        alpha_clr = "#0E7A56" if bt_res["alpha_pct"] >= 0 else "#E03E4E"
+        render_kpi_grid([
+            {
+                "label": "최종 평가 자산",
+                "value": f"{bt_res['final_equity']:,.0f}원",
+                "sub": f"순수익 {bt_res['total_pnl']:+,.0f}원",
+                "sub_color": ret_clr,
+            },
+            {
+                "label": "누적 수익률",
+                "value": f"{bt_res['total_ret_pct']:+.2f}%",
+                "sub": f"KOSPI {bt_res['kospi_total_ret']:+.1f}% (초과 {bt_res['alpha_pct']:+.1f}%p)",
+                "color": ret_clr,
+                "sub_color": alpha_clr,
+            },
+            {
+                "label": "연평균 수익률 (CAGR)",
+                "value": f"{bt_res['cagr_pct']:+.2f}%",
+                "sub": f"KOSPI 연 {bt_res['kospi_cagr_pct']:+.2f}%",
+                "color": "#0E7A56" if bt_res["cagr_pct"] >= 0 else "#2B72E6",
+            },
+            {
+                "label": "최대 낙폭 (MDD)",
+                "value": f"{bt_res['mdd_pct']:.2f}%",
+                "sub": f"KOSPI MDD {bt_res['kospi_mdd_pct']:.1f}%",
+                "color": "#2B72E6",
+            },
+        ])
+
+        # KPI 2행: 거래수 · 승률 · 손익비/PF · 평균보유/현금비중
+        render_kpi_grid([
+            {
+                "label": "총 거래 횟수",
+                "value": f"{bt_res['num_trades']:,}회",
+                "sub": f"갭+{m['max_gap_pct']:.0f}%↑ 스킵 {bt_res['gap_skipped_cnt']:,}건",
+            },
+            {
+                "label": "승률 (승 / 패)",
+                "value": f"{bt_res['win_rate']:.1f}%",
+                "sub": f"{bt_res['win_cnt']:,}승 {bt_res['loss_cnt']:,}패",
+                "color": "#0E7A56" if bt_res["win_rate"] >= 45 else "#4E5968",
+            },
+            {
+                "label": "Profit Factor / 손익비",
+                "value": f"{bt_res['profit_factor']:.2f} / {bt_res['payoff_ratio']:.2f}",
+                "sub": f"평균익 {bt_res['avg_win_pct']:+.1f}% · 손 {bt_res['avg_loss_pct']:.1f}%",
+                "color": "#0E7A56" if bt_res["profit_factor"] >= 1.2 else "#4E5968",
+            },
+            {
+                "label": "평균 보유 · 평균 현금",
+                "value": f"{bt_res['avg_hold_days']:.1f}일",
+                "sub": f"평균 보유 {bt_res['avg_positions']:.1f}종목 · 현금 {bt_res['avg_cash_ratio']:.1f}%",
+            },
+        ])
+
+        bt_t1, bt_t2, bt_t3, bt_t4 = st.tabs([
+            "📈 수익률 곡선 · 낙폭(MDD)",
+            "📅 연도별 성과",
+            "📋 전체 거래 내역",
+            "🏆 종목별 성과 · 규칙 요약",
+        ])
+
+        with bt_t1:
+            st.plotly_chart(
+                draw_backtest_equity_chart(bt_res["eq_df"]),
+                width="stretch",
+                config=PLOTLY_TOUCH_CONFIG,
+            )
+            st.caption(
+                f"※ 익일 시가 체결(Look-Ahead Bias 방지), 왕복 거래비용 {m['roundtrip_cost_pct']:.2f}% 반영, "
+                "현재 상장 풀 기반 백테스트이므로 생존자 편향(Survivorship Bias) 가능성을 함께 고려하세요."
+            )
+
+        with bt_t2:
+            st.plotly_chart(
+                draw_backtest_yearly_chart(bt_res["yearly_df"]),
+                width="stretch",
+                config=PLOTLY_TOUCH_CONFIG,
+            )
+            st.dataframe(bt_res["yearly_df"], width="stretch", hide_index=True)
+
+        with bt_t3:
+            t_df = bt_res["trades_df"]
+            if t_df.empty:
+                st.info("선택한 기간 및 조건에서 체결된 거래가 없습니다.")
+            else:
+                tf1, tf2 = st.columns([1.2, 1.0])
+                with tf1:
+                    tr_search = st.text_input("종목명/코드 검색 필터", value="", key="bt_tr_search").strip()
+                with tf2:
+                    tr_pnl_filter = st.radio(
+                        "손익 구분",
+                        ["전체", "수익 거래만", "손실 거래만"],
+                        horizontal=True,
+                        key="bt_tr_pnl_filter",
+                    )
+                view_tr = t_df.copy()
+                if tr_search:
+                    view_tr = view_tr[
+                        view_tr["name"].str.contains(tr_search, case=False, na=False)
+                        | view_tr["code"].str.contains(tr_search, case=False, na=False)
+                    ]
+                if tr_pnl_filter == "수익 거래만":
+                    view_tr = view_tr[view_tr["pnl"] > 0]
+                elif tr_pnl_filter == "손실 거래만":
+                    view_tr = view_tr[view_tr["pnl"] <= 0]
+
+                disp_tr = pd.DataFrame({
+                    "No": view_tr["trade_no"],
+                    "종목명": view_tr["name"],
+                    "코드": view_tr["code"],
+                    "매수일": view_tr["entry_date"],
+                    "최종매도일": view_tr["exit_date"],
+                    "보유(일)": view_tr["hold_days"],
+                    "수량(주)": view_tr["init_shares"],
+                    "매수가(원)": view_tr["entry_price"].round(0),
+                    "평균매도가(원)": view_tr["avg_exit_price"].round(0),
+                    "매수금액(원)": view_tr["buy_amt"].round(0),
+                    "매도금액(원)": view_tr["sell_amt"].round(0),
+                    "순수익(원)": view_tr["pnl"].round(0),
+                    "수익률(%)": view_tr["ret_pct"].round(2),
+                    "진입RS(%p)": view_tr["rs_at_entry"].round(1),
+                    "분할매도 상세": view_tr["exit_summary"],
+                })
+                st.dataframe(disp_tr, width="stretch", hide_index=True, height=460)
+
+                csv_bytes = disp_tr.to_csv(index=False).encode("utf-8-sig")
+                st.download_button(
+                    label="📥 전체 거래 내역 CSV 다운로드",
+                    data=csv_bytes,
+                    file_name=f"trend_backtest_trades_{bt_res['bt_start']}_{bt_res['bt_end']}.csv",
+                    mime="text/csv",
+                    key="bt_dl_csv",
+                )
+
+        with bt_t4:
+            sp_df = bt_res["stock_perf_df"]
+            if sp_df.empty:
+                st.info("집계할 종목별 거래 내역이 없습니다.")
+            else:
+                st.markdown("##### 🏆 종목별 누적 손익 순위")
+                disp_sp = sp_df.rename(columns={
+                    "code": "코드",
+                    "name": "종목명",
+                    "market": "시장",
+                    "누적손익": "누적순수익(원)",
+                    "평균수익률": "평균수익률(%)",
+                    "최대수익률": "최대수익률(%)",
+                    "최소수익률": "최소수익률(%)",
+                    "평균보유일": "평균보유(일)",
+                })
+                st.dataframe(disp_sp, width="stretch", hide_index=True, height=380)
+
+            st.markdown("##### 📐 적용된 백테스트 매매 규칙 요약")
+            st.markdown(
+                f"- **체결 방식 (Look-Ahead 차단):** 당일 종가 신호 → 익일 시가 체결 (전일 종가 대비 `+{m['max_gap_pct']:.0f}%` 초과 갭상승 진입 금지)\n"
+                f"- **거래 비용:** 왕복 `{m['roundtrip_cost_pct']:.2f}%` 반영 (매수 `{m['roundtrip_cost_pct']*0.25:.3f}%` / 매도 `{m['roundtrip_cost_pct']*0.75:.3f}%`)\n"
+                f"- **시장 필터 (KOSPI):** `{m['market_filter_mode']}`"
+                f"{' + FTD 복귀 예외 허용' if (m['allow_ftd_exception'] and m['market_filter_mode'] != '미적용') else ''}\n"
+                f"- **종목 선정:** 50·200일선 위 · 60일 지수 대비 RS 플러스(상위 순) · 베이스 깊이 8~40% · 12주 고점 대비 -10% 이내 · 당일 +1.5%↑ & 거래량 50일 평균 150%↑\n"
+                f"- **포지션 사이징:** 1회 최대 손실 총자금 `{m['risk_pct']:.1f}%` · 단일 종목 최대 `{m['max_pos_pct']:.0f}%` · 최대 동시 보유 `{m['max_positions']}종목`\n"
+                f"- **매도 규칙:** 장중 `-{m['stop_loss_pct']:.1f}%` 기계적 손절"
+                f"{' · 매수 후 1~3일 급락 이탈 조기 손절' if m['enable_early_drop_stop'] else ''}"
+                f" · 장중 `+{m['target1_pct']:.0f}%` 1차 절반(1/2) 익절 및 본전 손절 상향"
+                " · 추세 약화 신호 2개↑ 2차 잔여 1/2 분할 매도 · 50일선 이탈 / 천장 신호 2개↑ / 약화 신호 4개↑ 3차 잔여 전량 매도"
+            )
+    else:
+        st.info(
+            "👆 기간·대상 종목·시장 필터를 확인한 뒤 **🚀 추세추종 장기 백테스트 실행** 버튼을 누르면 "
+            "2010~2026 장기 일봉 데이터를 수집해 포트폴리오 백테스트를 실행합니다."
+        )
+
